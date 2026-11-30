@@ -68,11 +68,26 @@ def partial_rerun_due(entry, now, force=False, recovery=False, report=None):
         return True
 
 
+TREND_TIMEOUT = 900  # 초. 2026-11-30 KR 추세 계산이 출력 없이 12분 넘게 멈춰 가격 게시까지 막혔다.
+
+
 def build_trend(markets):
-    """Optional trend signals; never blocks or rolls back verified prices."""
+    """Optional trend signals; never blocks or rolls back verified prices.
+
+    별도 프로세스로 돌려 시간 제한을 건다. 멈추면 끊고 이전 추세를 유지하며,
+    다음 실행의 trend_stale_markets 가 다시 계산한다.
+    """
+    markets = tuple(markets)
     try:
-        from wamo_trend import build, OUTPUTS
-        build(ROOT, markets=tuple(markets))
+        from wamo_trend import OUTPUTS
+        saved = snapshot(OUTPUTS)
+        market = 'both' if set(markets) >= {'KR', 'US'} else markets[0]
+        try:
+            run_script('wamo_trend.py', ['--market', market], timeout=TREND_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            restore(saved)
+            print(f'추세 신호 생성 시간 초과({TREND_TIMEOUT}초) · 이전 추세 유지 · 가격 자료는 정상 유지', flush=True)
+            return []
         return [name for name in OUTPUTS if (ROOT / name).exists()]
     except Exception as exc:  # noqa: BLE001
         print(f'추세 신호 생성 미완료 · 가격 자료는 정상 유지: {type(exc).__name__}', flush=True)
@@ -511,11 +526,15 @@ def main():
         write_json(STATUS, status)
         insight_files = refresh_insights()
         changed.extend(insight_files)
+        if args.publish:
+            # 검증된 가격과 '성공' 상태는 함께 먼저 올린다. 추세 계산이 멈추거나 실행이 취소돼도
+            # 상태만 '성공'으로 남고 가격은 옛것인 채로 굳는 일이 없게 한다(2026-11-30 KR).
+            publish([page, *caches, STATE.name, STATUS.name, *insight_files])
         trend_files = build_trend([market]) if market in refreshed else []
         trend_files += build_sp500(market) if market in refreshed else []
         changed.extend(trend_files)
-        if args.publish:
-            publish([page, *caches, STATE.name, STATUS.name, *insight_files, *trend_files])
+        if args.publish and trend_files:
+            publish([*trend_files, *refresh_insights()])
         if market in refreshed:
             movers_saved = snapshot(SHARED)
             try:
