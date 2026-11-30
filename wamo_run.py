@@ -136,6 +136,42 @@ def trend_stale_markets():
     return stale
 
 
+def page_asof(market):
+    """게시된 가격 페이지의 기준일. 읽지 못하면 None."""
+    try:
+        from wamo_update import extract_old_payload
+        return (extract_old_payload((ROOT / MARKETS[market][1]).read_text(encoding='utf-8')).get('meta') or {}).get('asOf')
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def heal_stranded_success(state, now):
+    """상태는 '성공'인데 가격 페이지가 그 회차 날짜가 아니면 성공 표시를 거둔다.
+
+    2026-11-30: 추세 계산이 멈춘 채 실행이 취소되자 상태 파일만 '성공'으로 올라가고 가격은 11/27에 남았다.
+    그 뒤 회차는 모두 '이미 성공'으로 보고 건너뛰어, 다음 날 회차까지 화면이 멈췄다.
+    """
+    healed = []
+    for market in MARKETS:
+        entry = state.get(market) or {}
+        if not entry.get('success') or not entry.get('slot'):
+            continue
+        try:
+            session = datetime.fromisoformat(entry['slot']).astimezone(MARKET_TZ[market]).date().isoformat()
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if session != expected_session(market, now):
+            continue
+        asof = page_asof(market)
+        if asof and asof != session:
+            entry['success'] = False
+            for key in ('lastFullSlot', 'missingCount'):
+                entry.pop(key, None)
+            healed.append(market)
+            print(f'{market} 상태는 {session} 성공인데 가격 페이지는 {asof} · 다시 수집', flush=True)
+    return healed
+
+
 def select_targets(state, now, requested='auto', force=False, recovery=False, status=None):
     targets = []
     for market in MARKETS:
@@ -421,6 +457,9 @@ def main():
     # even after 12 hours. Regular DST cron candidates still run only once.
     recovery = args.recovery or force or int(os.getenv('GITHUB_RUN_ATTEMPT', '1')) > 1
     state, status = read_json(STATE), read_json(STATUS)
+    if heal_stranded_success(state, now):
+        # 걸러 낸 회차는 30분 간격 재시도 규칙을 그대로 따른다(막 실패한 회차와 같다).
+        write_json(STATE, state)
     targets = select_targets(state, now, args.market, force, recovery=recovery, status=status)
     print('갱신 대상:', [(market, slot.astimezone(KST).isoformat()) for market, slot in targets], flush=True)
     if args.plan or not targets:

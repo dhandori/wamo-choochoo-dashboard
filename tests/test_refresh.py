@@ -39,16 +39,37 @@ class RefreshTests(unittest.TestCase):
     def test_real_201_member_list_requires_independent_full_set_confirmation(self):
         k200 = [f'{i:06d}' for i in range(199)] + ['0126Z0', '0220W0']
         kq150 = [f'{i:06d}' for i in range(1000, 1150)]
-        with patch.object(core, '_krx_login_opener'), \
+        no_master = patch.object(core, '_members_from_public_master', side_effect=RuntimeError('down'))
+        with no_master, patch.object(core, '_krx_login_opener'), \
              patch.object(core, '_fetch_krx_index_members', side_effect=[k200, kq150]), \
              patch.object(kis, 'kospi200_master_members', return_value=set(k200)):
             members, meta = core.resolve_market_energy_members([], {}, '2026-09-07')
         self.assertEqual(len(members), 351)
         self.assertFalse(meta['approximationUsed'])
-        with patch.object(core, '_krx_login_opener'), \
+        with patch.object(core, '_members_from_public_master', side_effect=RuntimeError('down')), \
+             patch.object(core, '_krx_login_opener'), \
              patch.object(core, '_fetch_krx_index_members', side_effect=[k200, kq150]), \
              patch.object(kis, 'kospi200_master_members', return_value=set(k200[:-1])):
             with self.assertRaisesRegex(RuntimeError, '교차검증 실패'):
+                core.resolve_market_energy_members([], {}, '2026-09-07')
+
+    def test_public_master_is_used_first_without_krx_login(self):
+        """2026-11-30: KRX 로그인이 '패스워드 변경 필요'로 막혀 시장 에너지 카드가 비었다."""
+        k200 = {f'{i:06d}' for i in range(200)} | {'0126Z0'}
+        kq150 = {f'{i:06d}' for i in range(1000, 1150)}
+        login = patch.object(core, '_krx_login_opener', side_effect=AssertionError('KRX 로그인을 부르면 안 됨'))
+        with login, patch.object(kis, 'kospi200_master_members', return_value=k200), \
+             patch.object(kis, 'kosdaq150_master_members', return_value=kq150):
+            members, meta = core.resolve_market_energy_members([], {}, '2026-09-07')
+        self.assertEqual(len(members), 351)
+        self.assertEqual(meta['membershipMode'], 'OFFICIAL')
+        self.assertIn('공개 종목 마스터', meta['source'])
+
+    def test_bad_master_counts_fall_back_to_krx_and_report_both_failures(self):
+        with patch.object(kis, 'kospi200_master_members', return_value={'005930'}), \
+             patch.object(kis, 'kosdaq150_master_members', return_value=set()), \
+             patch.object(core, '_krx_login_opener', side_effect=RuntimeError('KRX 로그인 실패: 패스워드 변경 필요')):
+            with self.assertRaisesRegex(RuntimeError, '공개 마스터: KOSPI200 구성종목 수 검증 실패.*패스워드 변경 필요'):
                 core.resolve_market_energy_members([], {}, '2026-09-07')
 
     def test_korean_close_runs_once_after_close(self):

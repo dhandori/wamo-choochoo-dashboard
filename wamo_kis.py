@@ -20,28 +20,42 @@ from wamo_runtime import KST, write_json
 BASE = 'https://openapi.koreainvestment.com:9443'
 
 
-def kospi200_master_members():
-    """Read KIS's public symbol master to cross-check a non-200 KRX count.
+MASTER_URL = 'https://new.real.download.dws.co.kr/common/master/{}_code.mst.zip'
 
-    Field layout from the official stocks_info/kis_kospi_code_mst.py.
-    This public reference file requires no account key and is not a REST login.
+
+def _master_members(market, tail_width, is_member, minimum):
+    """한국투자 공개 종목 마스터(계정 키·로그인 불필요)에서 지수 구성 종목 코드를 읽는다.
+
+    칸 위치는 공식 stocks_info/kis_kospi_code_mst.py · kis_kosdaq_code_mst.py 의 뒷부분 고정폭 배치다.
     """
-    url = 'https://new.real.download.dws.co.kr/common/master/kospi_code.mst.zip'
-    with urllib.request.urlopen(url, timeout=25) as response:
+    with urllib.request.urlopen(MASTER_URL.format(market), timeout=25) as response:
         raw = response.read()
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-        text = archive.read('kospi_code.mst').decode('cp949')
+        text = archive.read(f'{market}_code.mst').decode('cp949')
     members = set()
     for row in text.splitlines(keepends=True):
-        if len(row) <= 249:
+        if len(row) <= tail_width + 21:
             continue
-        head, tail = row[:-228], row[-228:]
+        head, tail = row[:-tail_width], row[-tail_width:]
         code = head[:9].strip()
-        if tail[:2] == 'ST' and tail[18:19] in '123456789AB' and re.fullmatch(r'[0-9A-Z]{6}', code):
+        if tail[:2] == 'ST' and is_member(tail) and re.fullmatch(r'[0-9A-Z]{6}', code):
             members.add(code)
-    if len(members) < 180:
+    if len(members) < minimum:
         raise RuntimeError('한국투자 종목 마스터 형식 또는 구성 검증 실패')
     return members
+
+
+def kospi200_master_members():
+    """KOSPI200 구성 종목(코스피 마스터의 KOSPI200 섹터 업종 칸이 채워진 종목)."""
+    return _master_members('kospi', 228, lambda tail: tail[18:19] in '123456789AB', 180)
+
+
+def kosdaq150_master_members():
+    """KOSDAQ150 구성 종목(코스닥 마스터의 'KOSDAQ150 지수 여부' 칸이 Y).
+
+    2026-11-30 확인: 10/30 KRX 로그인으로 받은 150종목과 전부 같았다(KOSPI200 201종목도 전부 같음).
+    """
+    return _master_members('kosdaq', 222, lambda tail: tail[35:36] == 'Y', 140)
 
 
 def parse_us_master(text, exchange):

@@ -67,3 +67,20 @@ class EarlyPublicationTests(unittest.TestCase):
             first_success = next(names for names, success in published if success)
             self.assertIn('index.html', first_success)
             self.assertIn('시간 초과', out.getvalue())
+
+
+class StrandedSuccessTests(unittest.TestCase):
+    def test_success_flag_without_matching_price_page_is_withdrawn(self):
+        """2026-11-30: 상태는 11/30 성공, 가격 페이지는 11/27 → 다음 회차가 다시 수집해야 한다."""
+        slot = runtime.datetime(2026, 11, 30, 6, 50, tzinfo=runtime.UTC)
+        now = runtime.datetime(2026, 11, 30, 7, 30, tzinfo=runtime.UTC)
+        for page, expect in (('2026-11-27', ['KR']), ('2026-11-30', []), (None, [])):
+            with self.subTest(page=page):
+                state = {'KR': {'slot': slot.isoformat(), 'success': True, 'lastFullSlot': slot.isoformat(), 'missingCount': 0,
+                                'lastAttemptAt': (slot + runtime.timedelta(minutes=1)).isoformat()}}
+                with patch.object(runner, 'page_asof', side_effect=lambda m: page if m == 'KR' else None), \
+                     patch.object(runner, 'expected_session', return_value='2026-11-30'), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(runner.heal_stranded_success(state, now), expect)
+                self.assertEqual(state['KR']['success'], not expect)
+                if expect:
+                    self.assertEqual(runner.select_targets(state, now, 'KR', force=True), [('KR', slot)])
