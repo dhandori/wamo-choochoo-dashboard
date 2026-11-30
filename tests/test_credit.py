@@ -44,6 +44,23 @@ class CreditCardTest(unittest.TestCase):
             saved = json.loads((Path(d) / credit.HISTORY).read_text())
             self.assertEqual(saved['pending'], [list(x) for x in out['pending']])
 
+    def test_unresponsive_server_stops_within_the_budget(self):
+        """2026-11-30: 협회 서버가 응답하지 않아 구간마다 재시도하다 추세 계산이 17분 넘게 멈췄다."""
+        calls = []
+
+        def fetch(obj, start, end):
+            calls.append(start)
+            raise RuntimeError('timeout')
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / credit.HISTORY).write_text(json.dumps({'rows': rows([100.0] * 600),
+                'pending': [['2026-10-13', '2026-11-27'], ['2026-10-14', '2026-11-28']]}))
+            out = credit.update_history(d, today=date(2026, 11, 30), fetch=fetch, budget=0)
+            self.assertEqual(calls, [])                       # 시간 상한을 넘으면 더 묻지 않는다
+            self.assertIn(('2026-10-16', '2026-11-30'), out['pending'])
+            self.assertEqual(len(out['rows']), 600)          # 쌓인 자료는 그대로 둔다
+            out = credit.update_history(d, today=date(2026, 11, 30), fetch=fetch, budget=60)
+            self.assertEqual(len(calls), 4)                   # 최근 45일 1개 + 밀린 구간 3개, 구간마다 한 번만 묻고 넘긴다
+
 
 if __name__ == '__main__':
     unittest.main()

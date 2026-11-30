@@ -68,11 +68,26 @@ def partial_rerun_due(entry, now, force=False, recovery=False, report=None):
         return True
 
 
+TREND_TIMEOUT = 900  # 초. 2026-11-30 KR 추세 계산이 출력 없이 12분 넘게 멈춰 가격 게시까지 막혔다.
+
+
 def build_trend(markets):
-    """Optional trend signals; never blocks or rolls back verified prices."""
+    """Optional trend signals; never blocks or rolls back verified prices.
+
+    별도 프로세스로 돌려 시간 제한을 건다. 멈추면 끊고 이전 추세를 유지하며,
+    다음 실행의 trend_stale_markets 가 다시 계산한다.
+    """
+    markets = tuple(markets)
     try:
-        from wamo_trend import build, OUTPUTS
-        build(ROOT, markets=tuple(markets))
+        from wamo_trend import OUTPUTS
+        saved = snapshot(OUTPUTS)
+        market = 'both' if set(markets) >= {'KR', 'US'} else markets[0]
+        try:
+            run_script('wamo_trend.py', ['--market', market], timeout=TREND_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            restore(saved)
+            print(f'추세 신호 생성 시간 초과({TREND_TIMEOUT}초) · 이전 추세 유지 · 가격 자료는 정상 유지', flush=True)
+            return []
         return [name for name in OUTPUTS if (ROOT / name).exists()]
     except Exception as exc:  # noqa: BLE001
         print(f'추세 신호 생성 미완료 · 가격 자료는 정상 유지: {type(exc).__name__}', flush=True)
@@ -119,6 +134,42 @@ def trend_stale_markets():
         except OSError:
             continue
     return stale
+
+
+def page_asof(market):
+    """게시된 가격 페이지의 기준일. 읽지 못하면 None."""
+    try:
+        from wamo_update import extract_old_payload
+        return (extract_old_payload((ROOT / MARKETS[market][1]).read_text(encoding='utf-8')).get('meta') or {}).get('asOf')
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def heal_stranded_success(state, now):
+    """상태는 '성공'인데 가격 페이지가 그 회차 날짜가 아니면 성공 표시를 거둔다.
+
+    2026-11-30: 추세 계산이 멈춘 채 실행이 취소되자 상태 파일만 '성공'으로 올라가고 가격은 11/27에 남았다.
+    그 뒤 회차는 모두 '이미 성공'으로 보고 건너뛰어, 다음 날 회차까지 화면이 멈췄다.
+    """
+    healed = []
+    for market in MARKETS:
+        entry = state.get(market) or {}
+        if not entry.get('success') or not entry.get('slot'):
+            continue
+        try:
+            session = datetime.fromisoformat(entry['slot']).astimezone(MARKET_TZ[market]).date().isoformat()
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if session != expected_session(market, now):
+            continue
+        asof = page_asof(market)
+        if asof and asof != session:
+            entry['success'] = False
+            for key in ('lastFullSlot', 'missingCount'):
+                entry.pop(key, None)
+            healed.append(market)
+            print(f'{market} 상태는 {session} 성공인데 가격 페이지는 {asof} · 다시 수집', flush=True)
+    return healed
 
 
 def select_targets(state, now, requested='auto', force=False, recovery=False, status=None):
@@ -406,6 +457,9 @@ def main():
     # even after 12 hours. Regular DST cron candidates still run only once.
     recovery = args.recovery or force or int(os.getenv('GITHUB_RUN_ATTEMPT', '1')) > 1
     state, status = read_json(STATE), read_json(STATUS)
+    if heal_stranded_success(state, now):
+        # 걸러 낸 회차는 30분 간격 재시도 규칙을 그대로 따른다(막 실패한 회차와 같다).
+        write_json(STATE, state)
     targets = select_targets(state, now, args.market, force, recovery=recovery, status=status)
     print('갱신 대상:', [(market, slot.astimezone(KST).isoformat()) for market, slot in targets], flush=True)
     if args.plan or not targets:
@@ -511,11 +565,15 @@ def main():
         write_json(STATUS, status)
         insight_files = refresh_insights()
         changed.extend(insight_files)
+        if args.publish:
+            # 검증된 가격과 '성공' 상태는 함께 먼저 올린다. 추세 계산이 멈추거나 실행이 취소돼도
+            # 상태만 '성공'으로 남고 가격은 옛것인 채로 굳는 일이 없게 한다(2026-11-30 KR).
+            publish([page, *caches, STATE.name, STATUS.name, *insight_files])
         trend_files = build_trend([market]) if market in refreshed else []
         trend_files += build_sp500(market) if market in refreshed else []
         changed.extend(trend_files)
-        if args.publish:
-            publish([page, *caches, STATE.name, STATUS.name, *insight_files, *trend_files])
+        if args.publish and trend_files:
+            publish([*trend_files, *refresh_insights()])
         if market in refreshed:
             movers_saved = snapshot(SHARED)
             try:

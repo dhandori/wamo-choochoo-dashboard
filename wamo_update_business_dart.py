@@ -456,6 +456,65 @@ def _fetch_krx_index_members(opener, ticker, target_date):
 
 
 def resolve_market_energy_members(listed, old_market_energy, target_date):
+    """KOSPI200·KOSDAQ150 구성 종목. 로그인이 필요 없는 한국투자 공개 종목 마스터를 먼저 쓴다.
+
+    2026-11-30 사용자 요청: KRX 로그인은 비밀번호를 몇 달마다 바꾸라고 막혀서(11월 내내 '패스워드 변경 필요')
+    시장 에너지 카드가 비었다. 공개 마스터가 안 될 때만 KRX 로그인으로 받는다.
+    """
+    errors = []
+    try:
+        return _members_from_public_master(listed)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"공개 마스터: {exc}")
+    try:
+        return _members_from_krx(listed, target_date)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(str(exc))
+    raise RuntimeError(" · ".join(errors))
+
+
+def _energy_constituents(listed, k200, kq150):
+    listed_map = {r["stock_code"]: r for r in listed}
+    overlap = set(k200) & set(kq150)
+    if overlap:
+        raise RuntimeError(f"두 지수 구성종목 중복 검증 실패: {len(overlap)}개")
+    constituents = []
+    for index_name, codes in (("KOSPI200", k200), ("KOSDAQ150", kq150)):
+        for code in codes:
+            meta = listed_map.get(code, {})
+            constituents.append({
+                "code": code,
+                "ticker": meta.get("ticker") or (code + (".KS" if index_name == "KOSPI200" else ".KQ")),
+                "name": meta.get("name") or code,
+                "index": index_name,
+            })
+    if len(constituents) != len(k200) + len(kq150):
+        raise RuntimeError('공식 시장 에너지 구성종목 합계 검증 실패')
+    return constituents
+
+
+def _members_from_public_master(listed):
+    from wamo_kis import kospi200_master_members, kosdaq150_master_members
+    k200, kq150 = sorted(kospi200_master_members()), sorted(kosdaq150_master_members())
+    # 분할 상장 직후에는 KOSPI200 이 잠깐 201개가 된다(2026-10 실제 사례). 그 밖의 수는 받지 않는다.
+    if not 199 <= len(k200) <= 202:
+        raise RuntimeError(f"KOSPI200 구성종목 수 검증 실패: {len(k200)}개")
+    if len(kq150) != 150:
+        raise RuntimeError(f"KOSDAQ150 구성종목 수 검증 실패: {len(kq150)}개")
+    constituents = _energy_constituents(listed, k200, kq150)
+    check = '한국투자 공개 종목 마스터(로그인 불필요) 구성종목 수 확인'
+    return constituents, {
+        "status": "LIVE",
+        "membershipMode": "OFFICIAL",
+        "approximationUsed": False,
+        "source": "한국투자증권 공개 종목 마스터 KOSPI200·KOSDAQ150 구성종목",
+        "membershipCounts": {"KOSPI200": len(k200), "KOSDAQ150": len(kq150)},
+        "membershipCheck": check,
+        "notes": [f"{check} · 실제 구성 {len(k200)}+{len(kq150)}개 · 350종목 환산값 별도 표시"],
+    }
+
+
+def _members_from_krx(listed, target_date):
     """Use authenticated KRX members, including temporary corporate-action changes."""
     listed_map = {r["stock_code"]: r for r in listed}
     opener = _krx_login_opener()

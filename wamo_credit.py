@@ -28,9 +28,13 @@ AVG_DAYS = 20
 WINDOW_DAYS = 365 * 3 + 2      # 카드에 싣는 기간(3년)
 SOURCE = '금융투자협회 FreeSIS(신용공여 잔고 · 위탁매매 미수금 대비 실제 반대매매)'
 SOURCE_URL = 'https://freesis.kofia.or.kr/'
+# 협회 서버가 응답 없이 붙잡고 있으면 추세 계산 전체가 멈춘다(2026-11-30 KR 회차가 17분 넘게 멈춰 가격 게시까지 막힘).
+# 한 요청은 짧게 끊고, 한 실행에서 받는 데 쓰는 시간에 상한을 둔다. 못 받은 구간은 pending 으로 넘겨 다음 실행에서 받는다.
+REQUEST_TIMEOUT = 20
+FETCH_BUDGET = 120            # 초. 넘기면 남은 구간은 받지 않고 다음 실행으로 넘긴다
 
 
-def post(obj, start, end, opener=None, tries=5):
+def post(obj, start, end, opener=None, tries=3):
     body = json.dumps({'dmSearch': {'tmpV40': '1000000', 'tmpV41': '1', 'tmpV1': 'D',
                                     'tmpV45': start.strftime('%Y%m%d'), 'tmpV46': end.strftime('%Y%m%d'),
                                     'OBJ_NM': obj}}).encode()
@@ -39,11 +43,12 @@ def post(obj, start, end, opener=None, tries=5):
     last = None
     for i in range(tries):
         try:
-            with (opener or urllib.request.urlopen)(req, timeout=60) as r:
+            with (opener or urllib.request.urlopen)(req, timeout=REQUEST_TIMEOUT) as r:
                 return json.loads(r.read().decode('utf-8')).get('ds1') or []
         except Exception as exc:  # noqa: BLE001
             last = exc
-            time.sleep(3 * (i + 1))
+            if i + 1 < tries:
+                time.sleep(2 * (i + 1))
     raise RuntimeError(f'금융투자협회 자료 받기 실패: {type(last).__name__}')
 
 
@@ -56,13 +61,17 @@ def eok(v):
     return None if v is None else round(float(v) / 100, 1)
 
 
-def fetch_range(start, end, fetch=post):
+def fetch_range(start, end, fetch=post, deadline=None):
     """({date: {...}}, [실패한 (시작, 끝)]) — 반년씩 나눠 받는다(한 번에 길게 받으면 응답이 잘린다).
     협회 서버가 가끔 연결을 끊어서, 실패한 구간은 돌려주고 다음 실행에서 다시 받는다."""
     rows, failed = {}, []
     cur = start
     while cur <= end:
         stop = min(end, date(cur.year, 6, 30) if cur.month <= 6 else date(cur.year, 12, 31))
+        if deadline is not None and time.monotonic() > deadline:
+            failed.append((cur.isoformat(), stop.isoformat()))
+            cur = stop + timedelta(days=1)
+            continue
         try:
             credit, forced = fetch(CREDIT_OBJ, cur, stop), fetch(FORCED_OBJ, cur, stop)
         except RuntimeError:
@@ -79,7 +88,7 @@ def fetch_range(start, end, fetch=post):
     return rows, failed
 
 
-def update_history(root, today=None, fetch=post):
+def update_history(root, today=None, fetch=post, budget=FETCH_BUDGET):
     """쌓아 둔 자료에 새 관측을 더해 저장한다. 처음이면 4년 치를 받는다."""
     root = Path(root)
     path = root / HISTORY
@@ -92,8 +101,9 @@ def update_history(root, today=None, fetch=post):
     ranges = [(today.replace(year=today.year - HISTORY_YEARS), today)] if len(rows) < 500 else [(today - timedelta(days=45), today)]
     ranges += [(date.fromisoformat(a), date.fromisoformat(b)) for a, b in hist.get('pending') or []]
     pending = []
+    deadline = time.monotonic() + budget if budget is not None else None
     for a, b in ranges:
-        fresh, failed = fetch_range(a, b, fetch)
+        fresh, failed = fetch_range(a, b, fetch, deadline)
         pending += failed
         for d, v in fresh.items():
             rows[d] = {**rows.get(d, {}), 'date': d, **{k: x for k, x in v.items() if x is not None}}
