@@ -2887,7 +2887,7 @@
     "sic": "8071",
     "sicDescription": "Services-Medical Laboratories",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "USFD": {
     "secStatus": "LIVE",
@@ -3305,7 +3305,7 @@
     "sic": "2834",
     "sicDescription": "Pharmaceutical Preparations",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-20"
+    "secFetchedAt": "2026-12-02"
   },
   "LH": {
     "secStatus": "LIVE",
@@ -5340,7 +5340,7 @@
     "sic": "4731",
     "sicDescription": "Arrangement of  Transportation of  Freight & Cargo",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "DGX": {
     "secStatus": "LIVE",
@@ -6072,7 +6072,7 @@
     "sic": "2834",
     "sicDescription": "Pharmaceutical Preparations",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-19"
+    "secFetchedAt": "2026-12-02"
   },
   "IFF": {
     "secStatus": "LIVE",
@@ -6464,7 +6464,7 @@
     "sic": "2834",
     "sicDescription": "Pharmaceutical Preparations",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "SJM": {
     "secStatus": "LIVE",
@@ -7085,7 +7085,13 @@
     "businessModelEasy": "Ternium S.A. Ternium S.A. American Depositary Shares (each representing ten shares USD1.00 par value)은 Nasdaq 분류상 금속·광업 (Steel/Iron Ore)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Steel Works, Blast Furnaces & Rolling Mills (Coke Ovens)입니다.",
     "catalysts": [
       {
-        "date": "2026-10-08",
+        "date": "2026-11-04",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-03",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
@@ -7136,7 +7142,7 @@
     "sic": "3312",
     "sicDescription": "Steel Works, Blast Furnaces & Rolling Mills (Coke Ovens)",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-03"
+    "secFetchedAt": "2026-12-02"
   },
   "OMC": {
     "secStatus": "LIVE",
@@ -7555,7 +7561,7 @@
     "sic": "3490",
     "sicDescription": "Miscellaneous Fabricated Metal Products",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "ABBV": {
     "secStatus": "LIVE",
@@ -8536,6 +8542,12 @@
     "businessModelEasy": "Restaurant Brands International Inc. Common Shares은 Nasdaq 분류상 외식 (Restaurants)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Retail-Eating  Places입니다.",
     "catalysts": [
       {
+        "date": "2026-11-24",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-18",
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
@@ -8649,7 +8661,7 @@
     "sic": "5812",
     "sicDescription": "Retail-Eating  Places",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "ING": {
     "secStatus": "LIVE",
@@ -9651,7 +9663,7 @@
     "sic": "4011",
     "sicDescription": "Railroads, Line-Haul Operating",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "CPAY": {
     "secStatus": "LIVE",
@@ -10230,7 +10242,7 @@
     "sic": "2834",
     "sicDescription": "Pharmaceutical Preparations",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "TRGP": {
     "secStatus": "LIVE",
@@ -10255,6 +10267,12 @@
     },
     "businessModelEasy": "Targa Resources Inc. Common Stock은 Nasdaq 분류상 석유·가스 (Natural Gas Distribution)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Natural Gas Transmission입니다.",
     "catalysts": [
+      {
+        "date": "2026-11-30",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
       {
         "date": "2026-11-05",
         "category": "SEC 공시",
@@ -10370,7 +10388,7 @@
     "sic": "4922",
     "sicDescription": "Natural Gas Transmission",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "BEN": {
     "secStatus": "LIVE",
@@ -11078,7 +11096,7 @@
     "sic": "3317",
     "sicDescription": "Steel Pipe & Tubes",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-18"
+    "secFetchedAt": "2026-12-02"
   },
   "GRMN": {
     "secStatus": "LIVE",
@@ -13190,7 +13208,7 @@
     "sic": "2834",
     "sicDescription": "Pharmaceutical Preparations",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "FNV": {
     "secStatus": "LIVE",
@@ -13830,7 +13848,7 @@
     "sic": "8731",
     "sicDescription": "Services-Commercial Physical & Biological Research",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "ONC": {
     "secStatus": "LIVE",
@@ -14613,7 +14631,7 @@
     "sic": "2911",
     "sicDescription": "Petroleum Refining",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "GPN": {
     "secStatus": "LIVE",
@@ -15698,7 +15716,7 @@
     "sic": "2834",
     "sicDescription": "Pharmaceutical Preparations",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-23"
+    "secFetchedAt": "2026-12-02"
   },
   "A": {
     "secStatus": "LIVE",
@@ -17259,6 +17277,12 @@
     "businessModelEasy": "Shell PLC American Depositary Shares (each representing two (2) Ordinary Shares)은 Nasdaq 분류상 석유·가스 (Oil & Gas Production)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Crude Petroleum & Natural Gas입니다.",
     "catalysts": [
       {
+        "date": "2026-12-01",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-16",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
@@ -17284,12 +17308,6 @@
       },
       {
         "date": "2026-10-29",
-        "category": "SEC 공시",
-        "report": "6-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-13",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
@@ -17340,7 +17358,7 @@
     "sic": "1311",
     "sicDescription": "Crude Petroleum & Natural Gas",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "WELL": {
     "secStatus": "LIVE",
@@ -17636,6 +17654,18 @@
     "businessModelEasy": "Mizuho Financial Group Inc. Sponosred ADR (Japan)은 Nasdaq 분류상 은행 (Major Banks)에 속한 미국 상장기업입니다. SEC SIC 공식명은 National Commercial Banks입니다.",
     "catalysts": [
       {
+        "date": "2026-12-01",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-27",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-13",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
@@ -17699,7 +17729,7 @@
     "sic": "6021",
     "sicDescription": "National Commercial Banks",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-18"
+    "secFetchedAt": "2026-12-02"
   },
   "RPRX": {
     "secStatus": "LIVE",
@@ -19431,7 +19461,7 @@
     "sic": "2911",
     "sicDescription": "Petroleum Refining",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "CSX": {
     "secStatus": "LIVE",
@@ -19703,7 +19733,7 @@
     "sic": "1311",
     "sicDescription": "Crude Petroleum & Natural Gas",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "NTRS": {
     "secStatus": "LIVE",
@@ -21477,7 +21507,7 @@
     "sic": "6798",
     "sicDescription": "Real Estate Investment Trusts",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "OKE": {
     "secStatus": "LIVE",
@@ -21889,7 +21919,7 @@
     "sic": "4813",
     "sicDescription": "Telephone Communications (No Radiotelephone)",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "FTI": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -22341,7 +22371,7 @@
     "sic": "5812",
     "sicDescription": "Retail-Eating  Places",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "CHD": {
     "secStatus": "LIVE",
@@ -25186,6 +25216,12 @@
     "businessModelEasy": "Novartis AG Common Stock은 Nasdaq 분류상 바이오테크 (Biotechnology: Pharmaceutical Preparations)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Pharmaceutical Preparations입니다.",
     "catalysts": [
       {
+        "date": "2026-11-30",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-19",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
@@ -25249,7 +25285,7 @@
     "sic": "2834",
     "sicDescription": "Pharmaceutical Preparations",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "CP": {
     "secStatus": "LIVE",
@@ -25478,7 +25514,7 @@
     "sic": "6798",
     "sicDescription": "Real Estate Investment Trusts",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "IHG": {
     "secStatus": "LIVE",
@@ -26295,6 +26331,12 @@
     "businessModelEasy": "TotalEnergies SE Ordinary Shares은 Nasdaq 분류상 석유·가스 (Oil & Gas Production)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Crude Petroleum & Natural Gas입니다.",
     "catalysts": [
       {
+        "date": "2026-12-01",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-02",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
@@ -26352,7 +26394,7 @@
     "sic": "1311",
     "sicDescription": "Crude Petroleum & Natural Gas",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-18"
+    "secFetchedAt": "2026-12-02"
   },
   "AGNC": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -27742,7 +27784,7 @@
     "sic": "6331",
     "sicDescription": "Fire, Marine & Casualty Insurance",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "PFG": {
     "secStatus": "LIVE",
@@ -29049,7 +29091,7 @@
     "sic": "3730",
     "sicDescription": "Ship & Boat Building & Repairing",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "EWBC": {
     "secStatus": "LIVE",
@@ -30797,7 +30839,7 @@
     "sic": "3724",
     "sicDescription": "Aircraft Engines & Engine Parts",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-18"
+    "secFetchedAt": "2026-12-02"
   },
   "RGLD": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -31576,7 +31618,7 @@
     "sic": "7373",
     "sicDescription": "Services-Computer Integrated Systems Design",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "FOXA": {
     "secStatus": "LIVE",
@@ -31971,7 +32013,7 @@
     "sic": "8731",
     "sicDescription": "Services-Commercial Physical & Biological Research",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-23"
+    "secFetchedAt": "2026-12-02"
   },
   "HTHT": {
     "secStatus": "LIVE",
@@ -33768,7 +33810,7 @@
     "sic": "7372",
     "sicDescription": "Services-Prepackaged Software",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "APH": {
     "secStatus": "LIVE",
@@ -34804,12 +34846,6 @@
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-13",
-        "category": "SEC 공시",
-        "report": "8-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
       }
     ],
     "eps_yoy": null,
@@ -34894,7 +34930,7 @@
     "sic": "2834",
     "sicDescription": "Pharmaceutical Preparations",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "LECO": {
     "secStatus": "LIVE",
@@ -35488,7 +35524,7 @@
     "sic": "3724",
     "sicDescription": "Aircraft Engines & Engine Parts",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "SCI": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -35784,7 +35820,7 @@
     "sic": "5961",
     "sicDescription": "Retail-Catalog & Mail-Order Houses",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "FTNT": {
     "secStatus": "LIVE",
@@ -38692,7 +38728,7 @@
     "sic": "2086",
     "sicDescription": "Bottled & Canned Soft Drinks & Carbonated Waters",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-20"
+    "secFetchedAt": "2026-12-02"
   },
   "JCI": {
     "secStatus": "LIVE",
@@ -38951,7 +38987,7 @@
     "sic": "6331",
     "sicDescription": "Fire, Marine & Casualty Insurance",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "FITB": {
     "secStatus": "LIVE",
@@ -40269,7 +40305,7 @@
     "sic": "3490",
     "sicDescription": "Miscellaneous Fabricated Metal Products",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "PBR": {
     "secStatus": "LIVE",
@@ -42524,7 +42560,7 @@
     "sic": "7372",
     "sicDescription": "Services-Prepackaged Software",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "TT": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -43266,7 +43302,7 @@
     "sic": "4911",
     "sicDescription": "Electric Services",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "TDY": {
     "secStatus": "LIVE",
@@ -44313,7 +44349,7 @@
     "sic": "4512",
     "sicDescription": "Air Transportation, Scheduled",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "BUD": {
     "secStatus": "LIVE",
@@ -46056,6 +46092,12 @@
     "businessModelEasy": "Emera Incorporated Common Shares은 Nasdaq 분류상 전력 유틸리티 (Electric Utilities: Central)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Electric Services입니다.",
     "catalysts": [
       {
+        "date": "2026-12-01",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-10",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
@@ -46119,7 +46161,7 @@
     "sic": "4911",
     "sicDescription": "Electric Services",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "KIM": {
     "secStatus": "LIVE",
@@ -48044,7 +48086,7 @@
     "sic": "4400",
     "sicDescription": "Water Transportation",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "MPWR": {
     "secStatus": "LIVE",
@@ -50053,6 +50095,18 @@
     "businessModelEasy": "Humana Inc. Common Stock은 Nasdaq 분류상 의료·헬스케어 (Medical Specialities)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Hospital & Medical Service Plans입니다.",
     "catalysts": [
       {
+        "date": "2026-12-01",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-17",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-09",
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
@@ -50066,18 +50120,6 @@
       },
       {
         "date": "2026-11-06",
-        "category": "SEC 공시",
-        "report": "8-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-13",
-        "category": "SEC 공시",
-        "report": "8-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-09",
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
@@ -50178,7 +50220,7 @@
     "sic": "6324",
     "sicDescription": "Hospital & Medical Service Plans",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-13"
+    "secFetchedAt": "2026-12-02"
   },
   "TFII": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -51107,6 +51149,12 @@
     "businessModelEasy": "Dynatrace Inc. Common Stock은 Nasdaq 분류상 소프트웨어 (Computer Software: Prepackaged Software)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Services-Prepackaged Software입니다.",
     "catalysts": [
       {
+        "date": "2026-11-30",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-03",
         "category": "SEC 공시",
         "report": "10-Q 제출 · 촉매 여부는 원문 확인",
@@ -51221,7 +51269,7 @@
     "sic": "7372",
     "sicDescription": "Services-Prepackaged Software",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "GEN": {
     "secStatus": "LIVE",
@@ -51924,6 +51972,12 @@
     "businessModelEasy": "Keurig Dr Pepper Inc. Common Stock은 Nasdaq 분류상 음료 (Beverages (Production/Distribution))에 속한 미국 상장기업입니다. SEC SIC 공식명은 Beverages입니다.",
     "catalysts": [
       {
+        "date": "2026-11-30",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-16",
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
@@ -52044,7 +52098,7 @@
     "sic": "2080",
     "sicDescription": "Beverages",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-23"
+    "secFetchedAt": "2026-12-02"
   },
   "MRSH": {
     "secStatus": "LIVE",
@@ -52652,6 +52706,18 @@
     "businessModelEasy": "The Magnum Ice Cream Company N.V. Ordinary Shares은 Nasdaq 분류상 식품 (Specialty Foods)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Ice Cream & Frozen Desserts입니다.",
     "catalysts": [
       {
+        "date": "2026-12-01",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-25",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-10-29",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
@@ -52703,7 +52769,7 @@
     "sic": "2024",
     "sicDescription": "Ice Cream & Frozen Desserts",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-17"
+    "secFetchedAt": "2026-12-02"
   },
   "HL": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -53661,7 +53727,7 @@
     "sic": "7372",
     "sicDescription": "Services-Prepackaged Software",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-23"
+    "secFetchedAt": "2026-12-02"
   },
   "SHOP": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -56354,9 +56420,9 @@
     "secSource": "SEC EDGAR submissions + XBRL companyfacts",
     "cik": "0000052988",
     "secCompanyUrl": "https://www.sec.gov/edgar/browse/?CIK=52988&owner=exclude",
-    "secFilingUrl": "https://www.sec.gov/Archives/edgar/data/52988/000162828025053316/jec-20250926.htm",
-    "businessModelUrl": "https://www.sec.gov/Archives/edgar/data/52988/000162828025053316/jec-20250926.htm",
-    "businessModelReportDate": "2025-11-20",
+    "secFilingUrl": "https://www.sec.gov/Archives/edgar/data/52988/000162828026075495/jec-20261002.htm",
+    "businessModelUrl": "https://www.sec.gov/Archives/edgar/data/52988/000162828026075495/jec-20261002.htm",
+    "businessModelReportDate": "2026-11-23",
     "businessModelSource": "SEC EDGAR 10-K·XBRL",
     "businessProfile": {
       "summary": "Jacobs Solutions Inc. Common Stock은 Nasdaq 분류상 산업재 세부산업 (Military/Government/Technical)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Heavy Construction Other Than Bldg Const - Contractors입니다.",
@@ -56373,6 +56439,18 @@
     "businessModelEasy": "Jacobs Solutions Inc. Common Stock은 Nasdaq 분류상 산업재 세부산업 (Military/Government/Technical)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Heavy Construction Other Than Bldg Const - Contractors입니다.",
     "catalysts": [
       {
+        "date": "2026-12-01",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-23",
+        "category": "SEC 공시",
+        "report": "10-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-23",
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
@@ -56385,19 +56463,15 @@
         "polarity": "NEUTRAL"
       }
     ],
-    "eps_yoy": -25.8,
+    "eps_yoy": 40.3,
     "eps_growth_mode": "YOY",
     "epsConcept": "EarningsPerShareDiluted",
     "sales_yoy": 56.1,
     "sales_growth_mode": "YOY",
     "salesConcept": "Revenues",
-    "latest_annual_eps_yoy": -5.2,
-    "annual_eps_cagr_3y": -21.8,
+    "latest_annual_eps_yoy": 40.3,
+    "annual_eps_cagr_3y": -14.3,
     "annualEpsSeries": [
-      {
-        "year": 2022,
-        "value": 4.98
-      },
       {
         "year": 2023,
         "value": 5.3
@@ -56409,6 +56483,10 @@
       {
         "year": 2025,
         "value": 2.38
+      },
+      {
+        "year": 2026,
+        "value": 3.34
       }
     ],
     "annualConcept": "EarningsPerShareDiluted",
@@ -56466,17 +56544,17 @@
       "profitPositive": true,
       "leveragePass": true,
       "liquidityPass": true,
-      "assets": 11743702000.0,
-      "liabilities": 8479213000.0,
-      "equity": 3264489000.0,
-      "netIncome": 289336000.0,
-      "debtRatioPct": 259.7,
-      "currentRatioPct": 128.7,
+      "assets": 12023728000.0,
+      "liabilities": 8678664000.0,
+      "equity": 3345064000.0,
+      "netIncome": 381661000.0,
+      "debtRatioPct": 259.4,
+      "currentRatioPct": 127.8,
       "criterion": "자본·연간 순이익 양수 + 비금융 부채비율 300% 이하 + 확인 가능한 경우 유동비율 80% 이상"
     },
     "sepaFundamental": {
       "status": "CHECK",
-      "epsPass": false,
+      "epsPass": true,
       "salesPass": true,
       "epsAcceleration": false,
       "salesAcceleration": false,
@@ -56487,7 +56565,7 @@
     "sic": "1600",
     "sicDescription": "Heavy Construction Other Than Bldg Const - Contractors",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-23"
+    "secFetchedAt": "2026-12-02"
   },
   "CMG": {
     "secStatus": "LIVE",
@@ -57645,7 +57723,7 @@
     "sic": "7373",
     "sicDescription": "Services-Computer Integrated Systems Design",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "BR": {
     "secStatus": "LIVE",
@@ -57943,7 +58021,7 @@
     "sic": "5122",
     "sicDescription": "Wholesale-Drugs, Proprietaries & Druggists' Sundries",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "PSKY": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -59356,7 +59434,7 @@
     "sector": "Finance",
     "industry": "Commercial Banks",
     "sectorValidationSource": "Nasdaq Company Profile Sector/Industry",
-    "profileFetchedAt": "2026-12-01",
+    "profileFetchedAt": "2026-12-02",
     "secFallbackReason": "GitHub Actions에서 SEC EDGAR 403 발생"
   },
   "HCA": {
@@ -60483,7 +60561,7 @@
     "sic": "3711",
     "sicDescription": "Motor Vehicles & Passenger Car Bodies",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-20"
+    "secFetchedAt": "2026-12-02"
   },
   "UBER": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -60893,7 +60971,7 @@
     "sic": "6411",
     "sicDescription": "Insurance Agents, Brokers & Service",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "CG": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -61091,7 +61169,7 @@
     "sic": "3844",
     "sicDescription": "X-Ray Apparatus & Tubes & Related Irradiation Apparatus",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "CTSH": {
     "secStatus": "LIVE",
@@ -61580,12 +61658,6 @@
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-13",
-        "category": "SEC 공시",
-        "report": "8-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
       }
     ],
     "eps_yoy": 2160.0,
@@ -61655,7 +61727,7 @@
     "sic": "6282",
     "sicDescription": "Investment Advice",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "UL": {
     "secStatus": "LIVE",
@@ -61680,6 +61752,18 @@
     },
     "businessModelEasy": "Unilever PLC American Depositary Shares (each representing One Ordinary Share)은 Nasdaq 분류상 경기소비재 세부산업 (Package Goods/Cosmetics)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Soap, Detergents, Cleang Preparations, Perfumes, Cosmetics입니다.",
     "catalysts": [
+      {
+        "date": "2026-12-01",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-27",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
       {
         "date": "2026-11-10",
         "category": "SEC 공시",
@@ -61712,12 +61796,6 @@
       },
       {
         "date": "2026-10-28",
-        "category": "SEC 공시",
-        "report": "6-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-26",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
@@ -61768,7 +61846,7 @@
     "sic": "2840",
     "sicDescription": "Soap, Detergents, Cleang Preparations, Perfumes, Cosmetics",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "APO": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -62242,6 +62320,12 @@
     "businessModelEasy": "Carlisle Companies Incorporated Common Stock은 Nasdaq 분류상 화학 (Specialty Chemicals)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Fabricated Rubber Products, NEC입니다.",
     "catalysts": [
       {
+        "date": "2026-12-02",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-10-29",
         "category": "SEC 공시",
         "report": "10-Q 제출 · 촉매 여부는 원문 확인",
@@ -62356,7 +62440,7 @@
     "sic": "3060",
     "sicDescription": "Fabricated Rubber Products, NEC",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "CEG": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -63597,12 +63681,6 @@
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-15",
-        "category": "SEC 공시",
-        "report": "8-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
       }
     ],
     "eps_yoy": 300.7,
@@ -63707,7 +63785,7 @@
     "sic": "2670",
     "sicDescription": "Converted Paper & Paperboard Prods (No Contaners/Boxes)",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-23"
+    "secFetchedAt": "2026-12-02"
   },
   "SPOT": {
     "secStatus": "LIVE",
@@ -64675,12 +64753,6 @@
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-13",
-        "category": "SEC 공시",
-        "report": "8-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
       }
     ],
     "eps_yoy": 27.9,
@@ -64785,7 +64857,7 @@
     "sic": "3842",
     "sicDescription": "Orthopedic, Prosthetic & Surgical Appliances & Supplies",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "BE": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -65201,6 +65273,24 @@
     "businessModelEasy": "S&P Global Inc. Common Stock은 Nasdaq 분류상 금융서비스 (Finance: Consumer Services)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Services-Consumer Credit Reporting, Collection Agencies입니다.",
     "catalysts": [
       {
+        "date": "2026-11-18",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-17",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-17",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-10-28",
         "category": "SEC 공시",
         "report": "10-Q 제출 · 촉매 여부는 원문 확인",
@@ -65314,7 +65404,7 @@
     "sic": "7320",
     "sicDescription": "Services-Consumer Credit Reporting, Collection Agencies",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-03"
+    "secFetchedAt": "2026-12-02"
   },
   "COHR": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -65614,7 +65704,7 @@
     "sic": "5070",
     "sicDescription": "Wholesale-Hardware & Plumbing & Heating Equipment & Supplies",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "EFX": {
     "secStatus": "LIVE",
@@ -67906,6 +67996,12 @@
     "businessModelEasy": "APi Group Corporation Common Stock은 Nasdaq 분류상 경기소비재 세부산업 (Diversified Commercial Services)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Services-To Dwellings & Other Buildings입니다.",
     "catalysts": [
       {
+        "date": "2026-11-30",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-18",
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
@@ -68032,7 +68128,7 @@
     "sic": "7340",
     "sicDescription": "Services-To Dwellings & Other Buildings",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "DG": {
     "secStatus": "LIVE",
@@ -68933,7 +69029,7 @@
     "sic": "7372",
     "sicDescription": "Services-Prepackaged Software",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "BSY": {
     "secStatus": "LIVE",
@@ -68958,6 +69054,12 @@
     },
     "businessModelEasy": "Bentley Systems Incorporated Class B Common Stock은 Nasdaq 분류상 소프트웨어 (Computer Software: Prepackaged Software)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Services-Prepackaged Software입니다.",
     "catalysts": [
+      {
+        "date": "2026-11-20",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
       {
         "date": "2026-11-05",
         "category": "SEC 공시",
@@ -69073,7 +69175,7 @@
     "sic": "7372",
     "sicDescription": "Services-Prepackaged Software",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-20"
+    "secFetchedAt": "2026-12-02"
   },
   "GGG": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -72137,12 +72239,6 @@
         "category": "SEC 공시",
         "report": "10-Q 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-15",
-        "category": "SEC 공시",
-        "report": "8-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
       }
     ],
     "eps_yoy": -22.9,
@@ -72240,7 +72336,7 @@
     "sic": "2836",
     "sicDescription": "Biological Products, (No Diagnostic Substances)",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "LFUS": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -72434,6 +72530,18 @@
     "businessModelEasy": "FirstEnergy Corp. Common Stock은 Nasdaq 분류상 전력 유틸리티 (Electric Utilities: Central)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Electric Services입니다.",
     "catalysts": [
       {
+        "date": "2026-11-25",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-25",
+        "category": "SEC 공시",
+        "report": "8-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-20",
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
@@ -72547,7 +72655,7 @@
     "sic": "4911",
     "sicDescription": "Electric Services",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-23"
+    "secFetchedAt": "2026-12-02"
   },
   "BSX": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -76263,7 +76371,7 @@
     "sic": "5411",
     "sicDescription": "Retail-Grocery Stores",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-20"
+    "secFetchedAt": "2026-12-02"
   },
   "RELX": {
     "secStatus": "LIVE",
@@ -76848,7 +76956,7 @@
     "sic": "4911",
     "sicDescription": "Electric Services",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "SUNB": {
     "secStatus": "LIVE",
@@ -78400,7 +78508,7 @@
     "sic": "4931",
     "sicDescription": "Electric & Other Services Combined",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-20"
+    "secFetchedAt": "2026-12-02"
   },
   "VMC": {
     "secStatus": "LIVE",
@@ -81532,7 +81640,7 @@
     "sic": "4813",
     "sicDescription": "Telephone Communications (No Radiotelephone)",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-20"
+    "secFetchedAt": "2026-12-02"
   },
   "MKSI": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -81627,18 +81735,6 @@
       },
       {
         "date": "2026-10-20",
-        "category": "SEC 공시",
-        "report": "8-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-01",
-        "category": "SEC 공시",
-        "report": "8-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-09-14",
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
@@ -81739,7 +81835,7 @@
     "sic": "4911",
     "sicDescription": "Electric Services",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-10-29"
+    "secFetchedAt": "2026-12-02"
   },
   "WDC": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -82460,7 +82556,7 @@
     "sic": "4400",
     "sicDescription": "Water Transportation",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "WMG": {
     "secStatus": "LIVE",
@@ -82595,6 +82691,30 @@
     "businessModelEasy": "British American Tobacco  Industries p.l.c. Common Stock ADR은 Nasdaq 분류상 화학 (Medicinal Chemicals and Botanical Products)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Cigarettes입니다.",
     "catalysts": [
       {
+        "date": "2026-12-01",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-30",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-27",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
+        "date": "2026-11-25",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      },
+      {
         "date": "2026-11-24",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
@@ -82614,30 +82734,6 @@
       },
       {
         "date": "2026-11-10",
-        "category": "SEC 공시",
-        "report": "6-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-11-06",
-        "category": "SEC 공시",
-        "report": "6-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-11-05",
-        "category": "SEC 공시",
-        "report": "6-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-11-02",
-        "category": "SEC 공시",
-        "report": "6-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-28",
         "category": "SEC 공시",
         "report": "6-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
@@ -82688,7 +82784,7 @@
     "sic": "2111",
     "sicDescription": "Cigarettes",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "JD": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -84994,12 +85090,6 @@
         "category": "SEC 공시",
         "report": "8-K 제출 · 촉매 여부는 원문 확인",
         "polarity": "NEUTRAL"
-      },
-      {
-        "date": "2026-10-16",
-        "category": "SEC 공시",
-        "report": "8-K 제출 · 촉매 여부는 원문 확인",
-        "polarity": "NEUTRAL"
       }
     ],
     "eps_yoy": 35.0,
@@ -85104,7 +85194,7 @@
     "sic": "4931",
     "sicDescription": "Electric & Other Services Combined",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-23"
+    "secFetchedAt": "2026-12-02"
   },
   "NRG": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -91913,7 +92003,7 @@
     "sic": "7372",
     "sicDescription": "Services-Prepackaged Software",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-24"
+    "secFetchedAt": "2026-12-02"
   },
   "AG": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -92254,7 +92344,7 @@
     "sic": "7370",
     "sicDescription": "Services-Computer Programming, Data Processing, Etc.",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "SAIL": {
     "secStatus": "LIVE",
@@ -93544,7 +93634,14 @@
       ]
     },
     "businessModelEasy": "Frontline Plc Ordinary Shares은 Nasdaq 분류상 운송 (Marine Transportation)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Deep Sea Foreign Transportation of  Freight입니다.",
-    "catalysts": [],
+    "catalysts": [
+      {
+        "date": "2026-11-20",
+        "category": "SEC 공시",
+        "report": "6-K 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      }
+    ],
     "eps_yoy": -102.9,
     "eps_growth_mode": "YOY",
     "epsConcept": "EarningsPerShareDiluted",
@@ -93607,7 +93704,7 @@
     "sic": "4412",
     "sicDescription": "Deep Sea Foreign Transportation of  Freight",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-20"
+    "secFetchedAt": "2026-12-02"
   },
   "XP": {
     "secStatus": "NASDAQ_FALLBACK",
@@ -140632,7 +140729,7 @@
     "sic": "4832",
     "sicDescription": "Radio Broadcasting Stations",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
-    "secFetchedAt": "2026-11-25"
+    "secFetchedAt": "2026-12-02"
   },
   "BCH": {
     "secStatus": "LIVE",
@@ -142623,5 +142720,102 @@
     "sicDescription": "Pharmaceutical Preparations",
     "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
     "secFetchedAt": "2026-11-30"
+  },
+  "LLYVA": {
+    "secStatus": "LIVE",
+    "secSource": "SEC EDGAR submissions + XBRL companyfacts",
+    "cik": "0002078416",
+    "secCompanyUrl": "https://www.sec.gov/edgar/browse/?CIK=2078416&owner=exclude",
+    "secFilingUrl": "https://www.sec.gov/Archives/edgar/data/2078416/000110465926020657/tmb-20251231x10k.htm",
+    "businessModelUrl": "https://www.sec.gov/Archives/edgar/data/2078416/000110465926020657/tmb-20251231x10k.htm",
+    "businessModelReportDate": "2026-02-26",
+    "businessModelSource": "SEC EDGAR 10-K·XBRL",
+    "businessProfile": {
+      "summary": "Liberty Live Holdings Inc. Series A Liberty Live Group Common Stock은 Nasdaq 분류상 경기소비재 세부산업 (Services-Misc. Amusement & Recreation)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Services-Amusement & Recreation Services입니다.",
+      "products": "SEC 10-K Item 1 원문에서 주요 제품·서비스를 확인해야 합니다.",
+      "customers": "SEC 10-K Item 1 및 위험요인 원문에서 고객 집중도를 확인해야 합니다.",
+      "revenue": "SEC XBRL 매출 계정(RevenueFromContractWithCustomerExcludingAssessedTax)으로 최근 분기 성장률을 계산합니다.",
+      "drivers": "실적 성장률, 가격·거래량, 산업 동조와 신규 SEC 공시를 함께 확인합니다.",
+      "segments": [
+        "경기소비재 (Consumer Discretionary)",
+        "경기소비재 세부산업 (Services-Misc. Amusement & Recreation)",
+        "Services-Amusement & Recreation Services"
+      ]
+    },
+    "businessModelEasy": "Liberty Live Holdings Inc. Series A Liberty Live Group Common Stock은 Nasdaq 분류상 경기소비재 세부산업 (Services-Misc. Amusement & Recreation)에 속한 미국 상장기업입니다. SEC SIC 공식명은 Services-Amusement & Recreation Services입니다.",
+    "catalysts": [
+      {
+        "date": "2026-11-05",
+        "category": "SEC 공시",
+        "report": "10-Q 제출 · 촉매 여부는 원문 확인",
+        "polarity": "NEUTRAL"
+      }
+    ],
+    "eps_yoy": null,
+    "eps_growth_mode": null,
+    "epsConcept": "EarningsPerShareDiluted",
+    "sales_yoy": 71.6,
+    "sales_growth_mode": "YOY",
+    "salesConcept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "latest_annual_eps_yoy": null,
+    "annual_eps_cagr_3y": null,
+    "annualEpsSeries": [],
+    "annualConcept": "EarningsPerShareDiluted",
+    "quarterlyEpsGrowthHistory": [],
+    "quarterlySalesGrowthHistory": [
+      {
+        "frame": "CY2026Q1",
+        "growthPct": 35.2
+      },
+      {
+        "frame": "CY2026Q2",
+        "growthPct": 6.1
+      },
+      {
+        "frame": "CY2026Q3",
+        "growthPct": 71.6
+      }
+    ],
+    "epsAcceleration": false,
+    "salesAcceleration": false,
+    "grossMargin": null,
+    "operatingMargin": {
+      "frame": "CY2026Q3",
+      "latestPct": -11.0,
+      "priorYearPct": -27.2,
+      "changePp": 16.2,
+      "numeratorConcept": "OperatingIncomeLoss",
+      "revenueConcept": "RevenueFromContractWithCustomerExcludingAssessedTax"
+    },
+    "financialHealth": {
+      "status": "FAIL",
+      "source": "SEC EDGAR XBRL 공식 재무제표",
+      "sectorRule": "GENERAL",
+      "equityPositive": false,
+      "profitPositive": false,
+      "leveragePass": false,
+      "liquidityPass": false,
+      "assets": 2044869000.0,
+      "liabilities": 2317295000.0,
+      "equity": -294372000.0,
+      "netIncome": -86967000.0,
+      "debtRatioPct": null,
+      "currentRatioPct": 28.0,
+      "criterion": "자본·연간 순이익 양수 + 비금융 부채비율 300% 이하 + 확인 가능한 경우 유동비율 80% 이상"
+    },
+    "sepaFundamental": {
+      "status": "CHECK",
+      "epsPass": false,
+      "salesPass": true,
+      "epsAcceleration": false,
+      "salesAcceleration": false,
+      "marginImproving": true,
+      "earningsSurpriseStatus": "UNKNOWN",
+      "earningsSurpriseNote": "무료 컨센서스 미연결로 어닝 서프라이즈·추정치 상향은 자동 판정하지 않습니다."
+    },
+    "sic": "7900",
+    "sicDescription": "Services-Amusement & Recreation Services",
+    "sectorValidationSource": "Nasdaq Sector/Industry + SEC SIC",
+    "secFetchedAt": "2026-12-02"
   }
 }
