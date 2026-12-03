@@ -15,7 +15,8 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-WINDOW = 60          # 그래프와 판정에 쓰는 거래일 수
+WINDOW = 60          # 판정에 쓰는 거래일 수
+CHART_WINDOW = 250   # 거래량·거래대금 그래프에 담는 거래일 수(약 1년). 화면이 3개월·6개월·1년으로 잘라 보여 준다(2026-12-03 사용자 요청).
 AVG_SHORT, AVG_LONG = 20, 50
 DRY_RATIO = 0.75     # 20일 평균 ÷ 50일 평균이 이보다 작으면 유동성 마름
 FLOOD_RATIO = 1.25   # 이보다 크면 돈이 몰림
@@ -278,8 +279,32 @@ def index_flow(rows, key, label, symbol):
         # 차트는 50일 평균 대비 배수로 그린다 (지수마다 거래량 단위가 달라서)
         'series': [{'date': rows[i]['date'], 'x50': _r(vols[i] / avg50[i], 3) if avg50[i] else None,
                     'avg20x50': _r(avg20[i] / avg50[i], 3) if avg20[i] and avg50[i] else None,
-                    'up': closes[i] >= closes[i - 1]} for i in range(max(1, n - WINDOW), n)],
+                    'up': closes[i] >= closes[i - 1]} for i in range(max(1, n - CHART_WINDOW), n)],
     }
+
+
+def turnover_series(members, index_rows=None, window=CHART_WINDOW):
+    """화면 속 종목(그 지수 상장분)의 하루 거래대금 합(종가 × 거래량)과 20·50일 평균. 색은 그날 지수 방향.
+
+    거래소 전체 공식 거래대금은 받지 않아서 종목 합으로 그린다. 종목 이력 길이(약 260거래일)만큼만 나온다.
+    """
+    days = daily_turnover(members, sessions=window + AVG_LONG)
+    if len(days) < AVG_LONG + 5:
+        return None
+    values = [d['value'] for d in days]
+    n = len(values)
+    avg20 = [_avg(values[i - AVG_SHORT + 1:i + 1]) if i >= AVG_SHORT - 1 else None for i in range(n)]
+    avg50 = [_avg(values[i - AVG_LONG + 1:i + 1]) if i >= AVG_LONG - 1 else None for i in range(n)]
+    by_date = {r['date']: r['close'] for r in (index_rows or []) if r.get('close')}
+    out = []
+    for i in range(max(1, n - window), n):
+        c, pc = by_date.get(days[i]['date']), by_date.get(days[i - 1]['date'])
+        up = c >= pc if c and pc else (days[i]['medianChg'] or 0) >= 0
+        out.append({'date': days[i]['date'], 'value': round(values[i]), 'avg20': round(avg20[i]) if avg20[i] else None,
+                    'x50': _r(values[i] / avg50[i], 3) if avg50[i] else None, 'up': up})
+    last = out[-1]
+    return {'members': len(members), 'asOf': last['date'], 'value': last['value'], 'vsAvg50': _r(last['x50'], 2),
+            'vsAvg20': _r(values[-1] / avg20[-1], 2) if avg20[-1] else None, 'series': out}
 
 
 def split(universe, groups):
@@ -297,6 +322,7 @@ def split(universe, groups):
         stock = analyze(members) if len(members) >= 15 else {}
         g['members'] = len(members)
         g['upDown'] = stock.get('upDown') if stock.get('status') == 'OK' else None
+        g['turnover'] = turnover_series(members, rows) if len(members) >= 15 else None
         out.append(g)
     combined = analyze(universe)
     if not out:

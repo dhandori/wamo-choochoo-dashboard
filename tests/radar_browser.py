@@ -403,6 +403,22 @@ with sync_playwright() as p:
                     # 2026-11-15 휴대폰에서도 지수별 표는 두 열: 같은 항목 줄의 지수 칸이 나란히(같은 높이) 놓인다.
                     tops=page.locator('.tr-idx-row:not(.tr-idx-head)').first.locator('.tr-idx-cell').evaluate_all('(els)=>els.map(e=>Math.round(e.getBoundingClientRect().top))')
                     assert len(tops)==len(by_index) and len(set(tops))==1,tops
+                # 2026-12-03 시장 거래량 카드: 기간 단추(3개월·6개월·1년)로 거래량 막대 수가 바뀌고, 그 아래 거래대금 그래프가 붙는다.
+                lq_groups=(TREND['markets'][market].get('liquidity') or {}).get('groups') or []
+                if lq_groups:
+                    card=page.locator('.lq-card:not(.cr-card)')
+                    card.scroll_into_view_if_needed()
+                    n_vol=len(lq_groups[0]['series'])
+                    expect(card.locator('.lq-range button')).to_have_text(['3개월','6개월','1년'])
+                    expect(card.locator('.lq-svg').first.locator('.lq-bar')).to_have_count(min(120,n_vol))
+                    card.locator('.lq-range button',has_text='1년').click()
+                    card=page.locator('.lq-card:not(.cr-card)')
+                    expect(card.locator('.lq-svg').first.locator('.lq-bar')).to_have_count(min(250,n_vol))
+                    if (lq_groups[0].get('turnover') or {}).get('series'):
+                        expect(card.locator('.lq-svg')).to_have_count(2)
+                        expect(card).to_contain_text('거래대금 · 화면 속 종목 합')
+                    card.screenshot(path=str(OUT/f'radar-liquidity-{market}-{width}.png'))
+                    card.locator('.lq-range button',has_text='6개월').click()
                 for key in ('sell','score','earnings','rs','weather'):
                     page.locator(f'.tr-subtabs button[data-sub={key}]').click()
                     assert f'sub={key}' in page.url,page.url

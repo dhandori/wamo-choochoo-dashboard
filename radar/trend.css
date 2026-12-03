@@ -528,6 +528,11 @@ dialog[open] ~ .to-top { display: none; }
 .lq-detail { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
 .lq-detail-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .lq-seg button { min-width: 70px; }
+.lq-range { margin-left: auto; }
+.lq-range button { min-width: 56px; }
+.lq-chart-title { margin: 14px 0 4px; }
+.lq-turnover-big b { font-size: 20px; }
+@media (max-width: 760px) { .lq-range { margin-left: 0; } }
 .lq-one { stroke: #8a9db5; stroke-dasharray: 4 3; }
 .lq-one-label { fill: #c9d6e6; font-weight: 700; }
 .lq-detail-head .tr-big b { white-space: nowrap; }
