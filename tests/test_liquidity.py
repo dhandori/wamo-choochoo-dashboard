@@ -176,3 +176,28 @@ class IndexVolume(unittest.TestCase):
     def test_index_without_volume_is_skipped(self):
         rows = [dict(r, volume=None) for r in index_rows()]
         self.assertEqual(L.split(universe(), [('ALL', 'X', '^X', lambda s: True, rows)])['status'], 'UNAVAILABLE')
+
+
+class ChartSeries(unittest.TestCase):
+    """2026-12-03 사용자 요청: 거래량 그래프는 1년까지, 그 아래 화면 속 종목 거래대금 그래프."""
+
+    def test_index_volume_series_covers_a_year(self):
+        g = L.index_flow(index_rows(n=320), 'ALL', 'S&P 500', '^GSPC')
+        self.assertEqual(len(g['series']), L.CHART_WINDOW)
+        self.assertTrue(all(p['x50'] is not None for p in g['series']))   # 50일 평균이 생긴 날부터만
+
+    def test_turnover_is_close_times_volume_of_members(self):
+        u = universe(n=320, vol_tail=2.0, tail=1) + universe(n=320, vol_tail=2.0, tail=1)   # 24종목
+        for s in u[:16]:
+            s['board'] = 'KOSPI'
+        r = L.split(u, [('KOSPI', 'KOSPI', '^KS11', lambda s: s.get('board') == 'KOSPI', index_rows(n=320, price_tail=0.01, tail=1))])
+        t = r['groups'][0]['turnover']
+        self.assertEqual(t['members'], 16)
+        self.assertEqual(len(t['series']), L.CHART_WINDOW)
+        self.assertEqual(t['series'][-2]['value'], round(sum(1000.0 * (100.0 + k % 12) for k in range(16))))
+        self.assertTrue(t['series'][-1]['up'])                  # 색은 그날 지수 방향
+        self.assertGreater(t['vsAvg50'], 1.9)                   # 마지막 날 거래량 2배
+
+    def test_few_members_have_no_turnover(self):
+        r = L.split(universe(), [('ALL', 'X', '^X', lambda s: s['symbol'] == 'S0', index_rows())])
+        self.assertIsNone(r['groups'][0]['turnover'])

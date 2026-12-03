@@ -551,26 +551,62 @@ function node(tag, attrs = {}, parent) { const n = document.createElementNS(SVGN
 function text(parent, x, y, value, attrs = {}) { const t = node('text', { x, y, ...attrs }, parent); t.textContent = value; return t; }
 const TONE = { 1: 'good', 0: 'mid', '-1': 'bad' };
 let lqPick = {};   // which index the card shows, per market (in-memory)
+// 거래량·거래대금 그래프 기간 (2026-12-03 사용자 요청: 60거래일보다 길게). 자료는 최대 250거래일.
+const LQ_RANGES = [['3M', '3개월', 60], ['6M', '6개월', 120], ['1Y', '1년', 250]];
+let lqRange = '6M';
+const lqSlice = series => series.slice(-(LQ_RANGES.find(r => r[0] === lqRange) || LQ_RANGES[1])[2]);
+// 거래대금 단위: 한국·일본은 조, 미국·대만은 억
+const MONEY = { KR: [1e12, '조 원', 1], US: [1e8, '억 달러', 0], JP: [1e12, '조 엔', 1], TW: [1e8, '억 대만달러', 0] };
+const money = (v, market) => { const [div, unit, d] = MONEY[market] || MONEY.US; return isNum(v) ? `${fmt(v / div, d)}${unit}` : '—'; };
+function niceStep(max, ticks = 4) {
+  const raw = max / ticks, mag = 10 ** Math.floor(Math.log10(raw || 1)), f = raw / mag;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
+}
+function dateMarks(svg, series, x, y, narrow) {
+  const n = series.length, yearSpan = series[0].date.slice(0, 4) !== series[n - 1].date.slice(0, 4);
+  const marks = narrow ? [0, Math.floor((n - 1) / 2), n - 1] : [0, Math.floor((n - 1) / 4), Math.floor((n - 1) / 2), Math.floor(3 * (n - 1) / 4), n - 1];
+  marks.forEach((k, j) => text(svg, x(k), y, yearSpan && (j === 0 || j === marks.length - 1) ? `${series[k].date.slice(2, 4)}.${+series[k].date.slice(5, 7)}.${+series[k].date.slice(8, 10)}` : md(series[k].date), { class: 'pc-axis', 'text-anchor': j === 0 ? 'start' : j === marks.length - 1 ? 'end' : 'middle' }));
+}
+// 화면 속 종목 거래대금 합. 막대 = 그날 거래대금(색은 지수 방향), 주황 선 = 20일 평균.
+function turnoverChart(series, market) {
+  const narrow = window.innerWidth < 760;
+  const W = narrow ? phoneW(420) : 1000, H = narrow ? Math.round(240 * W / 420) : 210, pad = { l: 6, r: narrow ? 58 : 84, t: 10, b: 22 }, plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+  const [div, unit, d] = MONEY[market] || MONEY.US;
+  const n = series.length, slot = plotW / n, bw = Math.max(1, slot * 0.66);
+  const max = Math.max(...series.map(p => Math.max(p.value || 0, p.avg20 || 0))) / div;
+  const step = niceStep(max), top = Math.ceil(max / step) * step || 1;
+  const x = k => pad.l + slot * (k + 0.5), y = v => pad.t + (1 - v / div / top) * plotH;
+  const svg = node('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pc-svg lq-svg', role: 'img', 'aria-label': `최근 ${n}거래일 화면 속 종목 거래대금 (${unit})` });
+  for (let t = step; t <= top + 1e-9; t += step) {
+    node('line', { x1: pad.l, x2: pad.l + plotW, y1: y(t * div), y2: y(t * div), class: 'pc-grid' }, svg);
+    text(svg, W - pad.r + 6, y(t * div) + 4, `${fmt(t, step < 1 ? 1 : 0)}${unit.split(' ')[0]}`, { class: 'pc-axis' });
+  }
+  const axisY = H - pad.b; node('line', { x1: pad.l, x2: pad.l + plotW, y1: axisY, y2: axisY, class: 'pc-baseline' }, svg);
+  series.forEach((p, k) => { if (isNum(p.value)) { const r = node('rect', { x: x(k) - bw / 2, y: y(p.value), width: bw, height: Math.max(1, axisY - y(p.value)), class: `lq-bar ${p.up ? 'up' : 'down'}` }, svg); const tt = node('title', {}, r); tt.textContent = `${p.date} ${money(p.value, market)}${isNum(p.x50) ? ` · 50일 평균의 ${fmt(p.x50, 2)}배` : ''}`; } });
+  const pts = series.map((p, k) => isNum(p.avg20) ? `${x(k)},${y(p.avg20)}` : null).filter(Boolean);
+  if (pts.length > 1) node('polyline', { points: pts.join(' '), stroke: MA.find(m => m.n === 20)?.color || '#f0a35a', class: 'pc-ma lq-avg' }, svg);
+  dateMarks(svg, series, x, axisY + 15, narrow);
+  return svg;
+}
 
 function volumeChart(series) {
   // 60 bars = index official volume as a multiple of its 50-day average (units differ by index).
   // Colour = index up/down that day; orange line = 20-day average ÷ 50-day average; dashed = 1.0 (normal).
   const narrow = window.innerWidth < 760;
   const W = narrow ? phoneW(420) : 1000, H = narrow ? Math.round(240 * W / 420) : 210, pad = { l: 6, r: narrow ? 46 : 58, t: 10, b: 22 }, plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
-  const n = series.length, slot = plotW / n, bw = Math.max(2, slot * 0.66);
+  const n = series.length, slot = plotW / n, bw = Math.max(1, slot * 0.66);
   const top = Math.max(2, Math.ceil(Math.max(...series.map(p => p.x50 || 0)) * 2) / 2);
   const x = k => pad.l + slot * (k + 0.5), y = v => pad.t + (1 - v / top) * plotH;
-  const svg = node('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pc-svg lq-svg', role: 'img', 'aria-label': '최근 60거래일 지수 거래량 (50일 평균 대비 배수)' });
+  const svg = node('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pc-svg lq-svg', role: 'img', 'aria-label': `최근 ${n}거래일 지수 거래량 (50일 평균 대비 배수)` });
   for (let t = 0.5; t <= top + 1e-9; t += 0.5) {
     node('line', { x1: pad.l, x2: pad.l + plotW, y1: y(t), y2: y(t), class: t === 1 ? 'pc-grid lq-one' : 'pc-grid' }, svg);
     text(svg, W - pad.r + 6, y(t) + 4, `${fmt(t, 1)}배`, { class: t === 1 ? 'pc-axis lq-one-label' : 'pc-axis' });
   }
   const axisY = H - pad.b; node('line', { x1: pad.l, x2: pad.l + plotW, y1: axisY, y2: axisY, class: 'pc-baseline' }, svg);
-  series.forEach((p, k) => { if (isNum(p.x50)) node('rect', { x: x(k) - bw / 2, y: y(p.x50), width: bw, height: Math.max(1, axisY - y(p.x50)), class: `lq-bar ${p.up ? 'up' : 'down'}` }, svg); });
+  series.forEach((p, k) => { if (isNum(p.x50)) { const r = node('rect', { x: x(k) - bw / 2, y: y(p.x50), width: bw, height: Math.max(1, axisY - y(p.x50)), class: `lq-bar ${p.up ? 'up' : 'down'}` }, svg); const tt = node('title', {}, r); tt.textContent = `${p.date} · 50일 평균의 ${fmt(p.x50, 2)}배`; } });
   const pts = series.map((p, k) => isNum(p.avg20x50) ? `${x(k)},${y(p.avg20x50)}` : null).filter(Boolean);
   if (pts.length > 1) node('polyline', { points: pts.join(' '), stroke: MA.find(m => m.n === 20)?.color || '#f0a35a', class: 'pc-ma lq-avg' }, svg);
-  const marks = narrow ? [0, Math.floor((n - 1) / 2), n - 1] : [0, Math.floor((n - 1) / 4), Math.floor((n - 1) / 2), Math.floor(3 * (n - 1) / 4), n - 1];
-  marks.forEach((k, j) => text(svg, x(k), axisY + 15, md(series[k].date), { class: 'pc-axis', 'text-anchor': j === 0 ? 'start' : j === marks.length - 1 ? 'end' : 'middle' }));
+  dateMarks(svg, series, x, axisY + 15, narrow);
   return svg;
 }
 
@@ -659,11 +695,31 @@ function liquidityCard(b, market) {
   }
   const tv = el('div', null, 'tr-big'); tv.append(el('b', `${fmt(g.today.vsAvg50, 2)}배`), el('span', `${md(g.asOf)} ${g.label} 거래량 · 50일 평균 대비 · 20일 평균의 ${fmt(g.today.vsAvg20, 2)}배${g.today.surge ? ' · 급증' : ''}`));
   headRow.append(tv);
-  detail.append(headRow, volumeChart(g.series || []));
-  const lg = el('div', null, 'pc-legend small');
-  [['var(--up)', '지수 오른 날'], ['var(--down)', '지수 내린 날'], [MA.find(m => m.n === 20)?.color || '#f0a35a', '20일 평균'], ['#8aa0b9', '점선 1.0배 = 50일 평균']].forEach(([c, tx]) => { const k = el('span', null, 'pc-key'); const i = el('i'); i.style.background = c; k.append(i, el('b', tx)); lg.append(k); });
-  lg.append(el('span', `${g.label} 공식 거래량 (거래소 전체) · 최근 ${(g.series || []).length}거래일`, 'pc-hint'));
-  detail.append(lg);
+  const rng = el('div', null, 'rail-seg lq-seg lq-range'); rng.setAttribute('aria-label', '그래프 기간');
+  LQ_RANGES.forEach(([k, label]) => { const bt = btn(label, k === lqRange, () => { lqRange = k; card.replaceWith(liquidityCard(b, market)); }); bt.setAttribute('aria-pressed', String(k === lqRange)); rng.append(bt); });
+  headRow.append(rng);
+  const vser = lqSlice(g.series || []);
+  detail.append(headRow, el('h4', `${g.label} 거래량 · 50일 평균 대비 배수`, 'lq-sub lq-chart-title'), volumeChart(vser));
+  const legend = (items, hint) => {
+    const lg = el('div', null, 'pc-legend small');
+    items.forEach(([c, tx]) => { const k = el('span', null, 'pc-key'); const i = el('i'); i.style.background = c; k.append(i, el('b', tx)); lg.append(k); });
+    lg.append(el('span', hint, 'pc-hint'));
+    return lg;
+  };
+  const ma20 = MA.find(m => m.n === 20)?.color || '#f0a35a';
+  detail.append(legend([['var(--up)', '지수 오른 날'], ['var(--down)', '지수 내린 날'], [ma20, '20일 평균'], ['#8aa0b9', '점선 1.0배 = 50일 평균']],
+    `${g.label} 공식 거래량 (거래소 전체) · 최근 ${vser.length}거래일`));
+  // 거래대금: 거래소 전체 공식 숫자는 받지 않아서 그 지수에 상장된 화면 속 종목의 (종가 × 거래량) 합
+  const to = g.turnover;
+  if (to && (to.series || []).length > 1) {
+    const tser = lqSlice(to.series);
+    const th = el('div', null, 'tr-big lq-turnover-big');
+    th.append(el('b', money(to.value, market)), el('span', `${md(to.asOf)} ${g.label} 화면 속 ${to.members}종목 거래대금 · 50일 평균의 ${fmt(to.vsAvg50, 2)}배 · 20일 평균의 ${fmt(to.vsAvg20, 2)}배`));
+    detail.append(el('h4', `${g.label} 거래대금 · 화면 속 종목 합`, 'lq-sub lq-chart-title'), th, turnoverChart(tser, market));
+    const short = tser.length < (LQ_RANGES.find(r => r[0] === lqRange) || [])[2];
+    detail.append(legend([['var(--up)', '지수 오른 날'], ['var(--down)', '지수 내린 날'], [ma20, '20일 평균']],
+      `종가 × 거래량 합 · 최근 ${tser.length}거래일${short ? ' (종목 이력이 여기까지라 더 길게는 못 그립니다)' : ''}`));
+  }
   // 3. tiles: liquidity (exchange-wide), up/down money (screened stocks), selling climax
   const tiles = el('div', null, 'lq-tiles');
   const lq = g.liquidity, t2 = el('div', null, `lq-tile ${TONE[lq.score]}`);
