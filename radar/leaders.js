@@ -443,7 +443,7 @@ function leaderCard(L, openStock, rerender, no, market) {
   }
   if (!items.length) { card.append(n('div', '조건에 맞는 선도주가 없습니다. 시장이 약할 때는 선도주가 거의 없는 게 정상입니다.', 'ld-empty')); return card; }
   const table = n('div', null, 'ld-table ld-stock-table');
-  table.append(headRow([[null, '종목 · 업종', 'c-name'], [null, '60일', 'c-spark'], ['rsOneil', 'RS'], ['ldDistance', '고점까지'], [null, '당일'], [null, '표시', 'c-flags']]));
+  table.append(headRow([[null, '종목 · 업종', 'c-name'], [null, '60일', 'c-spark'], ['rsOneil', 'RS'], ['rsPeriods', '1·3·6·12개월'], ['ldDistance', '고점까지'], ['ldLow', '저가대비'], [null, '당일'], [null, '표시', 'c-flags']]));
   let lastKey = null;
   const cntAll = new Map(); items.forEach(x => cntAll.set(keyOf(x), (cntAll.get(keyOf(x)) || 0) + 1));
   items.slice(0, showAll || groupLeaders ? 60 : 20).forEach(x => {
@@ -457,7 +457,12 @@ function leaderCard(L, openStock, rerender, no, market) {
     if (x.rsLead) flags.append(chip('★ RS선 선행', 'star', 'rsLead'));
     if (x.breakoutDates?.length) flags.append(chip(`돌파 ${md(x.breakoutDates[x.breakoutDates.length - 1])}`, 'bo', 'ldBreakout'));
     if (isNum(x.heldUpRatio)) flags.append(chip(`버팀 ${num(x.heldUpRatio, 2)}${x.heldUp ? ' ✓' : ''}`, x.heldUp ? 'held' : 'soft', 'heldUp'));
-    row.append(name, sp, cell('RS', num(x.rs), x.rs >= (L.policy?.rsCore ?? 90)), cell('고점까지', isNum(x.highDistancePct) ? `-${num(x.highDistancePct, 1)}%` : '—', isNum(x.highDistancePct) ? x.highDistancePct <= 5 : null), cell('당일', chg), flags);
+    // 기간별 RS(1·3·6·12개월)와 52주 저가대비(2026-12-04). 옛 자료에는 칸이 없어 '—'로 둔다
+    const rp = Array.isArray(x.rsPeriods) ? x.rsPeriods.map(v => isNum(v) ? String(v) : '–').join('·') : '—';
+    const low = isNum(x.lowPct) ? `+${num(x.lowPct, 0)}%${isNum(x.lowRank) ? ` · 상위 ${num(x.lowRank, 1)}%` : ''}` : '—';
+    row.append(name, sp, cell('RS', num(x.rs), x.rs >= (L.policy?.rsCore ?? 90)), cell('1·3·6·12개월', rp, null, 'c-rp'),
+      cell('고점까지', isNum(x.highDistancePct) ? `-${num(x.highDistancePct, 1)}%` : '—', isNum(x.highDistancePct) ? x.highDistancePct <= 5 : null),
+      cell('저가대비', low, null, 'c-low'), cell('당일', chg), flags);
     table.append(row);
   });
   card.append(table);
@@ -722,7 +727,7 @@ export function renderLeaders(container, market, block, { openStock, openFTD, st
   const sum = n('summary'); sum.append('선도주·선도업종을 왜 보는지 · 보는 방법'); intro.append(sum);
   const p = n('p'); p.append('상승장은 ', term('leader', '선도주'), '와 ', term('leadingIndustry', '선도업종'), '이 끌고 갑니다. 선도업종은 지수보다 먼저 움직일 때가 많아서 FTD 전에 미리 찾아 둬야 합니다. 상대강도(RS)와 52주 신고가를 함께 보고, 준비된 업종을 워치리스트로 관리합니다. 밑줄 친 말을 누르면 뜻이 나옵니다.');
   intro.append(p);
-  const gloss = glossary(LEADER_TERMS, ['leader', 'core', 'rsOneil', 'ldDistance', 'rsLead', 'ldBreakout', 'heldUp', 'emergence', 'industryRs', 'rankChange', 'industryRsLine', 'newHighs', 'above50', 'persist', 'leadingIndustry', 'ldStage', 'stageNEW', 'stageUP', 'stageHOLD', 'stageDOWN', 'stageOUT', 'stageDIP', 'phaseMode', 'industryMap', 'watchlist', 'watchScore', 'candidate', 'growthBack', 'heldUpIndustry', 'leadsIndex']);
+  const gloss = glossary(LEADER_TERMS, ['leader', 'core', 'rsOneil', 'rsPeriods', 'ldDistance', 'ldLow', 'rsLead', 'ldBreakout', 'heldUp', 'emergence', 'industryRs', 'rankChange', 'industryRsLine', 'newHighs', 'above50', 'persist', 'leadingIndustry', 'ldStage', 'stageNEW', 'stageUP', 'stageHOLD', 'stageDOWN', 'stageOUT', 'stageDIP', 'phaseMode', 'industryMap', 'watchlist', 'watchScore', 'candidate', 'growthBack', 'heldUpIndustry', 'leadsIndex']);
   const L = block?.leadership;
   if (!L || L.status !== 'OK') { container.append(intro, gloss, n('div', L?.note || '선도주·선도업종 자료를 준비 중입니다. 다음 자동 갱신 때 채워집니다.', 'ld-empty')); return; }
   if (stale) container.append(n('div', '최근 마감 거래일 자료가 아니라서 과거 기준으로 보여 주고 있습니다.', 'ftd-data-warning'));

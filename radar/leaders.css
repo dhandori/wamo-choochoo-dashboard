@@ -124,7 +124,8 @@ body[data-view="leaders"] .scanner-layout{display:block}body[data-view="leaders"
 .ld-ind-sub{display:block;margin-top:3px;font-size:12px;color:#7f97b2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ld-ind-table .ld-tr{grid-template-columns:44px minmax(0,1fr) 92px 46px 104px 48px 54px 52px 70px 62px}
 .ld-td.c-spark{display:flex;justify-content:flex-end}
-.ld-stock-table .ld-tr{grid-template-columns:minmax(0,1.3fr) 74px 48px 70px 62px minmax(0,1.3fr)}
+.ld-stock-table .ld-tr{grid-template-columns:minmax(0,1.3fr) 74px 48px 92px 70px 132px 62px minmax(0,1.2fr)}
+@media (min-width:761px){.ld-td.c-low b{white-space:nowrap}}
 .ld-detail{grid-column:1/-1;border-top:1px solid #1d2a3a;background:#0f1824;padding:14px 14px 16px 56px;display:grid;gap:12px}
 .ld-watch-table .ld-detail{padding-left:14px}
 .ld-conds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}

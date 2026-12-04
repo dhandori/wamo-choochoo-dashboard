@@ -64,6 +64,14 @@ class LeaderTests(unittest.TestCase):
         self.assertEqual(s0['breakoutDates'], [DAYS[-1]])
         self.assertTrue(all(s0['checks'].values()))
 
+    def test_period_rs_and_low_rank(self):
+        # 기간별 RS(1·3·6·12개월)와 52주 저가대비: 가장 빨리 오른 S3 이 모든 기간 1등, 저가대비도 상위
+        out = L.analyze(universe(), BENCH, 'US')
+        s3 = next(x for x in out['leaders']['items'] if x['id'] == 'US:S3')
+        self.assertEqual(s3['rsPeriods'], [100, 100, 100, 100])
+        self.assertGreater(s3['lowPct'], 100)
+        self.assertEqual(s3['lowRank'], round(1 / 12 * 100, 1))
+
     def test_small_cap_fails_liquidity(self):
         u = universe()
         for s in u:
