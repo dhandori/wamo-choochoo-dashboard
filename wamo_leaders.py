@@ -9,10 +9,13 @@ thresholds marked "제안 기본값" are WAMO defaults, not official IBD values.
 """
 from __future__ import annotations
 
+import bisect
 from statistics import median
 
 from wamo_industry_names import group_of, name_of
 from wamo_trend import (close_high_at, oneil_raw, percentile_map, rnd, rs_high_at, sma, stage_at)
+
+RS_PERIODS = (21, 63, 126, 252)
 
 POLICY = {
     'version': 1,
@@ -138,6 +141,21 @@ def analyze(universe, bench, market, ftd_indexes=None):
         for k in range(lookback + 1):
             raw[k][s['id']] = oneil_raw(s['closes'], n - k) if n - k > 127 else None
     rs_now = percentile_map(raw[0])
+    # 기간별 RS(2026-12-04 사용자 요청): 1·3·6·12개월(21·63·126·252거래일) 수익률을 같은 시장 종목끼리 0~100 순위로.
+    # 52주 저가대비: 최근 252거래일 장중 최저가 대비 상승률과 그 순위(상위 %, 작을수록 많이 오름).
+    period_rs = []
+    for k in RS_PERIODS:
+        period_rs.append(percentile_map({s['id']: (s['closes'][-1] / s['closes'][-1 - k] - 1)
+                                         if len(s['closes']) > k and s['closes'][-1 - k] else None for s in universe}))
+    low_pct = {}
+    for s in universe:
+        lows = [r['low'] for r in s['rows'][-252:] if r.get('low')]
+        if len(s['rows']) >= 252 and lows and min(lows) > 0:
+            low_pct[s['id']] = (s['closes'][-1] / min(lows) - 1) * 100
+    low_asc = sorted(low_pct.values())
+    # 순위 = 나보다 많이 오른 종목 수 + 1(같은 값은 앞 등수). 상위 % = 순위 ÷ 종목 수
+    low_rank = {k: round(max(0.1, (len(low_asc) - bisect.bisect_right(low_asc, v) + 1) / len(low_asc) * 100), 1)
+                for k, v in low_pct.items()}
 
     # ---- per-stock leader screen
     stocks = []
@@ -183,6 +201,8 @@ def analyze(universe, bench, market, ftd_indexes=None):
             'id': s['id'], 'symbol': s['symbol'], 'name': s['name'], 'industry': s['industry'], 'board': board_of(s),
             'close': rnd(closes[i], 4), 'changePct': rnd((closes[i] / closes[i - 1] - 1) * 100) if n > 1 else None,
             'rs': rs, 'highDistancePct': rnd(dist), 'stage': stage, 'marketCap': s.get('marketCap'),
+            'rsPeriods': [None if g.get(s['id']) is None else round(g[s['id']]) for g in period_rs],
+            'lowPct': rnd(low_pct.get(s['id']), 1), 'lowRank': low_rank.get(s['id']),
             'liquidityValue': rnd(liq_value, 0) if liq_value is not None else None, 'liquidityKnown': liquid is not None,
             'checks': checks, 'leader': s['_leader'], 'core': s['_leader'] and rs >= POLICY['rsCore'],
             'rsLineHigh': rs_high_recent is not None, 'rsHighDaysAgo': rs_high_recent, 'rsLead': rs_lead,
