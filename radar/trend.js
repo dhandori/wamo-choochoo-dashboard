@@ -210,6 +210,9 @@ export function renderStrip(container, market) {
   let items = b?.strip || [];
   if (!items.length && b) items = [b.index, b.index2].filter(i => i && isNum(i.close)).map(i => ({ label: i.label, close: i.close, changePct: i.changePct, change: isNum(i.changePct) ? i.close - i.close / (1 + i.changePct / 100) : null, date: i.date }));
   container.hidden = !items.length;
+  // 요약판(.bento)이 지수 칸 수에 맞춰 배치를 고르게 한다(2026-12-04: 한국 코스피200이 더해져 3칸이 됨)
+  const box = container.parentElement;
+  if (box) { box.dataset.ixMany = items.length >= 3 ? '1' : ''; box.dataset.ixCompact = items.length >= 4 ? '1' : ''; }
   if (!items.length) return;
   items.forEach(i => {
     const t = tone(isNum(i.change) ? i.change : i.changePct), cell = el('div', null, `ix-cell ix-${t}`);

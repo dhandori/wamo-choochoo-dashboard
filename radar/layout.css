@@ -25,6 +25,34 @@
   .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .bento .tr-weather { grid-row: 1 / span 3; }
 }
+/* 지수가 3개 이상일 때(2026-12-04): 한국은 코스피·코스닥·코스피200, 미국은 다우·S&P500·나스닥·나스닥100·러셀2000.
+   지수 2 + 집계 4를 3칸×2줄에 넣던 배치로는 칸이 넘쳐 셋째 줄이 생기고 요약판이 높아졌다(미국 9칸이면 넷째 줄까지).
+   그래서 날씨 오른쪽 위 줄에 지수를, 아래 줄에 집계를 각각 한 줄로 고르게 늘어놓는다. 지수가 4개 이상이면 칸이 좁아
+   이름 위·값 아래로 쌓고 작은 선·날짜 줄·등락 폭은 뺀다(거래일은 바로 위에 있고 등락률은 남는다). 휴대폰은 아래 규칙 그대로. */
+@media (min-width: 761px) {
+  .bento[data-ix-many="1"] > #index-strip:not([hidden]) { display: flex; gap: 10px; margin: 0; grid-column: 3 / -1; grid-row: 1; min-width: 0; }
+  .bento[data-ix-many="1"] > #metrics { display: flex; gap: 10px; grid-column: 3 / -1; grid-row: 2; min-width: 0; }
+  .bento[data-ix-many="1"] .ix-cell, .bento[data-ix-many="1"] .metric { flex: 1 1 0; min-width: 0; }
+  /* 집계 4칸이 한 줄이라 칸이 좁다: 숫자를 조금 줄이고 막대 아래에 '전체 … 중 …%'를 둔다(휴대폰과 같은 모양) */
+  .bento[data-ix-many="1"] .metric { padding: 9px 12px; gap: 2px 8px; }
+  .bento[data-ix-many="1"] .metric span { font-size: 12.5px; white-space: nowrap; }
+  .bento[data-ix-many="1"] .metric strong { font-size: 22px; }
+  .bento[data-ix-many="1"] .metric strong { grid-row: auto; }
+  .bento[data-ix-many="1"] .metric small { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bento[data-ix-many="1"] .metric .metric-share { flex-direction: column; align-items: stretch; gap: 3px; }
+  .bento[data-ix-many="1"] .metric .metric-share .cell-bar { flex: none; width: 100%; }
+  .bento[data-ix-compact="1"] .ix-cell { padding: 8px 10px; gap: 2px; }
+  .bento[data-ix-compact="1"] .ix-top { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .bento[data-ix-compact="1"] .ix-close { font-size: 15px; }
+  .bento[data-ix-compact="1"] .ix-spark, .bento[data-ix-compact="1"] .ix-date, .bento[data-ix-compact="1"] .ix-move > span:first-of-type { display: none; }
+}
+/* 좁은 PC·태블릿(오른쪽이 절반뿐): 지수는 줄을 바꿔 가며 채우고, 집계는 2칸씩 두 줄 */
+@media (max-width: 1280px) and (min-width: 761px) {
+  .bento[data-ix-many="1"] .tr-weather { grid-row: 1 / span 2; }
+  .bento[data-ix-many="1"] > #index-strip:not([hidden]) { flex-wrap: wrap; }
+  .bento[data-ix-many="1"] .ix-cell { flex: 1 1 110px; }
+  .bento[data-ix-many="1"] > #metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .bento .tr-weather { grid-column: 1 / -1; grid-row: auto; order: -1; padding: 12px 14px; gap: 8px; }
