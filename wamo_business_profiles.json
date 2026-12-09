@@ -5320,5 +5320,26 @@
     "sectorConfidence": "HIGH",
     "updatedAt": "2026-11-27",
     "failed": false
+  },
+  "089860": {
+    "schemaVersion": 9,
+    "businessProfile": {
+      "summary": "OpenDART 사업보고서 원문에서 회사별 핵심사업 문장을 충분히 확인하지 못했습니다.",
+      "products": "핵심 제품·서비스 세부 확인 필요",
+      "customers": "사업보고서 원문에서 확인 필요",
+      "revenue": "사업보고서 원문에서 확인 필요",
+      "drivers": "사업보고서 원문에서 확인 필요",
+      "segments": []
+    },
+    "businessModelSource": "OpenDART 정기보고서 직접추출 · OpenDART 원문 ZIP",
+    "businessModelReportDate": "20260316",
+    "businessModelUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260316000884",
+    "detailSector": "운송",
+    "sectorTags": [
+      "운송"
+    ],
+    "sectorConfidence": "LOW",
+    "updatedAt": "2026-12-09",
+    "failed": false
   }
 }
