@@ -17,7 +17,7 @@ const NOTE={EXPIRED:'예전 규칙(Day 8 이후 불인정)으로 계산한 결�
   LATE:'반등이 Day 8을 넘겼지만 아직 FTD가 없습니다. 지금부터 나오는 FTD는 "늦은 FTD"로 표시하고, 힘이 약하다고 봅니다.',
   CONFIRMED:'하락장 뒤에 FTD가 나와 시장이 다시 오르기 시작했을 수 있습니다. Day 1 장중 저가를 깨면 무효가 되고, 지금은 총자금의 10% 이내에서만 시험 매수합니다.',
   PRESSURE:'FTD 뒤에 힘이 빠지는 경고가 나왔습니다. 아직 무효는 아니지만 비중을 10% 넘게 늘리지 않습니다.',
-  UNAVAILABLE:'지수 가격·거래량·거래일 이력이 모두 확인될 때 판정합니다.'};
+  UNAVAILABLE:'지수 가격, 거래량, 거래일 이력이 모두 확인될 때 판정합니다.'};
 // After a correction the index either completed an FTD-led uptrend or simply got back above its old high.
 const lastEvent=s=>(s.events||[]).slice(-1)[0]?.type;
 const uptrendDone=s=>s.phase==='OUTSIDE'&&lastEvent(s)==='UPTREND';
@@ -50,7 +50,7 @@ function reasonBox(s){
   if(isFtd){
     title='FTD인 이유';
     lines.push(dayOneText(r));
-    lines.push(`그 뒤로 장중에 Day 1 저가(${num(r?.low,2)}) 아래로 한 번도 내려가지 않아 반등 시도가 이어졌고, ${md(f.date)}(반등 Day ${f.rallyDay})에 지수가 ${pct(f.changePct)} 오르면서 거래량도 전일의 ${num(f.volumeRatio,2)}배로 늘었습니다. Day 4 이후, +1.7% 이상, 거래량 증가라는 세 조건을 모두 채워 FTD입니다.`);
+    lines.push(`그 뒤로 장중에 Day 1 저가(${num(r?.low,2)}) 아래로 한 번도 내려가지 않아 반등 시도가 이어졌고, ${md(f.date)}(반등 Day ${f.rallyDay})에 지수가 ${pct(f.changePct)} 오르면서 거래량도 전일의 ${num(f.volumeRatio,2)}배로 늘었습니다. Day 4 이후, +1.7% 이상, 거래량 증가라는 세 조건을 모두 채워 FTD로 셉니다.`);
     if(f.late)lines.push(`다만 Day 8 이후에 나온 늦은 FTD라 힘이 약한 신호로 봅니다.`);
     if(f.date===s.asOf&&volEstimated(s))lines.push(`오늘 거래량은 아직 확정 전 추정값이라, 확정치가 전일보다 적게 나오면 FTD가 취소될 수 있습니다.`);
     if(s.phase==='PRESSURE')lines.push(`지금은 FTD 뒤 경고가 켜져 있어 아직 무효는 아니지만 힘이 빠지고 있습니다.`);

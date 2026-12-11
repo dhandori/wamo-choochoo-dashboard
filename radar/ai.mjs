@@ -2,15 +2,15 @@
 // Membership describes business exposure, not AI revenue share or a buy signal.
 export const AI_REVIEWED = '2026-10-20';
 export const AI_SECTORS = [
-  {id:'hardware',name:'AI H/W',description:'연산 반도체 · 메모리 · 서버 · 기판 · 반도체 공급망'},
-  {id:'infrastructure',name:'AI 인프라',description:'클라우드 · 데이터센터 · 네트워크 · 냉각'},
-  {id:'software',name:'AI S/W',description:'데이터 플랫폼 · 기업용 AI · 개발·업무 소프트웨어'},
-  {id:'bigtech',name:'빅테크',description:'AI 플랫폼 · 모델 · 클라우드 투자 주체'},
-  {id:'security',name:'보안',description:'엔드포인트 · 네트워크 · ID · 데이터 보안'},
-  {id:'optics',name:'광통신',description:'광학 부품 · 트랜시버 · 광섬유 · 연결 반도체'},
-  {id:'power',name:'전력',description:'발전 · 전력망 · 전력기기 · 데이터센터 전원'},
-  {id:'nuclear',name:'원전',description:'원전 발전사 · 빅테크 원전 전력계약 · 원자로·SMR 기자재 · 우라늄 연료'},
-  {id:'dcpower',name:'AI 발전',description:'데이터센터 현장 연료전지 · 태양광 · 빅테크 재생에너지 전력계약 · 비상발전'},
+  {id:'hardware',name:'AI H/W',description:'연산 반도체, 메모리, 서버, 기판, 반도체 공급망'},
+  {id:'infrastructure',name:'AI 인프라',description:'클라우드, 데이터센터, 네트워크, 냉각'},
+  {id:'software',name:'AI S/W',description:'데이터 플랫폼, 기업용 AI, 개발·업무 소프트웨어'},
+  {id:'bigtech',name:'빅테크',description:'AI 플랫폼, 모델, 클라우드 투자 주체'},
+  {id:'security',name:'보안',description:'엔드포인트, 네트워크, ID, 데이터 보안'},
+  {id:'optics',name:'광통신',description:'광학 부품, 트랜시버, 광섬유, 연결 반도체'},
+  {id:'power',name:'전력',description:'발전, 전력망, 전력기기, 데이터센터 전원'},
+  {id:'nuclear',name:'원전',description:'원전 발전사, 빅테크 원전 전력계약, 원자로·SMR 기자재, 우라늄 연료'},
+  {id:'dcpower',name:'AI 발전',description:'데이터센터 현장 연료전지, 태양광, 빅테크 재생에너지 전력계약, 비상발전'},
   {id:'ess',name:'ESS',description:'데이터센터·전력망용 에너지저장장치(배터리)'},
 ];
 const catalog = new Map();

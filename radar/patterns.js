@@ -223,7 +223,7 @@ function filters(block, meta, redraw, market, counted) {
   toggles.append(chip(`2단계 종목만${onlyStage2 ? '' : ` ${stage2Count(block)}`}`, onlyStage2, () => { onlyStage2 = !onlyStage2; limit = 30; redraw(); },
     '셋업북 ①-2: 주가가 150·200일선 위이고 200일선이 위로 기울어진 종목만 봅니다. 하락 추세 종목은 좋은 패턴도 대부분 실패합니다.'), ruleChip('①-2'));
   toggles.append(chip('손절 8% 이내만', onlyTightStop, () => { onlyTightStop = !onlyTightStop; limit = 30; redraw(); },
-    '셋업북 ②-4: 사는 가격(피벗, 포켓 피벗은 종가)에서 손절선까지 7~8%를 넘는 자리는 사지 않습니다.'), ruleChip('②-4'));
+    '셋업북 ②-4: 사는 가격(피벗, 포켓 피벗은 종가)에서 손절선까지가 7~8%를 넘으면 사지 않습니다.'), ruleChip('②-4'));
   const leading = leadingIndustries(block);
   const leadCount = (block.stocks || []).filter(s => s.patterns?.setups?.length && inLeadingIndustry(s, leading)).length;
   toggles.append(chip(`동반 강세 업종만 ${leadCount}`, onlyLeadingIndustry,
@@ -281,11 +281,11 @@ function filters(block, meta, redraw, market, counted) {
 /** 시장 판단 띠. 셋업북 ①-1은 시장 방향을 셋업보다 먼저 보라고 적었다. */
 const GATE = {
   GREEN: ['공격 가능', 'green',
-    '돌파를 따라 사도 되는 구간입니다. 그래도 셋업북 ②-3대로 피벗 위 5% 안에서만 삽니다.'],
+    '돌파를 따라 사도 됩니다. 그래도 셋업북 ②-3대로 피벗 위 5% 안에서만 삽니다.'],
   YELLOW: ['조심', 'yellow',
-    '돌파가 나와도 실패가 늘어나는 구간입니다. 비중을 줄이고 손절선을 더 엄격하게 지킵니다.'],
+    '돌파가 나와도 실패가 늘어납니다. 비중을 줄이고 손절선을 더 엄격하게 지킵니다.'],
   RED: ['현금 비중 확대', 'red',
-    '셋업북 ①-1: 지수가 하락 추세이면 좋은 패턴도 대부분 실패합니다. 지금은 새로 사는 자리가 아니라 관찰 목록을 만드는 구간입니다.'],
+    '셋업북 ①-1: 지수가 하락 추세이면 좋은 패턴도 대부분 실패합니다. 지금은 새로 사지 않고 관찰 목록만 만듭니다.'],
   UNKNOWN: ['판단 보류', 'unknown',
     '시장 판단 자료가 아직 들어오지 않았습니다. 셋업만 보고 판단하지 않습니다.'],
 };
@@ -535,7 +535,7 @@ function card(row, market, meta, openStock, leading) {
   const flags = [];
   if (best.unconfirmed) flags.push(['셋업북 ②-1: 피벗 위로 올라왔지만 거래량(50일 평균의 1.5배)이 실린 돌파일이 없었습니다. 거래량을 확인하고 삽니다.', 'warn']);
   if (best.extended) flags.push(['셋업북 ②-3: 피벗 위 5%를 넘었습니다. 추격 매수하지 않고 다음 눌림을 기다립니다.', 'bad']);
-  if (best.stopTooWide) flags.push([`셋업북 ②-4: ${isNum(best.pivot) ? '피벗' : '종가'}에서 손절선까지 ${num(best.stopDistancePct)}%로 8%를 넘습니다. 이 자리는 건너뜁니다.`, 'bad']);
+  if (best.stopTooWide) flags.push([`셋업북 ②-4: ${isNum(best.pivot) ? '피벗' : '종가'}에서 손절선까지 ${num(best.stopDistancePct)}%로 8%를 넘습니다. 이번 셋업은 건너뜁니다.`, 'bad']);
   for (const [text, cls] of flags) box.append(ruledNode('p', text, `pt-flag ${cls}`));
 
   const body = n('div', null, 'pt-body');
@@ -614,7 +614,7 @@ export function renderPatterns(root, market, block, meta, options = {}) {
 
   // 셋업북 ①-1: 시장이 약하면 좋은 패턴도 대부분 실패한다. 수가 적은 것 자체가 답이다.
   if ((summary.withSetup || 0) * 20 < block.stocks.length) {
-    root.append(ruledNode('p', '지금 이 시장에는 촘촘한 베이스가 거의 없습니다. 셋업북 ①-1: 시장이 하락 추세일 때는 좋은 패턴도 대부분 실패합니다. 건수가 적은 것 자체가 판정 결과입니다.', 'pt-weak'));
+    root.append(ruledNode('p', '지금 이 시장에는 촘촘한 베이스가 거의 없습니다. 셋업북 ①-1: 시장이 하락 추세일 때는 좋은 패턴도 대부분 실패합니다. 셋업이 적게 잡힌 것도 시장이 약하다는 신호입니다.', 'pt-weak'));
   }
 
   root.append(filters(block, meta, redraw, market, counted));

@@ -76,11 +76,11 @@ def _quadrant(price_dir, flow_dir):
     """가격 방향(up/down) × 거래대금(up/down)의 네 가지 뜻."""
     key = (price_dir, flow_dir)
     return {
-        ('up', 'up'): ('HEALTHY', '건강한 상승', '최근 5일 동안 지수가 오르면서 거래량도 늘었어요. 돈이 들어오는 상승이라 돌파 매매에 좋은 환경이에요.', 1),
-        ('up', 'down'): ('THIN', '힘 빠진 상승', '최근 5일 동안 지수는 올랐는데 거래량은 줄었어요. 돈이 따라오지 않는 상승이라 신고가 돌파가 실패하기 쉬워요. 비중을 천천히 늘리세요.', 0),
-        ('down', 'up'): ('DISTRIBUTION', '분산 (큰손 매도)', '최근 5일 동안 지수가 내리면서 거래량이 늘었어요. 큰손이 팔고 있다는 뜻이라 새로 사지 않고 지키는 게 먼저예요.', -1),
-        ('down', 'down'): ('EXHAUSTION', '매도세 소진', '최근 5일 동안 지수가 내렸지만 거래량도 줄었어요. 팔 사람이 줄고 있어서 바닥을 다지는 구간일 수 있어요. FTD를 기다리세요.', 0),
-    }.get(key, ('FLAT', '뚜렷한 방향 없음', '지수와 거래량 모두 5일 동안 큰 변화가 없어요.', 0))
+        ('up', 'up'): ('HEALTHY', '건강한 상승', '최근 5일 동안 지수가 오르면서 거래량도 늘었습니다. 돈이 들어오면서 오르고 있어 돌파 매매를 하기 좋습니다.', 1),
+        ('up', 'down'): ('THIN', '힘 빠진 상승', '최근 5일 동안 지수는 올랐는데 거래량은 줄었습니다. 돈이 따라오지 않아 신고가 돌파가 실패하기 쉬우니 비중을 천천히 늘리는 편이 낫습니다.', 0),
+        ('down', 'up'): ('DISTRIBUTION', '분산 (큰손 매도)', '최근 5일 동안 지수가 내리면서 거래량이 늘었습니다. 큰손이 팔고 있다는 뜻이라 새로 사기보다 가진 종목을 지키는 편이 낫습니다.', -1),
+        ('down', 'down'): ('EXHAUSTION', '매도세 소진', '최근 5일 동안 지수가 내렸지만 거래량도 줄었습니다. 팔 사람이 줄면서 바닥을 다지고 있을 수 있으니 FTD를 기다리는 편이 낫습니다.', 0),
+    }.get(key, ('FLAT', '뚜렷한 방향 없음', '지수와 거래량 모두 5일 동안 큰 변화가 없습니다.', 0))
 
 
 def _shares(days):
@@ -116,7 +116,7 @@ def _flow(ch5, ch20, r20):
 def analyze(universe, bench=None, asof=None):
     days = daily_turnover(universe)
     if len(days) < AVG_LONG + 5:
-        return {'status': 'UNAVAILABLE', 'note': '거래대금을 계산할 날이 아직 부족해요.'}
+        return {'status': 'UNAVAILABLE', 'note': '거래대금을 계산할 날이 아직 부족합니다.'}
     values = [d['value'] for d in days]
     n = len(values)
     avg20 = [_avg(values[max(0, i - AVG_SHORT + 1):i + 1]) if i >= AVG_SHORT - 1 else None for i in range(n)]
@@ -148,13 +148,13 @@ def analyze(universe, bench=None, asof=None):
     # ---- 4. 유동성 경보
     liq_ratio = (a20 / a50) if a20 and a50 else None
     if liq_ratio is None:
-        liq = ('UNKNOWN', '판단 보류', '평균을 계산할 날이 부족해요.', 0)
+        liq = ('UNKNOWN', '판단 보류', '평균을 계산할 날이 부족합니다.', 0)
     elif liq_ratio < DRY_RATIO:
-        liq = ('DRY', '유동성 마름', f'최근 20일 평균 거래대금이 50일 평균의 {liq_ratio * 100:.0f}%예요. 돈이 빠져나간 장에서는 돌파가 잘 안 먹히니 새로 사는 비중을 줄이세요.', -1)
+        liq = ('DRY', '유동성 마름', f'최근 20일 평균 거래대금이 50일 평균의 {liq_ratio * 100:.0f}%입니다. 돈이 빠져나가면 돌파가 잘 통하지 않으니 새로 사는 비중을 줄이는 편이 낫습니다.', -1)
     elif liq_ratio > FLOOD_RATIO:
-        liq = ('FLOOD', '돈이 몰림', f'최근 20일 평균 거래대금이 50일 평균의 {liq_ratio * 100:.0f}%예요. 시장에 돈이 많이 들어와 있어요. 방향(위 판정)과 함께 보세요.', 1)
+        liq = ('FLOOD', '돈이 몰림', f'최근 20일 평균 거래대금이 50일 평균의 {liq_ratio * 100:.0f}%로, 시장에 돈이 많이 들어와 있습니다. 위쪽 방향 판정과 함께 봅니다.', 1)
     else:
-        liq = ('NORMAL', '보통', f'최근 20일 평균 거래대금이 50일 평균의 {liq_ratio * 100:.0f}%로 평소 수준이에요.', 0)
+        liq = ('NORMAL', '보통', f'최근 20일 평균 거래대금이 50일 평균의 {liq_ratio * 100:.0f}%로 평소 수준입니다.', 0)
     # ---- 5. 셀링 클라이맥스: 급락 + 거래대금이 최근 1년 최대
     climax = None
     for k in range(max(1, n - 10), n):
@@ -215,17 +215,17 @@ def analyze(universe, bench=None, asof=None):
                   'priceChange5dPct': _r(price_chg5), 'flowChange5dPct': _r(flow_chg)},
         'liquidity': {'key': liq[0], 'label': liq[1], 'text': liq[2], 'score': liq[3], 'ratio20to50': _r(liq_ratio, 2)},
         'upDown': {'today': _r(ud_today, 2), 'avg10': _r(ud10, 2), 'inflowDays10': inflow_days,
-                   'note': '오른 종목의 거래대금 ÷ 내린 종목의 거래대금. 1보다 크면 돈이 들어온 날, 작으면 나간 날이에요.'},
+                   'note': '오른 종목의 거래대금 ÷ 내린 종목의 거래대금. 1보다 크면 돈이 들어온 날, 작으면 나간 날입니다.'},
         'sellingClimax': climax,
         'industries': {'inflow': inflow, 'outflow': outflow,
                        'all': sorted(industries, key=lambda x: -(x['sharePct'] or 0)),
-                       'note': '최근 5거래일 거래대금 비중이 그 전 20거래일보다 얼마나 늘었는지(%p). 20일(최근 20일 vs 그 전 40일) 비중과 20일 가격까지 같은 방향일 때만 "돈 몰림·돈 빠짐"이라고 불러요.'},
+                       'note': '최근 5거래일 거래대금 비중이 그 전 20거래일보다 얼마나 늘었는지(%p). 20일(최근 20일 vs 그 전 40일) 비중과 20일 가격까지 같은 방향일 때만 "돈 몰림"이나 "돈 빠짐"이라고 부릅니다.'},
         'series': [{'date': d['date'], 'value': d['value'], 'avg20': avg20[i], 'avg50': avg50[i],
                     'upDown': _r(ud_series[i - (n - WINDOW)], 2) if i >= n - WINDOW else None,
                     'up': closes[i] is not None and closes[i - 1] is not None and closes[i] >= closes[i - 1] if closes[i] is not None else (d['medianChg'] or 0) >= 0}
                    for i, d in enumerate(days) if i >= n - WINDOW],
         'score': score,
-        'note': '거래대금 = 화면 속 종목의 (종가 × 거래량) 합. 거래소 전체 공식 숫자와는 다르지만 같은 기준으로 매일 비교해요.',
+        'note': '거래대금 = 화면 속 종목의 (종가 × 거래량) 합. 거래소 전체 공식 숫자와는 다르지만 같은 기준으로 매일 비교합니다.',
     }
 
 
@@ -235,13 +235,13 @@ def _judge(price_chg5, flow_chg, liq_ratio):
     flow_dir = 'up' if flow_chg > 5 else 'down' if flow_chg < -5 else 'flat'
     quad = _quadrant('x', 'x') if 'flat' in (price_dir, flow_dir) else _quadrant(price_dir, flow_dir)
     if liq_ratio is None:
-        liq = ('UNKNOWN', '판단 보류', '평균을 계산할 날이 부족해요.', 0)
+        liq = ('UNKNOWN', '판단 보류', '평균을 계산할 날이 부족합니다.', 0)
     elif liq_ratio < DRY_RATIO:
-        liq = ('DRY', '유동성 마름', f'최근 20일 평균 거래량이 50일 평균의 {liq_ratio * 100:.0f}%예요. 거래가 말라 돌파가 잘 안 먹히는 장이니 새로 사는 비중을 줄이세요.', -1)
+        liq = ('DRY', '유동성 마름', f'최근 20일 평균 거래량이 50일 평균의 {liq_ratio * 100:.0f}%입니다. 거래가 마르면 돌파가 잘 통하지 않으니 새로 사는 비중을 줄이는 편이 낫습니다.', -1)
     elif liq_ratio > FLOOD_RATIO:
-        liq = ('FLOOD', '거래 몰림', f'최근 20일 평균 거래량이 50일 평균의 {liq_ratio * 100:.0f}%예요. 시장에 거래가 많이 몰려 있어요. 방향(위 판정)과 함께 보세요.', 1)
+        liq = ('FLOOD', '거래 몰림', f'최근 20일 평균 거래량이 50일 평균의 {liq_ratio * 100:.0f}%로, 시장에 거래가 많이 몰려 있습니다. 위쪽 방향 판정과 함께 봅니다.', 1)
     else:
-        liq = ('NORMAL', '보통', f'최근 20일 평균 거래량이 50일 평균의 {liq_ratio * 100:.0f}%로 평소 수준이에요.', 0)
+        liq = ('NORMAL', '보통', f'최근 20일 평균 거래량이 50일 평균의 {liq_ratio * 100:.0f}%로 평소 수준입니다.', 0)
     raw = quad[3] + liq[3]
     return quad, liq, (1 if raw >= 1 else -1 if raw <= -1 else 0)
 
@@ -326,10 +326,10 @@ def split(universe, groups):
         out.append(g)
     combined = analyze(universe)
     if not out:
-        return {'status': 'UNAVAILABLE', 'note': '지수 거래량 자료가 아직 부족해요.'}
+        return {'status': 'UNAVAILABLE', 'note': '지수 거래량 자료가 아직 부족합니다.'}
     return {
         'status': 'OK', 'asOf': out[0]['asOf'], 'score': min(g['score'] for g in out), 'groups': out,
         'industries': combined.get('industries') if combined.get('status') == 'OK' else None,
         'summary': ' · '.join(f"{g['label']} {g['trend']['label']}{'' if g['liquidity']['key'] == 'NORMAL' else ' · ' + g['liquidity']['label']}" for g in out),
-        'note': '시장 판정은 지수 공식 거래량(거래소 전체)으로 해요. 상승·하락 비율과 업종 돈 흐름은 종목별 자료가 필요해서 화면 속 종목 기준이에요.',
+        'note': '시장 판정은 지수 공식 거래량(거래소 전체)으로 합니다. 상승·하락 비율과 업종 돈 흐름은 종목별 자료가 필요해서 화면 속 종목으로 계산합니다.',
     }

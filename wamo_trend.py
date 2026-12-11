@@ -35,9 +35,9 @@ SECONDARY = {'KR': ('^KQ11', 'KOSDAQ'), 'US': ('^IXIC', '나스닥')}
 STRIP = {'US': [('^DJI', '다우'), ('^GSPC', None), ('^IXIC', None), ('^NDX', '나스닥100'), ('^RUT', '러셀2000')],
          'KR': [('^KS11', None), ('^KQ11', None), ('^KS200', '코스피200')]}
 EARNINGS_NOTE = {
-    'KR': '한국은 실적발표 예정일을 한곳에서 공식으로 모아 주는 자료가 없어 아직 표시하지 않아요. 공시(DART) 탭에서 확인하세요.',
-    'JP': '일본은 실적발표 예정일을 무료로 한곳에 모아 주는 공식 자료가 없어 아직 표시하지 않아요.',
-    'TW': '대만은 실적발표 예정일을 무료로 한곳에 모아 주는 공식 자료가 없어 아직 표시하지 않아요.',
+    'KR': '한국은 실적발표 예정일을 한곳에서 공식으로 모아 주는 자료가 없어 아직 표시하지 않습니다. 공시(DART) 탭에서 확인할 수 있습니다.',
+    'JP': '일본은 실적발표 예정일을 무료로 한곳에 모아 주는 공식 자료가 없어 아직 표시하지 않습니다.',
+    'TW': '대만은 실적발표 예정일을 무료로 한곳에 모아 주는 공식 자료가 없어 아직 표시하지 않습니다.',
 }
 TREND_VERSION = 30  # 2026-11-28 마켓 브레스(weather.marketBreadth) 칸 추가
 UA = 'Mozilla/5.0 (WAMO daily market dashboard)'
@@ -467,7 +467,7 @@ def distribution_stage(count, heavy):
            'ladder': [{'key': k, 'label': lb, 'range': r, 'action': a}
                       for (_, k, lb, a), r in zip(DIST_STAGES, ('0~2번', '3번', '4~5번', '6번 이상'))]}
     if bumped:
-        out['reason'] = f'{count}번 중 {heavy}번이 꽉 찬 음봉(강한 분산일)이라, 횟수 기준({DIST_STAGES[base][2]})보다 한 단계 높여 봐요.'
+        out['reason'] = f'{count}번 중 {heavy}번이 꽉 찬 음봉(강한 분산일)이라, 횟수 기준({DIST_STAGES[base][2]})보다 한 단계 높여 봅니다.'
     return out
 
 
@@ -647,10 +647,10 @@ def market_breadth(universe, bench, br, sessions=BREADTH_ADL_SESSIONS, lookback=
     elif idx_chg > 0 and weak >= 2:
         key, label = 'DIVERGENCE', '속이 빈 상승'
         text = (f'지수는 {lookback}거래일 동안 {idx_chg:+.1f}% 올랐는데 세 지표 가운데 {weak}개가 나빠졌습니다. '
-                '소수 종목이 지수를 끌고 가는 장이라, 새로 살 때는 주도주로 좁히는 편이 낫습니다.')
+                '소수 종목만 지수를 끌어올리고 있어서, 새로 살 때는 주도주로 좁히는 편이 낫습니다.')
     elif idx_chg > 0 and weak == 0 and strong >= 2:
         key, label = 'HEALTHY', '고르게 오름'
-        text = f'지수가 {lookback}거래일 동안 {idx_chg:+.1f}% 오르면서 세 지표도 같이 좋아져, 많은 종목이 함께 오르는 건강한 상승입니다.'
+        text = f'지수가 {lookback}거래일 동안 {idx_chg:+.1f}% 오르면서 세 지표도 같이 좋아졌습니다. 많은 종목이 함께 오르고 있어 상승이 건강합니다.'
     elif idx_chg <= 0 and strong >= 2:
         key, label = 'POSITIVE', '속은 버팀'
         text = (f'지수는 {lookback}거래일 동안 {idx_chg:+.1f}%로 약한데 세 지표 가운데 {strong}개가 좋아졌습니다. '
@@ -797,24 +797,24 @@ def weather(idx, dist, br, hl, synthetic, secondary=None, liq=None, scope='전�
     states = [(i.get('label') or '지수', *_index_state(i)) for i in indexes]
     known = [st for _, st, _ in states if st is not None]
     if not known:
-        add('index', '지수 추세', 0, '지수 이동평균선을 계산할 수 없어요.')
+        add('index', '지수 추세', 0, '지수 이동평균선을 계산할 수 없습니다.')
     else:
         score = -1 if -1 in known else 1 if all(k == 1 for k in known) else 0
         if len(states) == 1:
-            text = {1: '지수가 50일선과 200일선 위에 있어요.', -1: '지수가 200일선 아래로 내려갔어요.',
-                    0: '지수가 50일선 아래예요. 200일선 위라 큰 추세는 아직 살아 있어요.'}[known[0]]
+            text = {1: '지수가 50일선과 200일선 위에 있습니다.', -1: '지수가 200일선 아래로 내려갔습니다.',
+                    0: '지수가 50일선 아래로 내려왔지만, 200일선 위라 큰 추세는 아직 살아 있습니다.'}[known[0]]
         else:
             text = ' · '.join(f'{label} {desc}' for label, _, desc in states)
-            text += {1: '. 둘 다 상승 추세예요.', -1: '. 200일선 아래로 내려간 지수가 있어요.',
-                     0: '. 큰 추세는 살아 있지만 단기 힘이 빠졌어요.'}[score]
+            text += {1: '. 두 지수 모두 상승 추세입니다.', -1: '. 200일선 아래로 내려간 지수가 있습니다.',
+                     0: '. 큰 추세는 살아 있지만 단기 힘이 빠졌습니다.'}[score]
         add('index', '지수 추세', score, text)
     slopes = [(i.get('label') or '지수', *_slope_state(i)) for i in indexes]
     known_s = [st for _, st, _ in slopes if st is not None]
     if known_s:
         score = -1 if -1 in known_s else 1 if all(k == 1 for k in known_s) else 0
         text = ' / '.join(f'{label}: {desc}' if len(slopes) > 1 else desc for label, st, desc in slopes if st is not None)
-        text += {1: '. 이동평균선이 모두 위를 향해요.', -1: '. 이동평균선이 아래를 향하기 시작했어요.',
-                 0: '. 기울기가 꺾이거나 평평해졌어요.'}[score]
+        text += {1: '. 이동평균선이 모두 위를 향합니다.', -1: '. 이동평균선이 아래를 향하기 시작했습니다.',
+                 0: '. 기울기가 꺾이거나 평평해졌습니다.'}[score]
         add('slope', '이동평균선 기울기', score, text)
     dists = [(idx.get('label') or '지수', dist)]
     if secondary and (secondary.get('distribution') or {}).get('status') == 'OK':
@@ -834,42 +834,42 @@ def weather(idx, dist, br, hl, synthetic, secondary=None, liq=None, scope='전�
         if in_corr and score_ == 1:
             score_ = 0
         add('distribution', '분산일', score_,
-            f'최근 25거래일 동안 기관이 판 흔적(분산일)은 {detail} 단계예요. '
+            f'최근 25거래일 동안 기관이 판 흔적(분산일)은 {detail} 단계입니다. '
             + (f"대응: {worst['action']}." if worst['level']
-               else '지금은 조정 중이라 분산일이 적어도 안심할 때가 아니에요. 새 매수는 FTD를 기다려요.' if in_corr
-               else '정상 매매를 이어가도 돼요.'))
+               else '지금은 조정 중이라 분산일이 적어도 안심할 수 없고, 새 매수는 FTD가 나온 뒤에 하는 편이 낫습니다.' if in_corr
+               else '정상 매매를 이어가도 됩니다.'))
     if br.get('status') == 'OK':
         p = br['above50Pct']
         add('breadth', '시장 체력', 1 if p >= 60 else -1 if p < 40 else 0,
-            f'{scope} 중 {p:.0f}%가 50일선 위에 있어요.')
+            f'{scope} 가운데 {p:.0f}%가 50일선 위에 있습니다.')
     if hl.get('status') == 'OK':
         h, l, n = hl['newHighs'], hl['newLows'], max(1, hl.get('denominator') or 1)
         # A handful of new highs in a large universe is not broad leadership.
         good = h >= max(2 * l, 0.02 * n)
         bad = l > h or l >= 0.05 * n
         add('highsLows', '신고가 vs 신저가', -1 if bad else 1 if good else 0,
-            f'오늘 신고가 {h}종목, 신저가 {l}종목이에요.'
-            + (' 신고가 종목이 너무 적어 아직 힘이 약해요.' if not good and not bad and h <= l * 2 + 0.02 * n else ''))
+            f'오늘 신고가 {h}종목, 신저가 {l}종목입니다.'
+            + (' 신고가 종목이 너무 적어 아직 힘이 약합니다.' if not good and not bad and h <= l * 2 + 0.02 * n else ''))
     if liq and liq.get('status') == 'OK':
         gs = liq.get('groups') or []
         if len(gs) == 1:
             g = gs[0]
             text = f"{g['trend']['label']} · 유동성 {g['liquidity']['label']}. {g['trend']['text']}"
         else:
-            text = liq['summary'] + '. 두 시장 중 나쁜 쪽으로 점수를 매겨요.'
+            text = liq['summary'] + '. 점수는 두 시장 가운데 나쁜 쪽으로 매깁니다.'
         add('liquidity', '시장 거래대금', liq['score'], text)
     total = sum(f['score'] for f in factors)
     measured = len(factors)
     if measured < 2:
-        level, label, advice = 'UNKNOWN', '판단 보류', '자료가 부족해서 시장 날씨를 정하지 못했어요.'
+        level, label, advice = 'UNKNOWN', '판단 보류', '자료가 부족해서 시장 날씨를 정하지 못했습니다.'
     elif total >= 2:
-        level, label, advice = 'GREEN', '공격 가능', '추세가 좋아요. 신고가 돌파 종목을 적극적으로 볼 때예요.'
+        level, label, advice = 'GREEN', '공격 가능', '추세가 좋아서 신고가 돌파 종목을 적극적으로 봐도 됩니다.'
     elif total <= -2:
-        level, label, advice = 'RED', '현금 비중 확대', '시장이 약해요. 새로 사기보다 지키는 게 먼저예요.'
+        level, label, advice = 'RED', '현금 비중 확대', '시장이 약해서 새로 사기보다 가진 종목을 지키는 편이 낫습니다.'
     else:
-        level, label, advice = 'YELLOW', '조심', '좋고 나쁜 신호가 섞여 있어요. 사더라도 조금씩, 확실한 종목만요.'
+        level, label, advice = 'YELLOW', '조심', '좋고 나쁜 신호가 섞여 있어서, 사더라도 확실한 종목만 조금씩 사는 편이 낫습니다.'
     if synthetic:
-        advice += ' (지수 자료가 없어 화면 속 종목의 중앙값으로 대신 계산했어요.)'
+        advice += ' (지수 자료가 없어 화면 속 종목의 중앙값으로 대신 계산했습니다.)'
     return {'level': level, 'label': label, 'advice': advice, 'score': total, 'factors': factors}
 
 
@@ -975,23 +975,23 @@ def analyze_stocks(universe, bench):
                 when = '오늘' if j == i else f'{i - j}거래일 전'
                 if br is True:
                     reasons.append({'code': 'MA50_VOLUME', 'severity': 3, 'label': '50일선 대량 이탈',
-                                    'detail': f'{when} 거래량이 크게 늘면서 50일선 아래로 내려갔어요.'})
+                                    'detail': f'{when} 거래량이 크게 늘면서 50일선 아래로 내려갔습니다.'})
                 else:
                     reasons.append({'code': 'MA50', 'severity': 1, 'label': '50일선 이탈',
-                                    'detail': f'{when} 50일선 아래로 내려갔어요.'})
+                                    'detail': f'{when} 50일선 아래로 내려갔습니다.'})
                 break
         if stage == 4:
             reasons.append({'code': 'STAGE4', 'severity': 3, 'label': 'Stage 4 (하락 단계)',
-                            'detail': '200일선 아래이고 200일선도 내려가는 중이에요.'})
+                            'detail': '주가가 200일선 아래에 있고 200일선도 내려가고 있습니다.'})
         elif stage == 3 and recent_stage2:
             reasons.append({'code': 'STAGE3', 'severity': 1, 'label': 'Stage 3 (고점 다지기)',
-                            'detail': '상승 정렬이 무너지고 200일선 상승이 멈추고 있어요.'})
+                            'detail': '상승 정렬이 무너지고 200일선 상승이 멈추고 있습니다.'})
         if rs_now is not None and rs_ago is not None and rs_ago - rs_now >= 20 and rs_now < 70:
             reasons.append({'code': 'RS_DROP', 'severity': 1, 'label': 'RS 급락',
-                            'detail': f'상대강도 순위가 5거래일 만에 {rs_ago:.0f} → {rs_now:.0f}로 떨어졌어요.'})
+                            'detail': f'상대강도 순위가 5거래일 만에 {rs_ago:.0f} → {rs_now:.0f}로 떨어졌습니다.'})
         if n > 6 and aligned(closes, i - 5) and aligned(closes, i) is False:
             reasons.append({'code': 'ALIGN', 'severity': 1, 'label': '정배열 붕괴',
-                            'detail': '주가 > 20일 > 60일 > 120일 > 200일선 순서가 이번 주에 깨졌어요.'})
+                            'detail': '주가 > 20일 > 60일 > 120일 > 200일선 순서가 이번 주에 깨졌습니다.'})
         for j in (i, i - 1):
             if j < 51:
                 continue
@@ -999,7 +999,7 @@ def analyze_stocks(universe, bench):
             avg = sum(r['volume'] for r in rows[j - 50:j]) / 50
             if day <= -0.07 and avg > 0 and rows[j]['volume'] >= 2 * avg:
                 reasons.append({'code': 'BIG_DROP', 'severity': 3, 'label': '대량 급락',
-                                'detail': f"{'오늘' if j == i else '어제'} {day * 100:.1f}% 떨어졌고 거래량이 평소의 2배가 넘었어요."})
+                                'detail': f"{'오늘' if j == i else '어제'} {day * 100:.1f}% 떨어졌고 거래량이 평소의 2배가 넘었습니다."})
                 break
         if reasons:
             score = sum(r['severity'] for r in reasons)
@@ -1120,8 +1120,8 @@ def scorecard(book):
     return {'status': 'OK' if events else 'EMPTY', 'since': dates[0] if dates else None,
             'eventCount': len(events), 'backfilled': any(e.get('backfill') for e in events),
             'signals': out,
-            'note': '신호가 나온 날 종가로 샀다고 치고, 5·20·60거래일 뒤 수익률을 계산해요. 수수료·세금은 빼지 않았어요. '
-                    '처음 40거래일은 현재 종목 목록으로 거꾸로 계산한 값이라 이미 빠진 종목은 들어 있지 않아요.'}
+            'note': '신호가 나온 날 종가로 샀다고 치고 5·20·60거래일 뒤 수익률을 계산합니다. 수수료와 세금은 빼지 않았습니다. '
+                    '처음 40거래일은 현재 종목 목록으로 거꾸로 계산한 값이라 이미 빠진 종목은 들어 있지 않습니다.'}
 
 
 # ------------------------------------------------------------ earnings
@@ -1418,7 +1418,7 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
                          'source': 'Yahoo Finance ' + sym2, 'distribution': dict(distribution_days(bench2), prelim=prelim.get(sym2), confirmed=confirmed.get(sym2))}
     dist = (dict(distribution_days(bench), prelim=prelim.get(symbol), confirmed=confirmed.get(symbol)) if not synthetic else {
         'status': 'UNAVAILABLE', 'count': None, 'window': 25, 'days': [],
-        'note': '지수 자료를 받지 못해 분산일을 계산하지 않았어요.'})
+        'note': '지수 자료를 받지 못해 분산일을 계산하지 않았습니다.'})
     # 화면 차트는 저장 이력(260거래일)으로 그릴 수 있는 만큼 길게: 50일선이 생기는 첫날부터 약 210거래일.
     br = breadth(universe, sessions=BREADTH_CHART_SESSIONS)
     hl = highs_lows(universe)
@@ -1435,7 +1435,7 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
         earnings = {'status': 'OK' if earnings_cache.get('days') else 'UNAVAILABLE', 'upcoming': upcoming[:80],
                     'total': len(upcoming), 'fetchedAt': earnings_cache.get('fetchedAt'), 'newCalls': calls,
                     'source': 'Nasdaq 실적 일정 (공개 자료)',
-                    'note': '발표 날짜는 회사 사정으로 바뀔 수 있어요. 발표 전후로 주가가 크게 움직일 수 있어요.'}
+                    'note': '발표 날짜는 회사 사정으로 바뀔 수 있고, 발표 전후로 주가가 크게 움직일 수 있습니다.'}
     from wamo_ftd import for_market, merge_history, valid_num, fetch_naver_index, repair_korean_history
     from wamo_runtime import expected_session
     expected = expected_session(market)
@@ -1541,7 +1541,7 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
                 g['volumeConfirmed'] = cv
     except Exception as exc:  # noqa: BLE001 - never block the rest
         print(f'{market} 거래대금 계산 실패: {type(exc).__name__}: {exc}', flush=True)
-        liq = {'status': 'UNAVAILABLE', 'note': '거래대금 계산에 실패했어요. 다음 갱신 때 다시 계산해요.'}
+        liq = {'status': 'UNAVAILABLE', 'note': '거래대금 계산에 실패했습니다. 다음 갱신 때 다시 계산합니다.'}
     try:
         from wamo_leaders import analyze as analyze_leadership
         leadership = {'status': 'OK', **analyze_leadership(universe, bench, market, ftd_indexes)}
@@ -1597,10 +1597,10 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
         # 종목 상세 창의 Stage 1~4 배지용(시장 스테이지 분포와 같은 stage_at 기준).
         'stageById': {u['id']: u['stage'] for u in universe if u.get('stage')},
         'rsLeaders': {'count': len(leaders), 'leadingCount': sum(x['leading'] for x in leaders), 'items': leaders[:50],
-                      'note': 'RS선 = 주가 ÷ 지수. RS선이 1년 중 가장 높다는 건 지수와 견줘 지금이 가장 강하다는 뜻이에요.'},
+                      'note': 'RS선 = 주가 ÷ 지수. RS선이 1년 최고치를 찍었다면 종목이 지수와 견줘 1년 중 지금 가장 강하다는 뜻입니다.'},
         'sellWarnings': {'count': len(warnings), 'highCount': sum(x['severity'] == 'HIGH' for x in warnings),
                          'items': warnings[:80],
-                         'note': '최근 20거래일 안에 상승 추세였던 종목만 봐요. 경고는 팔라는 명령이 아니라 확인하라는 신호예요.'},
+                         'note': '최근 20거래일 안에 상승 추세였던 종목만 봅니다. 경고가 떠도 바로 팔지 않고, 차트를 다시 확인합니다.'},
         'earnings': earnings,
         'climax': climax,
         'scorecard': scorecard(book),

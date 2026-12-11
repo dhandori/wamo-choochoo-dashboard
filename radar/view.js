@@ -203,9 +203,9 @@ function changeBadges(s) {
 // 소속 시장 배지(KOSPI·KOSDAQ / NASDAQ·NYSE). 자료에 없으면(일본·대만·옛 자료) 붙이지 않는다.
 // 종목의 Stage 1~4(추세 신호 계산, 시장 스테이지 분포와 같은 기준). 자료가 없으면 null.
 const STAGE_INFO = { 1: ['바닥권', 'Stage 2·3·4 어디에도 들지 않는 구간입니다. 하락 뒤 바닥을 다지거나 막 회복하는 중이라 200일선이 아직 오르지 않았고, 주가가 많이 올랐어도 200일선이 위로 돌아서야 Stage 2가 됩니다.'],
-  2: ['상승 추세', '주가 > 50일선 > 150일선 > 200일선이고 200일선이 한 달 전보다 높습니다. 추세추종으로 사기 좋은 단계입니다.'],
-  3: ['고점 횡보', '200일선은 아직 꺾이지 않았는데 주가가 50일선 아래로 내려왔거나 50일선이 150일선 아래에 있습니다. 오름세에 힘이 빠지는 단계입니다.'],
-  4: ['하락 추세', '주가와 50일선이 200일선 아래에 있고 200일선도 내려가고 있어서 새로 사지 않는 단계입니다.'] };
+  2: ['상승 추세', '주가 > 50일선 > 150일선 > 200일선이고 200일선이 한 달 전보다 높습니다. 추세추종 매매는 이 단계에서 삽니다.'],
+  3: ['고점 횡보', '200일선은 아직 꺾이지 않았는데 주가가 50일선 아래로 내려왔거나 50일선이 150일선 아래에 있습니다. 오름세에 힘이 빠지고 있습니다.'],
+  4: ['하락 추세', '주가와 50일선이 200일선 아래에 있고 200일선도 내려가고 있어서 새로 사지 않습니다.'] };
 function stageOf(s) { const n = trendBlock(s.market || state.market)?.stageById?.[s.id]; return STAGE_INFO[n] ? n : null; }
 function stageBadge(s) {
   const n = stageOf(s); if (!n) return null;
@@ -348,7 +348,7 @@ function renderDetail(s, data) {
       const box = el('div', null, 'news-item'); box.append(safeLink(n.title, n.url), el('small', `${date} · ${n.publisher || ''}`)); evidence.append(box);
     });
   }
-  evidence.append(el('p', '공시·뉴스가 이 주가 움직임의 원인이라고 확인된 것은 아닙니다.', 'evidence-note')); d.append(evidence);
+  evidence.append(el('p', '공시와 뉴스가 이 주가 움직임의 원인인지는 확인하지 않았습니다.', 'evidence-note')); d.append(evidence);
   d.append(el('p', `가격 출처: ${s.source} · 산업 분류: ${s.industrySource}`, 'source-note'));
   $('drawer').showModal(); d.scrollTop = 0;
 }
@@ -412,7 +412,7 @@ function riskSection(series, s) {
   if (close && hasAtr) {
     const atrPct = a[1] * ATR_MULT, over = atrPct > STOP_CAP, used = Math.min(atrPct, STOP_CAP);
     rows.push(kvRow(`ATR 손절 (${ATR_MULT}×ATR)`, money(close - a[0] * ATR_MULT), { cls: over ? 'bad' : 'good', sub: `−${fmt(atrPct)}%`,
-      note: over ? `${STOP_CAP}%보다 넓어서 ${STOP_CAP}%에서 자릅니다. 변동성이 큰 종목이라 비중을 줄이거나 더 좁은 자리에서만 삽니다.` : `${STOP_CAP}% 안이라 평소 흔들림에는 털리지 않습니다.` }));
+      note: over ? `${STOP_CAP}%보다 넓어서 ${STOP_CAP}%에서 자릅니다. 변동성이 큰 종목이라 비중을 줄이거나 손절 폭이 더 좁은 자리에서만 삽니다.` : `${STOP_CAP}% 안이라 평소 흔들림에는 털리지 않습니다.` }));
     // 실제로 쓸 손절: 2×ATR과 8% 중 좁은 쪽(상황판 종목 상세와 같은 기준).
     rows.push(kvRow('적용 손절선', money(over ? close * (1 - STOP_CAP / 100) : close - a[0] * ATR_MULT), { cls: 'good', sub: `−${fmt(used)}%`,
       note: over ? `${ATR_MULT}×ATR이 ${STOP_CAP}%보다 넓어서 ${STOP_CAP}% 한도로 잘랐습니다.` : `${ATR_MULT}×ATR이 ${STOP_CAP}% 안이라 ATR 손절가를 그대로 씁니다.` }));
@@ -742,7 +742,7 @@ function renderAI(m) {
   const disclosure=el('details',null,'ai-method');disclosure.append(el('summary',`분류·집계 기준 · 관리 목록 ${t.catalogCount}종목 중 ${t.count}종목 표시${overview.missing.length?` · 빠진 종목 ${overview.missing.length}`:''}`));
   disclosure.append(el('p','AI 사업·공급망과 이어진 기업을 골라 따로 관리하는 관찰 목록입니다. AI 매출 비중이나 투자 매력도 순위가 아니며, 전력·장비·S/W에는 AI와 간접으로 이어진 기업도 들어 있습니다. 시장의 모든 AI 종목을 담지는 않습니다.'));
   disclosure.append(el('p','분야별 수익률은 계산할 수 있는 종목의 수익률 중앙값이며, 시가총액으로 가중한 지수 수익률이 아닙니다. 여러 분야에 속한 기업은 분야마다 보여 주지만 AI 전체에서는 한 번만 셉니다. Alphabet은 GOOGL만 씁니다. 5·20·60·120·200일 수익률은 그만큼의 거래일 전 종가와 비교한 값입니다. 200일 수익률에는 종가 201개가 필요해서, 기록이 모자란 종목은 그 기간 계산에서 뺍니다. 지금의 관찰 목록으로 과거를 계산한 값이라 당시 구성 기준의 지수 수익률이나 200일 이동평균선과는 다릅니다. 데이터가 없는 값은 0으로 치지 않습니다.'));
-  disclosure.append(el('p','추세 확산도는 종가가 최근 50거래일 평균보다 높은 종목의 비율입니다. 현재 비율은 50일 기록이 있는 종목만, 5일 전 대비 변화(%p)는 두 시점 모두 계산되는 같은 종목만 써서 구합니다. 거래일이 비거나 기록이 모자란 종목은 빼고, 비율 옆에 실제로 센 종목 수를 함께 적습니다. 지금 구성 종목 기준이며 돈이 얼마나 들어왔는지를 뜻하지는 않습니다.'));
+  disclosure.append(el('p','추세 확산도는 분야 종목 가운데 종가가 최근 50거래일 평균보다 높은 종목의 비율입니다. 현재 비율은 50일 기록이 있는 종목만, 5일 전 대비 변화(%p)는 두 시점 모두 계산되는 같은 종목만 써서 구합니다. 거래일이 비거나 기록이 모자란 종목은 빼고, 비율 옆에 실제로 센 종목 수를 함께 적습니다. 지금 구성 종목 기준이며 돈이 얼마나 들어왔는지를 뜻하지는 않습니다.'));
   disclosure.append(el('p',`가격은 다른 시장 데이터와 함께 갱신됩니다. 새 AI 관련 기업은 자동으로 들어오지 않고 관리 목록에 직접 추가해야 합니다. 목록 점검일 ${AI_REVIEWED}.`));
   if(overview.missing.length)disclosure.append(el('p',`가격 데이터가 없어 빠진 종목: ${overview.missing.map(s=>s.symbol).join(', ')}. 스크리닝 대상 밖이거나 확인된 가격이 없어 계산에서 뺐습니다.`));
   const refs=el('p','분류 범위 참고: ');
@@ -770,7 +770,7 @@ function renderMeta(m) {
   const status = marketStatus(m), messages = [], closed = closureToday(m);
   if (closed && closed.name !== '주말') messages.push(`${MARKET_NAMES[state.market] || ''} 시장은 오늘(${shortDay(closed.date)}) ${closed.name}${closed.name === '휴장일' ? '' : '로'} 휴장입니다.${closed.nextOpen ? ` 다음 개장은 ${shortDay(closed.nextOpen)}이고,` : ''} 그때까지 ${m.asOf || '—'} 종가 자료를 보여 드립니다.`);
   if (status === 'STALE') messages.push(`${m.asOf || '—'} 거래일 가격을 그대로 보여 주고 있습니다. 최근 거래일(${m.expectedSession}) 자료가 들어오기를 기다리는 중입니다.`);
-  if (status === 'PARTIAL' && !m.coverage.excluded) messages.push('새 가격 중 일부를 확인하지 못해 이전에 확인된 데이터를 그대로 보여 줍니다. 자세한 이유는 ‘데이터 범위와 기준’에서 볼 수 있습니다.');
+  if (status === 'PARTIAL' && !m.coverage.excluded) messages.push('새 가격 중 일부를 확인하지 못해 이전에 확인된 데이터를 그대로 보여 줍니다. ‘데이터 범위와 기준’을 펼치면 자세한 내용을 볼 수 있습니다.');
   if (refreshFailed) messages.push('가격 파일을 다시 불러오지 못해 마지막으로 확인된 데이터를 보여 줍니다.');
   $('notice').hidden = messages.length === 0; $('notice').textContent = messages.join(' ');
   $('date-info').replaceChildren(el('span', `${m.asOf || '—'} 거래일 종가`, 'session-date'), el('span', ({ CURRENT: '최신 거래일', PARTIAL: '일부 제외', STALE: '지난 거래일 자료', UNAVAILABLE: '데이터 없음' })[status], `badge status-${status.toLowerCase()}`));
