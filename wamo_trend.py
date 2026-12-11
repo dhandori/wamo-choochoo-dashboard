@@ -1600,7 +1600,7 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
                       'note': 'RS선 = 주가 ÷ 지수. RS선이 1년 최고치를 찍었다면 종목이 지수와 견줘 1년 중 지금 가장 강하다는 뜻입니다.'},
         'sellWarnings': {'count': len(warnings), 'highCount': sum(x['severity'] == 'HIGH' for x in warnings),
                          'items': warnings[:80],
-                         'note': '최근 20거래일 안에 상승 추세였던 종목만 봅니다. 경고가 떠도 바로 팔지 않고, 차트를 다시 확인합니다.'},
+                         'note': '최근 20거래일 안에 상승 추세였던 종목만 봅니다. 경고는 바로 팔라는 뜻이 아니라 차트를 다시 확인하라는 신호입니다.'},
         'earnings': earnings,
         'climax': climax,
         'scorecard': scorecard(book),
