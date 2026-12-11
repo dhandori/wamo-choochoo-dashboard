@@ -62,7 +62,7 @@ class WeatherByIndexTests(unittest.TestCase):
         self.assertEqual([x['universe'] for x in out], [2, 1])
         self.assertGreater(out[0]['score'], out[1]['score'])
         breadth = {x['indexLabel']: next(f['text'] for f in x['factors'] if f['key'] == 'breadth') for x in out}
-        self.assertIn('KOSPI 종목 중', breadth['KOSPI'])
+        self.assertIn('KOSPI 종목 가운데', breadth['KOSPI'])
         self.assertIn('KOSDAQ 종목 중', breadth['KOSDAQ'])
 
     def test_no_split_without_a_second_index_or_for_other_markets(self):
