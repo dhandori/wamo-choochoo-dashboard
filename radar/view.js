@@ -10,6 +10,7 @@ import { renderSchedule } from './schedule.js';
 import { renderSpMovers } from './spmovers.js';
 import { loadChartData, stockSeries, priceChart, benchChart, rsChart, MA } from './chart.js';
 import { stockRsSlot, industryRsSlot } from './rs.js';
+import { openSectorPopup } from './popup.js';
 const CARD_MA = MA.filter(m => m.n === 50 || m.n === 200);
 const phone = () => window.matchMedia('(max-width: 760px)').matches;
 let cardObserver = null;
@@ -510,8 +511,43 @@ function railValue(m, g, period) {
 // 예전 자료(이름 칸이 없음)는 원문 그대로 보인다.
 const industryName = g => g?.label || g?.name || '';
 const stockIndustry = s => s.industryLabel || s.industry;
+// 큰 목록: 화면 전체를 그 산업 종목 목록으로 바꾼다(필터·정렬·카드 차트를 쓸 때). 팝업 아래 단추로 연다.
 function openIndustry(g) {
   Object.assign(state, { tab: 'industries', industry: g, query: '', rs: false, stage: false, newOnly:false, page: 1 }); $('search').value = ''; render();
+}
+// 산업을 누르면 구성 종목을 팝업으로 띄운다(2026-12-14 사용자 요청). 순서는 지금 고른 기간(당일·5일·20일) 수익률 높은 순.
+function openIndustryPopup(m, g) {
+  const [periodLabel, , stockKey] = RAIL_PERIODS[railPeriod];
+  const rows = selectStocks(m, { tab: 'industry', industry: g, sort: 'name' })
+    .sort((a, b) => (numeric(b[stockKey]) ? b[stockKey] : -Infinity) - (numeric(a[stockKey]) ? a[stockKey] : -Infinity));
+  const sub = [`${g.memberCount}종목`, ...Object.entries(RAIL_PERIODS).map(([k, [label]]) => `${label} 중앙값 ${pct(railValue(m, g, k))}`), `신고가권 ${g.nearHighCount ?? 0}`, `거래량↑ ${g.volumeConfirmedCount ?? 0}`, g.confirmed ? '동반 강세' : ''].filter(Boolean).join(' · ');
+  const body = [];
+  if (g.label && g.label !== g.name) body.push(el('p', g.name, 'sector-dialog-orig'));
+  body.push(el('p', `${periodLabel} 수익률 높은 순 · 종목 이름을 누르면 상세, 네이버·TV는 새 탭`, 'sector-dialog-note'));
+  if (!rows.length) body.push(el('div', '오늘 레이더 목록에 이 산업 종목이 없습니다.', 'empty'));
+  else {
+    const wrap = el('div', null, 'pop-table-wrap'), t = el('table', null, 'pop-table'), head = el('tr');
+    [['종목', 'c-name'], ['당일', 'p-1d'], ['5일', 'p-5d'], ['20일', 'p-20d'], ['고점까지', ''], ['RS', ''], ['바로가기', 'c-links']].forEach(([text, cls]) => {
+      const th = el('th', text, `${cls}${cls === `p-${railPeriod}` ? ' sel' : ''}`.trim() || null); th.scope = 'col'; head.append(th);
+    });
+    const thead = el('thead'); thead.append(head); t.append(thead);
+    const tbody = el('tbody');
+    rows.forEach(s => {
+      const tr = el('tr'), name = el('td', null, 'c-name');
+      const b = button('', false, () => detail(s)); b.className = 'stock-link'; b.title = s.name;
+      const nm = el('strong', shortName(s)); const mb = boardBadge(s); if (mb) nm.append(mb);
+      b.append(nm, el('small', s.symbol)); name.append(b);
+      const ret = (key, period) => el('td', pct(s[key]), `num ${tone(s[key])}${period === railPeriod ? ' sel' : ''}`);
+      const links = el('td', null, 'c-links'); const box = el('span', null, 'row-links'); box.append(naverLink(s)); const tv = tvLink(s); if (tv) box.append(tv); links.append(box);
+      tr.append(name, ret('changePct', '1d'), ret('return5d', '5d'), ret('return20d', '20d'), el('td', distance(s), 'num'), el('td', fmt(s.rs, 0), `num${s.rs >= 80 ? ' good' : ''}`), links);
+      tbody.append(tr);
+    });
+    t.append(tbody); wrap.append(t); body.push(wrap);
+  }
+  body.push(industryRsSlot(g, state.market));
+  const full = button('이 산업 종목을 큰 목록으로 보기 →', false, () => { $('sector-dialog')?.close(); openIndustry(g); }); full.classList.add('sector-dialog-full');
+  body.push(full);
+  openSectorPopup({ title: industryName(g), sub, body, closeLabel: `${industryName(g)} 창 닫기` });
 }
 function renderRail(m) {
   const rail = $('industry-rail'); rail.replaceChildren(); rail.hidden = state.tab==='ai'||state.tab === 'industries' && !state.industry;
@@ -530,7 +566,7 @@ function renderRail(m) {
   // On phones the strip scrolls sideways under the tabs; on desktop it is the side rail.
   const strip = el('div', null, 'rail-strip'); rail.append(strip);
   groups.forEach(g => {
-    const b = button('', false, () => openIndustry(g)); b.className = 'rail-group';
+    const b = button('', false, () => openIndustryPopup(m, g)); b.className = 'rail-group'; b.setAttribute('aria-haspopup', 'dialog');
     const v = value(g);
     const top = el('div', null, 'rail-group-top'); const nm = el('strong', industryName(g)); nm.title = g.label ? `${g.label} · ${g.name}` : g.name; top.append(nm, el('span', pct(v), tone(v)));
     const bar = el('div', null, 'flow-bar'); bar.setAttribute('aria-hidden', 'true');
@@ -659,7 +695,7 @@ function industryList(m) {
   table.append(hr);
   const scale = Math.max(1, ...shown.map(g => Math.abs(value(g) || 0)));
   shown.forEach((g, i) => {
-    const row = button('', false, () => openIndustry(g)); row.className = `ind-row${g.confirmed ? ' confirmed' : ''}`; row.setAttribute('role', 'row');
+    const row = button('', false, () => openIndustryPopup(m, g)); row.className = `ind-row${g.confirmed ? ' confirmed' : ''}`; row.setAttribute('role', 'row'); row.setAttribute('aria-haspopup', 'dialog');
     const name = el('span', null, 'c-name'); const nmStrong = el('strong', industryName(g)); if (g.label) nmStrong.title = g.name; name.append(nmStrong);
     if (g.confirmed) name.append(el('em', '동반 강세', 'ind-chip'));
     const v = value(g), bar = el('i', null, 'ind-bar'); const fill = el('b', null, tone(v)); fill.style.width = `${Math.min(100, Math.abs(v || 0) / scale * 100)}%`; bar.append(fill); name.append(bar);
