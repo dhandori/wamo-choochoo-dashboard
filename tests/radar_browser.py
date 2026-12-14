@@ -199,7 +199,16 @@ with sync_playwright() as p:
                 expect(page.locator('.stock-cards')).to_be_visible()
                 expect(page.locator('.table-wrap')).to_be_hidden()
             if page.locator('.rail-group').count():
+                # 2026-12-14 산업을 누르면 구성 종목이 팝업으로 뜬다. 팝업 아래 단추로 예전 큰 목록도 연다.
                 page.locator('.rail-group').first.click()
+                expect(page.locator('#sector-dialog')).to_be_visible()
+                expect(page.locator('#sector-dialog .pop-table .stock-link').first).to_be_visible()
+                page.locator('#sector-dialog .pop-table .stock-link').first.click()
+                expect(page.locator('#drawer')).to_be_visible()
+                page.locator('#close-drawer').click()
+                expect(page.locator('#sector-dialog')).to_be_visible()
+                page.locator('#sector-dialog .sector-dialog-full').click()
+                expect(page.locator('#sector-dialog')).to_be_hidden()
                 expect(page.get_by_role('button',name='← 전체 산업')).to_be_visible()
                 expect(page.locator('.stock-link:visible').first).to_be_visible()
                 go_tab(page,'near')
@@ -358,13 +367,15 @@ with sync_playwright() as p:
                         first=view['items'][0]
                         if first.get('boards'):
                             expect(page.locator('.ld-ind-table .ld-ind-sub').first).to_contain_text(next(iter(first['boards'])))
+                        # 2026-12-14 줄을 누르면 표 안에서 펼치지 않고 팝업으로 구성 종목을 모두 보여 준다.
                         page.locator('.ld-ind-table .ld-tr.ld-click').first.click()
-                        expect(page.locator('.ld-ind-table .ld-detail')).to_have_count(1)
+                        expect(page.locator('#sector-dialog .ld-detail')).to_be_visible()
+                        expect(page.locator('.ld-ind-table .ld-detail')).to_have_count(0)
                         det=(view.get('details') or {}).get(first['name']) or {}
                         if det.get('members'):
-                            expect(page.locator('.ld-ind-table .ld-detail .ld-mem-table .ld-tr:not(.ld-thead)')).to_have_count(min(12,len(det['members'])))
-                        page.locator('.ld-ind-table .ld-tr.ld-click').first.click()
-                        expect(page.locator('.ld-ind-table .ld-detail')).to_have_count(0)
+                            expect(page.locator('#sector-dialog .ld-mem-table .ld-tr:not(.ld-thead)')).to_have_count(len(det['members']))
+                        page.keyboard.press('Escape')
+                        expect(page.locator('#sector-dialog')).to_be_hidden()
                     if (lead.get('leaders') or {}).get('items'):
                         assert page.locator('#ld-sec-leaders .ld-ext').count()>0
                     # 2026-10-30 시장 구분: 선도주 목록 시장 필터(KOSPI·KOSDAQ / NASDAQ·NYSE). 고르면 그 시장 배지만 남는다.

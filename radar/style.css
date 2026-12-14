@@ -755,3 +755,28 @@ td.num-cell .cell-bar { margin-left: auto; max-width: 84px; }
   #controls { margin-top: 8px; margin-bottom: 8px; }
   .industry-rail { margin-bottom: 8px; }
 }
+/* 업종 팝업(2026-12-14): 산업 탭·산업 흐름 띠·선도업종 표·매수 후보 표에서 업종을 누르면 뜨는 창 */
+.sector-dialog { width: min(900px, 96vw); max-height: 92vh; overflow-y: auto; }
+.sector-dialog h2 { margin-bottom: 4px; }
+.sector-dialog-sub { font-size: 13px; color: var(--text); margin: 4px 0 10px; clear: both; }
+.sector-dialog-orig, .sector-dialog-note { font-size: 12px; margin: 2px 0 8px; }
+.pop-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+.pop-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pop-table th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 600; text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.pop-table th.c-name, .pop-table td.c-name { text-align: left; }
+.pop-table td { padding: 6px 10px; border-bottom: 1px solid #1d2a3a; white-space: nowrap; }
+.pop-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pop-table td.num.good { color: #6fd39a; font-weight: 600; }
+.pop-table .sel { background: #ffffff0a; font-weight: 700; }
+.pop-table td.c-name { white-space: normal; min-width: 140px; }
+.pop-table .stock-link { min-height: 0; max-width: 260px; }
+.pop-table td.c-links { text-align: right; }
+.pop-table tbody tr:hover { background: #17293f; }
+.sector-dialog .rs-slot { margin-top: 14px; }
+.sector-dialog .ld-detail { padding: 0; border: 0; background: transparent; }
+.sector-dialog-full { margin-top: 14px; width: 100%; }
+@media (max-width: 760px) {
+  .sector-dialog { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; border-radius: 0; padding: 16px; }
+  .pop-table td.c-links, .pop-table th.c-links { display: none; }
+  .pop-table td, .pop-table th { padding: 6px 7px; }
+}

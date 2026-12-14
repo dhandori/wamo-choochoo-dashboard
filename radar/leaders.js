@@ -1,5 +1,6 @@
 // Leading stocks and leading industries. Reads wamo_trend.json → markets[X].leadership.
 import { helpButton, addTerms } from './help.js';
+import { openSectorPopup } from './popup.js';
 import { LEADER_TERMS, STAGES, WATCH_SHORT, DIP_TERM, glossary } from './terms.mjs';
 addTerms(LEADER_TERMS);
 const n = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -10,9 +11,8 @@ const md = d => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '';
 // US names arrive as full security titles; keep the company part.
 const short = name => String(name || '').replace(/\s+(Common Stock|Class [A-Z]\b.*|Ordinary Shares.*|American Depositary Shares.*|Depositary Shares.*|Common Shares.*|Inc\. Common.*)$/i, '').replace(/\s+(Common Stock)$/i, '').trim();
 let stockFilter = 'all', boardFilter = 'all', showAll = false, showMatrix = false;
-// 업종 보기(큰 업종 21개 / 세부 업종), 펼친 업종, 선도주 업종별 묶기 (2026-11-05 사용자: 가시성)
+// 업종 보기(큰 업종 21개 / 세부 업종), 선도주 업종별 묶기 (2026-11-05 사용자: 가시성)
 let indView = null, showAllInd = false, groupLeaders = false;
-const expanded = new Set(), allMembers = new Set();
 const NO = ['①', '②', '③', '④', '⑤', '⑥', '⑦'];
 const SVG = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs = {}, text) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
@@ -245,7 +245,7 @@ function topCard(L, market, openStock, rerender, no, flow, openRow) {
   head.append(h, n('span', `선도업종 ${ind.leadingCount ?? 0}개 / ${ind.count ?? 0}개 업종`, 'ld-status tone-none'));
   card.append(head);
   const vt = viewToggle(L, market, rerender); if (vt) card.append(vt);
-  card.append(n('p', '업종 RS(시장보다 얼마나 강한지) 순서입니다. 숫자 아래 작은 숫자는 RS가 20거래일 전에서 지금까지 얼마나 달라졌는지입니다. 카드를 누르면 아래 순위 표에서 구성 종목과 업종 흐름이 펼쳐집니다.', 'ld-meaning'));
+  card.append(n('p', '업종 RS(시장보다 얼마나 강한지) 순서입니다. 숫자 아래 작은 숫자는 RS가 20거래일 전에서 지금까지 얼마나 달라졌는지입니다. 카드를 누르면 구성 종목과 업종 흐름이 창으로 뜹니다.', 'ld-meaning'));
   if (ind.status !== 'OK' || !ind.items?.length) { card.append(n('div', ind.note || '업종 순위를 계산할 자료가 부족합니다.', 'ld-empty')); return card; }
   const grid = n('div', null, 'ld-tops');
   ind.items.slice(0, 5).forEach(x => {
@@ -279,7 +279,8 @@ function topCard(L, market, openStock, rerender, no, flow, openRow) {
 }
 
 // 업종 한 개의 상세: 선도업종 조건 4칸, 표시, 업종 흐름(업종 ÷ 시장), 구성 종목 표.
-function detailPanel(x, det, L, openStock, flow, big, rerender) {
+// 2026-12-14부터 표 안에서 펼치지 않고 팝업(openIndustryPopup)에 넣는다. 팝업은 구성 종목을 모두 보여 준다.
+function detailPanel(x, det, L, openStock, flow, big) {
   const box = n('div', null, 'ld-detail');
   const c = x.conditions || {}, pol = L.policy || {};
   const conds = n('div', null, 'ld-conds');
@@ -289,6 +290,24 @@ function detailPanel(x, det, L, openStock, flow, big, rerender) {
     [c.persist, `10일 중 ${pol.industryPersistMin ?? 5}일+ 상위권`, `${x.persist}/10일`]].forEach(([ok, label, val]) => {
     const d = n('div', null, `ld-cond${ok ? ' ok' : ''}`); d.append(n('span', `${ok ? '✓' : '·'} ${label}`), n('b', val)); conds.append(d);
   });
+  // 종목을 먼저 보여 주고(2026-12-14 팝업), 선도업종 조건·업종 흐름은 그 아래에 둔다.
+  if (det?.members?.length) {
+    const more = det.memberCount > det.members.length ? ` · RS 상위 ${det.members.length}개` : '';
+    box.append(n('p', `구성 종목 ${det.memberCount}개${more} · 이름을 누르면 차트, 네이버·TV는 새 탭`, 'ld-sub'));
+    const t = n('div', null, 'ld-table ld-mem-table');
+    t.append(headRow([[null, '종목', 'c-name'], ['rsOneil', 'RS'], ['ldDistance', '고점까지'], [null, '50일선'], [null, '당일']]));
+    det.members.forEach(m => {
+      const row = n('div', null, `ld-tr${m.leader ? ' core' : ''}`);
+      const nm = n('div', null, 'ld-td c-name'); nm.append(stockWithLinks(m, openStock, [big ? m.industry : '', m.leader ? '선도주' : ''].filter(Boolean).join(' · ')));
+      const chg = isNum(m.changePct) ? n('b', `${m.changePct > 0 ? '+' : ''}${num(m.changePct, 1)}%`, m.changePct > 0 ? 'up' : m.changePct < 0 ? 'down' : '') : n('b', '—');
+      row.append(nm, cell('RS', num(m.rs), (m.rs ?? 0) >= (pol.rsMin ?? 80)),
+        cell('고점까지', isNum(m.dist) ? `-${num(m.dist, 1)}%` : '—', isNum(m.dist) ? m.dist <= (pol.highDistanceMax ?? 15) : null),
+        cell('50일선', m.above50 === true ? '위' : m.above50 === false ? '아래' : '—', m.above50 === true ? true : m.above50 === false ? false : null),
+        cell('당일', chg));
+      t.append(row);
+    });
+    box.append(t);
+  }
   box.append(conds);
   const chips = n('div', null, 'ld-top-chips');
   if (x.leading) chips.append(chip('✔ 선도업종', 'lead', 'leadingIndustry'));
@@ -309,30 +328,19 @@ function detailPanel(x, det, L, openStock, flow, big, rerender) {
     wrap.append(g, n('span', `${md(det.rsLine.from)} ~ ${md(det.rsLine.to)} · 선이 오르면 업종이 시장보다 강해지는 중`, 'ld-rsline-foot'));
     box.append(wrap);
   }
-  if (det?.members?.length) {
-    const more = det.memberCount > det.members.length ? ` · RS 상위 ${det.members.length}개` : '';
-    box.append(n('p', `구성 종목 ${det.memberCount}개${more} · 이름을 누르면 차트, 네이버·TV는 새 탭`, 'ld-sub'));
-    const t = n('div', null, 'ld-table ld-mem-table');
-    t.append(headRow([[null, '종목', 'c-name'], ['rsOneil', 'RS'], ['ldDistance', '고점까지'], [null, '50일선'], [null, '당일']]));
-    const showAllM = allMembers.has(x.name);
-    det.members.slice(0, showAllM ? det.members.length : 12).forEach(m => {
-      const row = n('div', null, `ld-tr${m.leader ? ' core' : ''}`);
-      const nm = n('div', null, 'ld-td c-name'); nm.append(stockWithLinks(m, openStock, [big ? m.industry : '', m.leader ? '선도주' : ''].filter(Boolean).join(' · ')));
-      const chg = isNum(m.changePct) ? n('b', `${m.changePct > 0 ? '+' : ''}${num(m.changePct, 1)}%`, m.changePct > 0 ? 'up' : m.changePct < 0 ? 'down' : '') : n('b', '—');
-      row.append(nm, cell('RS', num(m.rs), (m.rs ?? 0) >= (pol.rsMin ?? 80)),
-        cell('고점까지', isNum(m.dist) ? `-${num(m.dist, 1)}%` : '—', isNum(m.dist) ? m.dist <= (pol.highDistanceMax ?? 15) : null),
-        cell('50일선', m.above50 === true ? '위' : m.above50 === false ? '아래' : '—', m.above50 === true ? true : m.above50 === false ? false : null),
-        cell('당일', chg));
-      t.append(row);
-    });
-    box.append(t);
-    if (det.members.length > 12 && rerender) {
-      const more = n('button', showAllM ? '12개만 보기' : `구성 종목 더 보기 (${det.members.length - 12}개)`, 'ld-more'); more.type = 'button';
-      more.onclick = () => { if (showAllM) allMembers.delete(x.name); else allMembers.add(x.name); rerender(); };
-      box.append(more);
-    }
-  }
   return box;
+}
+// 업종 줄·카드를 누르면 뜨는 창. 제목 아래에 순위·RS·구성 종목 수를 한 줄로 적는다.
+function openIndustryPopup(x, ind, L, openStock, flow, big) {
+  const mix = boardText(x.boards, x.members);
+  const sub = [isNum(x.rank) ? `업종 RS ${x.rank}위` : '', `RS ${num(x.rs)}`, `${x.members}종목${mix ? ` (${mix})` : ''}`, x.leading ? '✔ 선도업종' : ''].filter(Boolean).join(' · ');
+  openSectorPopup({ title: labelOf(x), sub, body: detailPanel(x, (ind.details || {})[x.name], L, openStock, flow, big), closeLabel: `${labelOf(x)} 창 닫기` });
+}
+// 줄 하나를 누르면(또는 Enter·스페이스) 창을 연다. 줄 안의 단추·링크는 제 할 일을 한다.
+function popupRow(row, open, name) {
+  row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-haspopup', 'dialog'); row.setAttribute('aria-label', `${name} 구성 종목 보기`);
+  row.onclick = e => { if (e.target.closest('button,a')) return; open(); };
+  row.onkeydown = e => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); } };
 }
 
 // 업종 순위: 한 줄에 핵심 숫자만, 줄을 누르면 상세가 펼쳐진다(대표 종목·표시·구성 종목은 상세로).
@@ -344,7 +352,7 @@ function industryCard(L, market, openStock, rerender, no, flow) {
   head.append(h, n('span', `선도업종 ${ind.leadingCount ?? 0}개 / ${ind.count ?? 0}개 업종`, 'ld-status tone-none'));
   card.append(head);
   const vt = viewToggle(L, market, rerender); if (vt) card.append(vt);
-  card.append(n('p', `업종에 든 종목을 같은 비중으로 묶어 RS 점수를 매깁니다. 초록 숫자는 선도업종 조건(RS 상위 20%, 신고가 3종목+, 50일선 위 60%+, 10일 중 5일+ 상위권)을 채운 칸이고, 4칸이 모두 초록이면 선도업종(✔)입니다. 줄을 누르면 구성 종목·업종 흐름이 펼쳐집니다.${big ? ' 큰 업종은 세부 업종을 공통 업종 분류 21개로 묶은 것입니다.' : ''}`, 'ld-meaning'));
+  card.append(n('p', `업종에 든 종목을 같은 비중으로 묶어 RS 점수를 매깁니다. 초록 숫자는 선도업종 조건(RS 상위 20%, 신고가 3종목+, 50일선 위 60%+, 10일 중 5일+ 상위권)을 채운 칸이고, 4칸이 모두 초록이면 선도업종(✔)입니다. 줄을 누르면 구성 종목·업종 흐름이 창으로 뜹니다.${big ? ' 큰 업종은 세부 업종을 공통 업종 분류 21개로 묶은 것입니다.' : ''}`, 'ld-meaning'));
   card.append(stageLegend());
   if (ind.status !== 'OK' || !ind.items?.length) { card.append(n('div', ind.note || '업종 순위를 계산할 자료가 부족합니다.', 'ld-empty')); return card; }
   const table = n('div', null, 'ld-table ld-ind-table');
@@ -352,12 +360,8 @@ function industryCard(L, market, openStock, rerender, no, flow) {
   const list = ind.items.slice(0, showAllInd ? 15 : 10);
   list.forEach(x => {
     const c = x.conditions || {};
-    const open = expanded.has(x.name);
-    const row = n('div', null, `ld-tr ld-click${x.leading ? ' leading' : ''}${open ? ' open' : ''}`); row.id = `ld-ind-${slug(x.name)}`;
-    row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-expanded', String(open));
-    const toggle = () => { if (expanded.has(x.name)) expanded.delete(x.name); else expanded.add(x.name); rerender(); };
-    row.onclick = e => { if (e.target.closest('button,a')) return; toggle(); };
-    row.onkeydown = e => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } };
+    const row = n('div', null, `ld-tr ld-click${x.leading ? ' leading' : ''}`); row.id = `ld-ind-${slug(x.name)}`;
+    popupRow(row, () => openIndustryPopup(x, ind, L, openStock, flow, big), labelOf(x));
     const name = n('div', null, 'ld-td c-name');
     const title = n('div', null, 'ld-ind-name'); title.append(n('strong', labelOf(x)));
     if (x.leading) title.append(chip('✔ 선도업종', 'lead', 'leadingIndustry'));
@@ -367,7 +371,7 @@ function industryCard(L, market, openStock, rerender, no, flow) {
     const subLine = big ? (x.subIndustries || []).slice(0, 3).map(([k, v]) => `${k} ${v}`).join(' · ')
       : (market === 'US' && x.label && x.label !== x.name ? x.name : '');
     name.append(n('small', [`${x.members}종목${mix ? ` (${mix})` : ''}`, subLine].filter(Boolean).join(' · '), 'ld-ind-sub'));
-    const rank = n('div', null, 'ld-td c-rank'); rank.append(n('span', `${x.rank}`, 'ld-rank'), n('i', open ? '▾' : '▸', 'ld-caret'));
+    const rank = n('div', null, 'ld-td c-rank'); rank.append(n('span', `${x.rank}`, 'ld-rank'), n('i', '›', 'ld-caret'));
     const stage = n('div', null, 'ld-td c-stage'); stage.dataset.label = '단계'; stage.append(stageChip(x.stage, x.dip));
     const sp = n('div', null, 'ld-td c-shift'); sp.dataset.label = 'RS 20일 변화'; sp.append(rsShift(x.rsHistory, x.rs));
     row.append(rank, name, stage,
@@ -378,7 +382,6 @@ function industryCard(L, market, openStock, rerender, no, flow) {
       cell('50일선 위', isNum(x.above50Pct) ? `${num(x.above50Pct)}%` : '—', !!c.above50),
       cell('상위권', `${x.persist}/10일`, !!c.persist));
     table.append(row);
-    if (open) table.append(detailPanel(x, (ind.details || {})[x.name], L, openStock, flow, big, rerender));
   });
   card.append(table);
   if (ind.items.length > 10) {
@@ -623,7 +626,7 @@ function watchCard(L, openStock, rerender, no, flow = new Map(), market = 'KR') 
   const head = n('div', null, 'ld-card-head');
   const h = n('h3'); h.append(term('watchlist', 'FTD 대기 워치리스트'));
   head.append(h, n('span', `${ind.watchCount ?? 0}개 업종`, 'ld-status tone-mid')); card.append(head);
-  card.append(n('p', '매수 목록이 아니라 기회가 올 때를 대비하는 목록입니다. 지수보다 먼저 강해지는 업종을 6가지 질문(①~⑥, 초록 = 예)으로 점검해 4개 이상 "예"인 업종을 올려 둡니다. 시장에서 FTD가 나오면 이 업종의 후보 종목부터 봅니다. 업종 줄을 누르면 구성 종목이 펼쳐지고, 워치리스트는 세부 업종 기준입니다.', 'ld-meaning'));
+  card.append(n('p', '매수 목록이 아니라 기회가 올 때를 대비하는 목록입니다. 지수보다 먼저 강해지는 업종을 6가지 질문(①~⑥, 초록 = 예)으로 점검해 4개 이상 "예"인 업종을 올려 둡니다. 시장에서 FTD가 나오면 이 업종의 후보 종목부터 봅니다. 업종 줄을 누르면 구성 종목이 창으로 뜨고, 워치리스트는 세부 업종 기준입니다.', 'ld-meaning'));
   const q = n('ol', null, 'ld-questions');
   checks.forEach((c, i) => { const li = n('li'); li.append(n('b', `${NO[i]} ${c.label}`), n('span', c.meaning)); q.append(li); });
   const qd = n('details', null, 'ld-qbox'); qd.append(n('summary', '6가지 질문과 숫자 기준 보기'), q); card.append(qd);
@@ -643,14 +646,10 @@ function watchCard(L, openStock, rerender, no, flow = new Map(), market = 'KR') 
     const table = n('div', null, 'ld-table ld-watch-table');
     table.append(headRow([[null, '업종 · 매수 후보', 'c-name'], ['watchScore', '준비도', 'c-score'], ['industryRs', 'RS'], ['rankChange', '1개월'], ['newHighs', '신고가'], ['above50', '50일선 위'], ['growthBack', '실적'], [null, '①~⑥', 'c-q']]));
     items.forEach(x => {
-      const key = `w:${x.name}`, open = expanded.has(key);
-      const row = n('div', null, `ld-tr watch ld-click${open ? ' open' : ''}`); row.id = `ld-watch-${slug(x.name)}`;
-      row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-expanded', String(open));
-      const toggle = () => { if (expanded.has(key)) expanded.delete(key); else expanded.add(key); rerender(); };
-      row.onclick = e => { if (e.target.closest('button,a')) return; toggle(); };
-      row.onkeydown = e => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } };
+      const row = n('div', null, 'ld-tr watch ld-click'); row.id = `ld-watch-${slug(x.name)}`;
+      popupRow(row, () => openIndustryPopup(x, ind, L, openStock, flow, false), labelOf(x));
       const name = n('div', null, 'ld-td c-name');
-      const title = n('div', null, 'ld-ind-name'); title.append(n('i', open ? '▾' : '▸', 'ld-caret'), n('strong', labelOf(x)));
+      const title = n('div', null, 'ld-ind-name'); title.append(n('i', '›', 'ld-caret'), n('strong', labelOf(x)));
       if (x.leadsIndex) title.append(chip('지수보다 먼저 고점권', 'bo', 'leadsIndex'));
       if (x.heldUp) title.append(chip(`버팀 ${num(x.heldUpRatio, 2)}`, 'held', 'heldUpIndustry'));
       { const mc = moneyChip(x.name, flow); if (mc) title.append(mc); }
@@ -669,7 +668,6 @@ function watchCard(L, openStock, rerender, no, flow = new Map(), market = 'KR') 
       const qc = n('div', null, 'ld-td c-q'); qc.dataset.label = '①~⑥'; qc.append(checkDots(x.watch, checks));
       row.append(name, score, cell('RS', num(x.rs)), cell('1개월', rankDelta(x.rankChange20)), cell('신고가', `${x.newHighs}`), cell('50일선 위', isNum(x.above50Pct) ? `${num(x.above50Pct)}%` : '—'), cell('실적', isNum(x.growthPct) ? `${num(x.growthPct)}%` : '—'), qc);
       table.append(row);
-      if (open) table.append(detailPanel(x, (ind.details || {})[x.name], L, openStock, flow, false, rerender));
     });
     card.append(table);
   }
@@ -740,11 +738,10 @@ export function renderLeaders(container, market, block, { openStock, openFTD, st
   const mode = L.phase?.mode;
   const now = mode === 'WAIT' ? 'watch' : mode === 'FTD' ? 'emergence' : mode === 'UPTREND' ? 'top' : null;
   const order = ['top', 'industries', 'map', 'leaders', 'watch', 'emergence'];
+  // TOP 5 카드를 누르면 순위 표 줄과 같은 창을 연다(2026-12-14).
   const openRow = name => {
-    expanded.add(name);
-    if (!(blockOf(L, market).items || []).slice(0, 10).some(x => x.name === name)) showAllInd = true;
-    rerender();
-    const el = document.getElementById(`ld-ind-${slug(name)}`); if (el) focusIndustry(el);
+    const ind = blockOf(L, market), x = (ind.items || []).find(i => i.name === name);
+    if (x) openIndustryPopup(x, ind, L, openStock, flow, viewOf(L, market) === 'big');
   };
   const make = { top: no => topCard(L, market, openStock, rerender, no, flow, openRow), watch: no => watchCard(L, openStock, rerender, no, flow, market), map: no => mapCard(L, no, focusIndustry, market, rerender), industries: no => industryCard(L, market, openStock, rerender, no, flow), emergence: no => emergenceCard(L, market, openStock, null, no), leaders: no => leaderCard(L, openStock, rerender, no, market) };
   container.append(phaseBanner(L, openFTD, jump, market), sectionNav(order, jump, now), intro, gloss);
