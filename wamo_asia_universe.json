@@ -1,6 +1,6 @@
 {
  "JP": {
-  "builtAt": "2026-12-08",
+  "builtAt": "2026-12-15",
   "items": [
    {
     "code": "1332",
@@ -548,7 +548,7 @@
     "name": "알프레사 홀딩스",
     "nameLocal": "アルフレッサ　ホールディングス",
     "industry": "도매(종합상사)",
-    "shares": 191300000.0,
+    "shares": 184500000.0,
     "exchange": "TSE",
     "size": "TOPIX Mid400"
    },
@@ -608,7 +608,7 @@
     "name": "키옥시아 홀딩스",
     "nameLocal": "キオクシアホールディングス",
     "industry": "전기기기",
-    "shares": 1646577342.0,
+    "shares": 1647171522.0,
     "exchange": "TSE",
     "size": "TOPIX Large70"
    },
@@ -1348,7 +1348,7 @@
     "name": "메루카리",
     "nameLocal": "メルカリ",
     "industry": "정보·통신",
-    "shares": 163339437.0,
+    "shares": 163367558.0,
     "exchange": "TSE",
     "size": "TOPIX Mid400"
    },
@@ -1528,7 +1528,7 @@
     "name": "오츠카 홀딩스",
     "nameLocal": "大塚ホールディングス",
     "industry": "의약품",
-    "shares": 542988917.0,
+    "shares": 538451217.0,
     "exchange": "TSE",
     "size": "TOPIX Large70"
    },
@@ -2218,7 +2218,7 @@
     "name": "산와홀딩스",
     "nameLocal": "三和ホールディングス",
     "industry": "금속제품",
-    "shares": 219000000.0,
+    "shares": 216000000.0,
     "exchange": "TSE",
     "size": "TOPIX Mid400"
    },
@@ -2288,7 +2288,7 @@
     "name": "후지기계제조",
     "nameLocal": "ＦＵＪＩ",
     "industry": "기계",
-    "shares": 97823748.0,
+    "shares": 95902248.0,
     "exchange": "TSE",
     "size": "TOPIX Mid400"
    },
@@ -3518,7 +3518,7 @@
     "name": "리코",
     "nameLocal": "リコー",
     "industry": "전기기기",
-    "shares": 569733178.0,
+    "shares": 553964478.0,
     "exchange": "TSE",
     "size": "TOPIX Mid400"
    },
@@ -4778,7 +4778,7 @@
     "name": "시코쿠 전력",
     "nameLocal": "四国電力",
     "industry": "전기·가스",
-    "shares": 207528202.0,
+    "shares": 205764202.0,
     "exchange": "TSE",
     "size": "TOPIX Mid400"
    },
@@ -5020,7 +5020,7 @@
   }
  },
  "TW": {
-  "builtAt": "2026-12-08",
+  "builtAt": "2026-12-15",
   "items": [
    {
     "code": "2330",
@@ -5068,15 +5068,6 @@
     "exchange": "TWSE"
    },
    {
-    "code": "1303",
-    "ticker": "1303.TW",
-    "name": "NPC (南亞)",
-    "nameLocal": "南亞",
-    "industry": "플라스틱",
-    "shares": 7930821589.0,
-    "exchange": "TWSE"
-   },
-   {
     "code": "2881",
     "ticker": "2881.TW",
     "name": "Fubon Financial (富邦金)",
@@ -5086,12 +5077,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2383",
-    "ticker": "2383.TW",
-    "name": "EMC (台光電)",
-    "nameLocal": "台光電",
-    "industry": "전자부품",
-    "shares": 358321114.0,
+    "code": "1303",
+    "ticker": "1303.TW",
+    "name": "NPC (南亞)",
+    "nameLocal": "南亞",
+    "industry": "플라스틱",
+    "shares": 7930821589.0,
     "exchange": "TWSE"
    },
    {
@@ -5101,6 +5092,15 @@
     "nameLocal": "國泰金",
     "industry": "금융·보험",
     "shares": 14669210128.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2383",
+    "ticker": "2383.TW",
+    "name": "EMC (台光電)",
+    "nameLocal": "台光電",
+    "industry": "전자부품",
+    "shares": 358321114.0,
     "exchange": "TWSE"
    },
    {
@@ -5122,6 +5122,24 @@
     "exchange": "TWSE"
    },
    {
+    "code": "2382",
+    "ticker": "2382.TW",
+    "name": "QCI (廣達)",
+    "nameLocal": "廣達",
+    "industry": "컴퓨터·주변기기",
+    "shares": 4107627432.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2303",
+    "ticker": "2303.TW",
+    "name": "UMC (聯電)",
+    "nameLocal": "聯電",
+    "industry": "반도체",
+    "shares": 12569520480.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "3037",
     "ticker": "3037.TW",
     "name": "UNIMICRON (欣興)",
@@ -5140,21 +5158,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2303",
-    "ticker": "2303.TW",
-    "name": "UMC (聯電)",
-    "nameLocal": "聯電",
-    "industry": "반도체",
-    "shares": 12569520480.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2382",
-    "ticker": "2382.TW",
-    "name": "QCI (廣達)",
-    "nameLocal": "廣達",
-    "industry": "컴퓨터·주변기기",
-    "shares": 4107627432.0,
+    "code": "2345",
+    "ticker": "2345.TW",
+    "name": "ACCTON (智邦)",
+    "nameLocal": "智邦",
+    "industry": "통신·네트워크",
+    "shares": 561117897.0,
     "exchange": "TWSE"
    },
    {
@@ -5167,12 +5176,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3443",
-    "ticker": "3443.TW",
-    "name": "GUC (創意)",
-    "nameLocal": "創意",
-    "industry": "반도체",
-    "shares": 134011911.0,
+    "code": "6669",
+    "ticker": "6669.TW",
+    "name": "Wiwynn (緯穎)",
+    "nameLocal": "緯穎",
+    "industry": "컴퓨터·주변기기",
+    "shares": 584025499.0,
     "exchange": "TWSE"
    },
    {
@@ -5185,30 +5194,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2345",
-    "ticker": "2345.TW",
-    "name": "ACCTON (智邦)",
-    "nameLocal": "智邦",
-    "industry": "통신·네트워크",
-    "shares": 561117897.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6505",
-    "ticker": "6505.TW",
-    "name": "FPCC (台塑化)",
-    "nameLocal": "台塑化",
-    "industry": "석유·가스·전력",
-    "shares": 9525959652.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6669",
-    "ticker": "6669.TW",
-    "name": "Wiwynn (緯穎)",
-    "nameLocal": "緯穎",
-    "industry": "컴퓨터·주변기기",
-    "shares": 560199772.0,
+    "code": "3443",
+    "ticker": "3443.TW",
+    "name": "GUC (創意)",
+    "nameLocal": "創意",
+    "industry": "반도체",
+    "shares": 134011911.0,
     "exchange": "TWSE"
    },
    {
@@ -5221,12 +5212,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2327",
-    "ticker": "2327.TW",
-    "name": "YAGEO (國巨*)",
-    "nameLocal": "國巨*",
+    "code": "3653",
+    "ticker": "3653.TW",
+    "name": "JENTECH (健策)",
+    "nameLocal": "健策",
     "industry": "전자부품",
-    "shares": 2063128462.0,
+    "shares": 147203558.0,
     "exchange": "TWSE"
    },
    {
@@ -5239,6 +5230,15 @@
     "exchange": "TWSE"
    },
    {
+    "code": "6505",
+    "ticker": "6505.TW",
+    "name": "FPCC (台塑化)",
+    "nameLocal": "台塑化",
+    "industry": "석유·가스·전력",
+    "shares": 9525959652.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "2884",
     "ticker": "2884.TW",
     "name": "E.S.F.H (玉山金)",
@@ -5248,30 +5248,21 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3653",
-    "ticker": "3653.TW",
-    "name": "JENTECH (健策)",
-    "nameLocal": "健策",
+    "code": "2327",
+    "ticker": "2327.TW",
+    "name": "YAGEO (國巨*)",
+    "nameLocal": "國巨*",
     "industry": "전자부품",
-    "shares": 147203558.0,
+    "shares": 2063128462.0,
     "exchange": "TWSE"
    },
    {
-    "code": "2059",
-    "ticker": "2059.TW",
-    "name": "king slide (川湖)",
-    "nameLocal": "川湖",
-    "industry": "전자부품",
-    "shares": 95297072.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2890",
-    "ticker": "2890.TW",
-    "name": "SINOPACHOLDINGS (永豐金)",
-    "nameLocal": "永豐金",
-    "industry": "금융·보험",
-    "shares": 15422168721.0,
+    "code": "2395",
+    "ticker": "2395.TW",
+    "name": "Advantech (研華)",
+    "nameLocal": "研華",
+    "industry": "컴퓨터·주변기기",
+    "shares": 869046008.0,
     "exchange": "TWSE"
    },
    {
@@ -5284,12 +5275,21 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2603",
-    "ticker": "2603.TW",
-    "name": "EMC (長榮)",
-    "nameLocal": "長榮",
-    "industry": "해운",
-    "shares": 2165042996.0,
+    "code": "2890",
+    "ticker": "2890.TW",
+    "name": "SINOPACHOLDINGS (永豐金)",
+    "nameLocal": "永豐金",
+    "industry": "금융·보험",
+    "shares": 15422168721.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2059",
+    "ticker": "2059.TW",
+    "name": "king slide (川湖)",
+    "nameLocal": "川湖",
+    "industry": "전자부품",
+    "shares": 95297072.0,
     "exchange": "TWSE"
    },
    {
@@ -5302,30 +5302,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2344",
-    "ticker": "2344.TW",
-    "name": "WEC (華邦電)",
-    "nameLocal": "華邦電",
-    "industry": "반도체",
-    "shares": 4720490802.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "7769",
-    "ticker": "7769.TW",
-    "name": "HON (鴻勁)",
-    "nameLocal": "鴻勁",
-    "industry": "반도체",
-    "shares": 179930000.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3231",
-    "ticker": "3231.TW",
-    "name": "Wistron (緯創)",
-    "nameLocal": "緯創",
-    "industry": "컴퓨터·주변기기",
-    "shares": 3429842250.0,
+    "code": "2603",
+    "ticker": "2603.TW",
+    "name": "EMC (長榮)",
+    "nameLocal": "長榮",
+    "industry": "해운",
+    "shares": 2165042996.0,
     "exchange": "TWSE"
    },
    {
@@ -5335,15 +5317,6 @@
     "nameLocal": "大立光",
     "industry": "광전자",
     "shares": 130798197.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2395",
-    "ticker": "2395.TW",
-    "name": "Advantech (研華)",
-    "nameLocal": "研華",
-    "industry": "컴퓨터·주변기기",
-    "shares": 869046008.0,
     "exchange": "TWSE"
    },
    {
@@ -5365,30 +5338,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2360",
-    "ticker": "2360.TW",
-    "name": "CHROMA (致茂)",
-    "nameLocal": "致茂",
-    "industry": "기타 전자",
-    "shares": 425245742.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2883",
-    "ticker": "2883.TW",
-    "name": "KGI Financial (凱基金)",
-    "nameLocal": "凱基金",
-    "industry": "금융·보험",
-    "shares": 16974612475.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2301",
-    "ticker": "2301.TW",
-    "name": "LTC (光寶科)",
-    "nameLocal": "光寶科",
+    "code": "3231",
+    "ticker": "3231.TW",
+    "name": "Wistron (緯創)",
+    "nameLocal": "緯創",
     "industry": "컴퓨터·주변기기",
-    "shares": 2276107763.0,
+    "shares": 3429842250.0,
     "exchange": "TWSE"
    },
    {
@@ -5401,6 +5356,24 @@
     "exchange": "TWSE"
    },
    {
+    "code": "7769",
+    "ticker": "7769.TW",
+    "name": "HON (鴻勁)",
+    "nameLocal": "鴻勁",
+    "industry": "반도체",
+    "shares": 179930000.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2883",
+    "ticker": "2883.TW",
+    "name": "KGI Financial (凱基金)",
+    "nameLocal": "凱基金",
+    "industry": "금융·보험",
+    "shares": 16974612475.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "5274",
     "ticker": "5274.TWO",
     "name": "信驊",
@@ -5410,21 +5383,12 @@
     "exchange": "TPEx"
    },
    {
-    "code": "6223",
-    "ticker": "6223.TWO",
-    "name": "旺矽",
-    "nameLocal": "旺矽",
+    "code": "2344",
+    "ticker": "2344.TW",
+    "name": "WEC (華邦電)",
+    "nameLocal": "華邦電",
     "industry": "반도체",
-    "shares": 97981309.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "8046",
-    "ticker": "8046.TW",
-    "name": "N.P.C (南電)",
-    "nameLocal": "南電",
-    "industry": "전자부품",
-    "shares": 646165487.0,
+    "shares": 4720490802.0,
     "exchange": "TWSE"
    },
    {
@@ -5437,48 +5401,30 @@
     "exchange": "TWSE"
    },
    {
+    "code": "2301",
+    "ticker": "2301.TW",
+    "name": "LTC (光寶科)",
+    "nameLocal": "光寶科",
+    "industry": "컴퓨터·주변기기",
+    "shares": 2276107763.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2360",
+    "ticker": "2360.TW",
+    "name": "CHROMA (致茂)",
+    "nameLocal": "致茂",
+    "industry": "기타 전자",
+    "shares": 425245742.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "5880",
     "ticker": "5880.TW",
     "name": "TCFHC (合庫金)",
     "nameLocal": "合庫金",
     "industry": "금융·보험",
     "shares": 16072960337.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "4958",
-    "ticker": "4958.TW",
-    "name": "ZDT (臻鼎-KY)",
-    "nameLocal": "臻鼎-KY",
-    "industry": "전자부품",
-    "shares": 1135510067.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2368",
-    "ticker": "2368.TW",
-    "name": "GCE (金像電)",
-    "nameLocal": "金像電",
-    "industry": "전자부품",
-    "shares": 530594972.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "8299",
-    "ticker": "8299.TWO",
-    "name": "群聯",
-    "nameLocal": "群聯",
-    "industry": "반도체",
-    "shares": 221439247.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "1301",
-    "ticker": "1301.TW",
-    "name": "FPC (台塑)",
-    "nameLocal": "台塑",
-    "industry": "플라스틱",
-    "shares": 6365740781.0,
     "exchange": "TWSE"
    },
    {
@@ -5491,21 +5437,21 @@
     "exchange": "TWSE"
    },
    {
-    "code": "1326",
-    "ticker": "1326.TW",
-    "name": "FCFC (台化)",
-    "nameLocal": "台化",
-    "industry": "플라스틱",
-    "shares": 5861186291.0,
-    "exchange": "TWSE"
+    "code": "6223",
+    "ticker": "6223.TWO",
+    "name": "旺矽",
+    "nameLocal": "旺矽",
+    "industry": "반도체",
+    "shares": 97981309.0,
+    "exchange": "TPEx"
    },
    {
-    "code": "2379",
-    "ticker": "2379.TW",
-    "name": "RT (瑞昱)",
-    "nameLocal": "瑞昱",
-    "industry": "반도체",
-    "shares": 515512641.0,
+    "code": "1301",
+    "ticker": "1301.TW",
+    "name": "FPC (台塑)",
+    "nameLocal": "台塑",
+    "industry": "플라스틱",
+    "shares": 6365740781.0,
     "exchange": "TWSE"
    },
    {
@@ -5518,21 +5464,57 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2801",
-    "ticker": "2801.TW",
-    "name": "CHANG HWA BANK (彰銀)",
-    "nameLocal": "彰銀",
-    "industry": "금융·보험",
-    "shares": 12060197409.0,
+    "code": "2368",
+    "ticker": "2368.TW",
+    "name": "GCE (金像電)",
+    "nameLocal": "金像電",
+    "industry": "전자부품",
+    "shares": 530594972.0,
     "exchange": "TWSE"
    },
    {
-    "code": "3665",
-    "ticker": "3665.TW",
-    "name": "BHI (BizLink) (貿聯-KY)",
-    "nameLocal": "貿聯-KY",
-    "industry": "기타 전자",
-    "shares": 199578405.0,
+    "code": "2379",
+    "ticker": "2379.TW",
+    "name": "RT (瑞昱)",
+    "nameLocal": "瑞昱",
+    "industry": "반도체",
+    "shares": 515512641.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "8046",
+    "ticker": "8046.TW",
+    "name": "N.P.C (南電)",
+    "nameLocal": "南電",
+    "industry": "전자부품",
+    "shares": 646165487.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "8299",
+    "ticker": "8299.TWO",
+    "name": "群聯",
+    "nameLocal": "群聯",
+    "industry": "반도체",
+    "shares": 221439247.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "1326",
+    "ticker": "1326.TW",
+    "name": "FCFC (台化)",
+    "nameLocal": "台化",
+    "industry": "플라스틱",
+    "shares": 5861186291.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "4958",
+    "ticker": "4958.TW",
+    "name": "ZDT (臻鼎-KY)",
+    "nameLocal": "臻鼎-KY",
+    "industry": "전자부품",
+    "shares": 1135510067.0,
     "exchange": "TWSE"
    },
    {
@@ -5545,30 +5527,21 @@
     "exchange": "TWSE"
    },
    {
+    "code": "2801",
+    "ticker": "2801.TW",
+    "name": "CHANG HWA BANK (彰銀)",
+    "nameLocal": "彰銀",
+    "industry": "금융·보험",
+    "shares": 12060197409.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "2615",
     "ticker": "2615.TW",
     "name": "WANHAI (萬海)",
     "nameLocal": "萬海",
     "industry": "해운",
     "shares": 2806146293.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6488",
-    "ticker": "6488.TWO",
-    "name": "環球晶",
-    "nameLocal": "環球晶",
-    "industry": "반도체",
-    "shares": 528113725.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "3189",
-    "ticker": "3189.TW",
-    "name": "KINSUS (景碩)",
-    "nameLocal": "景碩",
-    "industry": "반도체",
-    "shares": 526900160.0,
     "exchange": "TWSE"
    },
    {
@@ -5590,22 +5563,22 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2313",
-    "ticker": "2313.TW",
-    "name": "COMPEQ (華通)",
-    "nameLocal": "華通",
-    "industry": "전자부품",
-    "shares": 1233820589.0,
+    "code": "3665",
+    "ticker": "3665.TW",
+    "name": "BHI (BizLink) (貿聯-KY)",
+    "nameLocal": "貿聯-KY",
+    "industry": "기타 전자",
+    "shares": 199578405.0,
     "exchange": "TWSE"
    },
    {
-    "code": "3481",
-    "ticker": "3481.TW",
-    "name": "INX (群創)",
-    "nameLocal": "群創",
-    "industry": "광전자",
-    "shares": 7989197337.0,
-    "exchange": "TWSE"
+    "code": "6488",
+    "ticker": "6488.TWO",
+    "name": "環球晶",
+    "nameLocal": "環球晶",
+    "industry": "반도체",
+    "shares": 528113725.0,
+    "exchange": "TPEx"
    },
    {
     "code": "3044",
@@ -5615,6 +5588,15 @@
     "industry": "전자부품",
     "shares": 525605898.0,
     "exchange": "TWSE"
+   },
+   {
+    "code": "3529",
+    "ticker": "3529.TWO",
+    "name": "力旺",
+    "nameLocal": "力旺",
+    "industry": "반도체",
+    "shares": 74686492.0,
+    "exchange": "TPEx"
    },
    {
     "code": "5876",
@@ -5635,21 +5617,30 @@
     "exchange": "TWSE"
    },
    {
-    "code": "6770",
-    "ticker": "6770.TW",
-    "name": "PSMC (力積電)",
-    "nameLocal": "力積電",
-    "industry": "반도체",
-    "shares": 4719067104.0,
+    "code": "3481",
+    "ticker": "3481.TW",
+    "name": "INX (群創)",
+    "nameLocal": "群創",
+    "industry": "광전자",
+    "shares": 7989197337.0,
     "exchange": "TWSE"
    },
    {
-    "code": "2449",
-    "ticker": "2449.TW",
-    "name": "KYEC (京元電子)",
-    "nameLocal": "京元電子",
-    "industry": "반도체",
-    "shares": 1283882318.0,
+    "code": "2313",
+    "ticker": "2313.TW",
+    "name": "COMPEQ (華通)",
+    "nameLocal": "華通",
+    "industry": "전자부품",
+    "shares": 1233820589.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3036",
+    "ticker": "3036.TW",
+    "name": "WT (文曄)",
+    "nameLocal": "文曄",
+    "industry": "전자 유통",
+    "shares": 1346546851.0,
     "exchange": "TWSE"
    },
    {
@@ -5662,13 +5653,22 @@
     "exchange": "TPEx"
    },
    {
-    "code": "6274",
-    "ticker": "6274.TWO",
-    "name": "台燿",
-    "nameLocal": "台燿",
-    "industry": "전자부품",
-    "shares": 299460093.0,
-    "exchange": "TPEx"
+    "code": "3189",
+    "ticker": "3189.TW",
+    "name": "KINSUS (景碩)",
+    "nameLocal": "景碩",
+    "industry": "반도체",
+    "shares": 526900160.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6770",
+    "ticker": "6770.TW",
+    "name": "PSMC (力積電)",
+    "nameLocal": "力積電",
+    "industry": "반도체",
+    "shares": 4719067104.0,
+    "exchange": "TWSE"
    },
    {
     "code": "3105",
@@ -5677,24 +5677,6 @@
     "nameLocal": "穩懋",
     "industry": "반도체",
     "shares": 423940384.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "3036",
-    "ticker": "3036.TW",
-    "name": "WT (文曄)",
-    "nameLocal": "文曄",
-    "industry": "전자 유통",
-    "shares": 1346546851.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "5347",
-    "ticker": "5347.TWO",
-    "name": "世界",
-    "nameLocal": "世界",
-    "industry": "반도체",
-    "shares": 1878502192.0,
     "exchange": "TPEx"
    },
    {
@@ -5707,21 +5689,30 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3529",
-    "ticker": "3529.TWO",
-    "name": "力旺",
-    "nameLocal": "力旺",
-    "industry": "반도체",
-    "shares": 74686492.0,
-    "exchange": "TPEx"
-   },
-   {
     "code": "2912",
     "ticker": "2912.TW",
     "name": "PCSC (統一超)",
     "nameLocal": "統一超",
     "industry": "무역·백화점",
     "shares": 1039622255.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "5347",
+    "ticker": "5347.TWO",
+    "name": "世界",
+    "nameLocal": "世界",
+    "industry": "반도체",
+    "shares": 1878502192.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "2449",
+    "ticker": "2449.TW",
+    "name": "KYEC (京元電子)",
+    "nameLocal": "京元電子",
+    "industry": "반도체",
+    "shares": 1283882318.0,
     "exchange": "TWSE"
    },
    {
@@ -5734,30 +5725,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "6213",
-    "ticker": "6213.TW",
-    "name": "ITEQ (聯茂)",
-    "nameLocal": "聯茂",
-    "industry": "전자부품",
-    "shares": 363617218.0,
-    "exchange": "TWSE"
-   },
-   {
     "code": "1590",
     "ticker": "1590.TW",
     "name": "AIRTAC (亞德客-KY)",
     "nameLocal": "亞德客-KY",
     "industry": "전기기계",
     "shares": 199999998.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2409",
-    "ticker": "2409.TW",
-    "name": "AUO (友達)",
-    "nameLocal": "友達",
-    "industry": "광전자",
-    "shares": 7547098972.0,
     "exchange": "TWSE"
    },
    {
@@ -5770,13 +5743,13 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2404",
-    "ticker": "2404.TW",
-    "name": "UIS (漢唐)",
-    "nameLocal": "漢唐",
-    "industry": "기타 전자",
-    "shares": 190586698.0,
-    "exchange": "TWSE"
+    "code": "6274",
+    "ticker": "6274.TWO",
+    "name": "台燿",
+    "nameLocal": "台燿",
+    "industry": "전자부품",
+    "shares": 299460093.0,
+    "exchange": "TPEx"
    },
    {
     "code": "1519",
@@ -5797,30 +5770,21 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2376",
-    "ticker": "2376.TW",
-    "name": "GIGABYTE (技嘉)",
-    "nameLocal": "技嘉",
-    "industry": "컴퓨터·주변기기",
-    "shares": 719888886.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3533",
-    "ticker": "3533.TW",
-    "name": "LOTES (嘉澤)",
-    "nameLocal": "嘉澤",
-    "industry": "전자부품",
-    "shares": 112534691.0,
-    "exchange": "TWSE"
-   },
-   {
     "code": "2834",
     "ticker": "2834.TW",
     "name": "TBB (臺企銀)",
     "nameLocal": "臺企銀",
     "industry": "금융·보험",
     "shares": 10398326179.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2409",
+    "ticker": "2409.TW",
+    "name": "AUO (友達)",
+    "nameLocal": "友達",
+    "industry": "광전자",
+    "shares": 7547098972.0,
     "exchange": "TWSE"
    },
    {
@@ -5833,6 +5797,51 @@
     "exchange": "TWSE"
    },
    {
+    "code": "2404",
+    "ticker": "2404.TW",
+    "name": "UIS (漢唐)",
+    "nameLocal": "漢唐",
+    "industry": "기타 전자",
+    "shares": 190586698.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3533",
+    "ticker": "3533.TW",
+    "name": "LOTES (嘉澤)",
+    "nameLocal": "嘉澤",
+    "industry": "전자부품",
+    "shares": 112534691.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "8069",
+    "ticker": "8069.TWO",
+    "name": "元太",
+    "nameLocal": "元太",
+    "industry": "광전자",
+    "shares": 1155193105.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "6213",
+    "ticker": "6213.TW",
+    "name": "ITEQ (聯茂)",
+    "nameLocal": "聯茂",
+    "industry": "전자부품",
+    "shares": 363617218.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2376",
+    "ticker": "2376.TW",
+    "name": "GIGABYTE (技嘉)",
+    "nameLocal": "技嘉",
+    "industry": "컴퓨터·주변기기",
+    "shares": 719888886.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "3081",
     "ticker": "3081.TWO",
     "name": "聯亞",
@@ -5840,6 +5849,15 @@
     "industry": "통신·네트워크",
     "shares": 101869004.0,
     "exchange": "TPEx"
+   },
+   {
+    "code": "2633",
+    "ticker": "2633.TW",
+    "name": "THSRC (台灣高鐵)",
+    "nameLocal": "台灣高鐵",
+    "industry": "해운",
+    "shares": 5628293058.0,
+    "exchange": "TWSE"
    },
    {
     "code": "6239",
@@ -5860,22 +5878,22 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2633",
-    "ticker": "2633.TW",
-    "name": "THSRC (台灣高鐵)",
-    "nameLocal": "台灣高鐵",
-    "industry": "해운",
-    "shares": 5628293058.0,
+    "code": "3702",
+    "ticker": "3702.TW",
+    "name": "WPG (大聯大)",
+    "nameLocal": "大聯大",
+    "industry": "전자 유통",
+    "shares": 1751374307.0,
     "exchange": "TWSE"
    },
    {
-    "code": "8069",
-    "ticker": "8069.TWO",
-    "name": "元太",
-    "nameLocal": "元太",
-    "industry": "광전자",
-    "shares": 1155193105.0,
-    "exchange": "TPEx"
+    "code": "2610",
+    "ticker": "2610.TW",
+    "name": "CAL (華航)",
+    "nameLocal": "華航",
+    "industry": "해운",
+    "shares": 6144988558.0,
+    "exchange": "TWSE"
    },
    {
     "code": "1402",
@@ -5896,21 +5914,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3702",
-    "ticker": "3702.TW",
-    "name": "WPG (大聯大)",
-    "nameLocal": "大聯大",
-    "industry": "전자 유통",
-    "shares": 1751374307.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2337",
-    "ticker": "2337.TW",
-    "name": "Macronix (旺宏)",
-    "nameLocal": "旺宏",
-    "industry": "반도체",
-    "shares": 1986260975.0,
+    "code": "6919",
+    "ticker": "6919.TW",
+    "name": "Caliway (康霈*)",
+    "nameLocal": "康霈*",
+    "industry": "바이오·의료",
+    "shares": 1560448860.0,
     "exchange": "TWSE"
    },
    {
@@ -5920,24 +5929,6 @@
     "nameLocal": "亞翔",
     "industry": "기타 전자",
     "shares": 235575724.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2610",
-    "ticker": "2610.TW",
-    "name": "CAL (華航)",
-    "nameLocal": "華航",
-    "industry": "해운",
-    "shares": 6144988558.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6515",
-    "ticker": "6515.TW",
-    "name": "WinWay (穎崴)",
-    "nameLocal": "穎崴",
-    "industry": "반도체",
-    "shares": 36478653.0,
     "exchange": "TWSE"
    },
    {
@@ -5959,12 +5950,30 @@
     "exchange": "TWSE"
    },
    {
+    "code": "2347",
+    "ticker": "2347.TW",
+    "name": "Synnex (聯強)",
+    "nameLocal": "聯強",
+    "industry": "전자 유통",
+    "shares": 1667946968.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "6415",
     "ticker": "6415.TW",
     "name": "Silergy (矽力*-KY)",
     "nameLocal": "矽力*-KY",
     "industry": "반도체",
     "shares": 390362929.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2337",
+    "ticker": "2337.TW",
+    "name": "Macronix (旺宏)",
+    "nameLocal": "旺宏",
+    "industry": "반도체",
+    "shares": 1986260975.0,
     "exchange": "TWSE"
    },
    {
@@ -5977,39 +5986,21 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2347",
-    "ticker": "2347.TW",
-    "name": "Synnex (聯強)",
-    "nameLocal": "聯強",
-    "industry": "전자 유통",
-    "shares": 1667946968.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6805",
-    "ticker": "6805.TW",
-    "name": "Fositek (富世達)",
-    "nameLocal": "富世達",
-    "industry": "전자부품",
-    "shares": 68553896.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2492",
-    "ticker": "2492.TW",
-    "name": "WTC (華新科)",
-    "nameLocal": "華新科",
-    "industry": "전자부품",
-    "shares": 485204774.0,
-    "exchange": "TWSE"
-   },
-   {
     "code": "1102",
     "ticker": "1102.TW",
     "name": "ACC (亞泥)",
     "nameLocal": "亞泥",
     "industry": "시멘트",
     "shares": 3546562881.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6515",
+    "ticker": "6515.TW",
+    "name": "WinWay (穎崴)",
+    "nameLocal": "穎崴",
+    "industry": "반도체",
+    "shares": 36478653.0,
     "exchange": "TWSE"
    },
    {
@@ -6022,12 +6013,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "1560",
-    "ticker": "1560.TW",
-    "name": "KINIK (中砂)",
-    "nameLocal": "中砂",
-    "industry": "전기기계",
-    "shares": 151984920.0,
+    "code": "1476",
+    "ticker": "1476.TW",
+    "name": "ECLAT (儒鴻)",
+    "nameLocal": "儒鴻",
+    "industry": "섬유",
+    "shares": 274367111.0,
     "exchange": "TWSE"
    },
    {
@@ -6040,12 +6031,21 @@
     "exchange": "TWSE"
    },
    {
-    "code": "6919",
-    "ticker": "6919.TW",
-    "name": "Caliway (康霈*)",
-    "nameLocal": "康霈*",
-    "industry": "바이오·의료",
-    "shares": 1560448860.0,
+    "code": "2474",
+    "ticker": "2474.TW",
+    "name": "CATCHER (可成)",
+    "nameLocal": "可成",
+    "industry": "기타 전자",
+    "shares": 506676068.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2492",
+    "ticker": "2492.TW",
+    "name": "WTC (華新科)",
+    "nameLocal": "華新科",
+    "industry": "전자부품",
+    "shares": 485204774.0,
     "exchange": "TWSE"
    },
    {
@@ -6067,6 +6067,15 @@
     "exchange": "TWSE"
    },
    {
+    "code": "6285",
+    "ticker": "6285.TW",
+    "name": "WNC (啟碁)",
+    "nameLocal": "啟碁",
+    "industry": "통신·네트워크",
+    "shares": 483391039.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "2377",
     "ticker": "2377.TW",
     "name": "MSI (微星)",
@@ -6076,12 +6085,30 @@
     "exchange": "TWSE"
    },
    {
-    "code": "6789",
-    "ticker": "6789.TW",
-    "name": "VisEra (采鈺)",
-    "nameLocal": "采鈺",
-    "industry": "반도체",
-    "shares": 318398419.0,
+    "code": "2812",
+    "ticker": "2812.TW",
+    "name": "T.C.C.B. (台中銀)",
+    "nameLocal": "台中銀",
+    "industry": "금융·보험",
+    "shares": 6425074858.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "1560",
+    "ticker": "1560.TW",
+    "name": "KINIK (中砂)",
+    "nameLocal": "中砂",
+    "industry": "전기기계",
+    "shares": 151984920.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "7750",
+    "ticker": "7750.TW",
+    "name": "Syntec (新代)",
+    "nameLocal": "新代",
+    "industry": "전기기계",
+    "shares": 71843000.0,
     "exchange": "TWSE"
    },
    {
@@ -6094,30 +6121,12 @@
     "exchange": "TPEx"
    },
    {
-    "code": "2812",
-    "ticker": "2812.TW",
-    "name": "T.C.C.B. (台中銀)",
-    "nameLocal": "台中銀",
-    "industry": "금융·보험",
-    "shares": 6425074858.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2474",
-    "ticker": "2474.TW",
-    "name": "CATCHER (可成)",
-    "nameLocal": "可成",
-    "industry": "기타 전자",
-    "shares": 506676068.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "1476",
-    "ticker": "1476.TW",
-    "name": "ECLAT (儒鴻)",
-    "nameLocal": "儒鴻",
-    "industry": "섬유",
-    "shares": 274367111.0,
+    "code": "2105",
+    "ticker": "2105.TW",
+    "name": "CST (正新)",
+    "nameLocal": "正新",
+    "industry": "고무",
+    "shares": 3241415536.0,
     "exchange": "TWSE"
    },
    {
@@ -6130,24 +6139,6 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3260",
-    "ticker": "3260.TWO",
-    "name": "威剛",
-    "nameLocal": "威剛",
-    "industry": "반도체",
-    "shares": 356463418.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "6285",
-    "ticker": "6285.TW",
-    "name": "WNC (啟碁)",
-    "nameLocal": "啟碁",
-    "industry": "통신·네트워크",
-    "shares": 483391039.0,
-    "exchange": "TWSE"
-   },
-   {
     "code": "6147",
     "ticker": "6147.TWO",
     "name": "頎邦",
@@ -6157,12 +6148,39 @@
     "exchange": "TPEx"
    },
    {
-    "code": "2105",
-    "ticker": "2105.TW",
-    "name": "CST (正新)",
-    "nameLocal": "正新",
-    "industry": "고무",
-    "shares": 3241415536.0,
+    "code": "6805",
+    "ticker": "6805.TW",
+    "name": "Fositek (富世達)",
+    "nameLocal": "富世達",
+    "industry": "전자부품",
+    "shares": 68553896.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6789",
+    "ticker": "6789.TW",
+    "name": "VisEra (采鈺)",
+    "nameLocal": "采鈺",
+    "industry": "반도체",
+    "shares": 318398419.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3260",
+    "ticker": "3260.TWO",
+    "name": "威剛",
+    "nameLocal": "威剛",
+    "industry": "반도체",
+    "shares": 356463418.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "3706",
+    "ticker": "3706.TW",
+    "name": "MHC (神達)",
+    "nameLocal": "神達",
+    "industry": "컴퓨터·주변기기",
+    "shares": 1459933715.0,
     "exchange": "TWSE"
    },
    {
@@ -6175,39 +6193,12 @@
     "exchange": "TPEx"
    },
    {
-    "code": "6531",
-    "ticker": "6531.TW",
-    "name": "AP Memory (愛普*)",
-    "nameLocal": "愛普*",
-    "industry": "반도체",
-    "shares": 177991387.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3374",
-    "ticker": "3374.TWO",
-    "name": "精材",
-    "nameLocal": "精材",
-    "industry": "반도체",
-    "shares": 271364316.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "7750",
-    "ticker": "7750.TW",
-    "name": "Syntec (新代)",
-    "nameLocal": "新代",
-    "industry": "전기기계",
-    "shares": 71843000.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2838",
-    "ticker": "2838.TW",
-    "name": "UBOT (聯邦銀)",
-    "nameLocal": "聯邦銀",
-    "industry": "금융·보험",
-    "shares": 4607828961.0,
+    "code": "2542",
+    "ticker": "2542.TW",
+    "name": "Highwealth (興富發)",
+    "nameLocal": "興富發",
+    "industry": "건설·건자재",
+    "shares": 2153083539.0,
     "exchange": "TWSE"
    },
    {
@@ -6220,30 +6211,30 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3406",
-    "ticker": "3406.TW",
-    "name": "GSEO (玉晶光)",
-    "nameLocal": "玉晶光",
-    "industry": "광전자",
-    "shares": 118277503.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3706",
-    "ticker": "3706.TW",
-    "name": "MHC (神達)",
-    "nameLocal": "神達",
-    "industry": "컴퓨터·주변기기",
-    "shares": 1459933715.0,
-    "exchange": "TWSE"
-   },
-   {
     "code": "1503",
     "ticker": "1503.TW",
     "name": "SEEC (士電)",
     "nameLocal": "士電",
     "industry": "전기기계",
     "shares": 520972223.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2838",
+    "ticker": "2838.TW",
+    "name": "UBOT (聯邦銀)",
+    "nameLocal": "聯邦銀",
+    "industry": "금융·보험",
+    "shares": 4607828961.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "7799",
+    "ticker": "7799.TW",
+    "name": "HNMC (禾榮科)",
+    "nameLocal": "禾榮科",
+    "industry": "바이오·의료",
+    "shares": 159738500.0,
     "exchange": "TWSE"
    },
    {
@@ -6256,48 +6247,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "6442",
-    "ticker": "6442.TW",
-    "name": "EZconn (光聖)",
-    "nameLocal": "光聖",
-    "industry": "통신·네트워크",
-    "shares": 81862552.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2542",
-    "ticker": "2542.TW",
-    "name": "Highwealth (興富發)",
-    "nameLocal": "興富發",
-    "industry": "건설·건자재",
-    "shares": 2153083539.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3324",
-    "ticker": "3324.TWO",
-    "name": "雙鴻",
-    "nameLocal": "雙鴻",
-    "industry": "기타 전자",
-    "shares": 93661403.0,
-    "exchange": "TPEx"
-   },
-   {
     "code": "5536",
     "ticker": "5536.TWO",
     "name": "聖暉*",
     "nameLocal": "聖暉*",
     "industry": "기타 전자",
     "shares": 124080930.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "5289",
-    "ticker": "5289.TWO",
-    "name": "宜鼎",
-    "nameLocal": "宜鼎",
-    "industry": "컴퓨터·주변기기",
-    "shares": 98340331.0,
     "exchange": "TPEx"
    },
    {
@@ -6310,12 +6265,21 @@
     "exchange": "TWSE"
    },
    {
-    "code": "6510",
-    "ticker": "6510.TWO",
-    "name": "精測",
-    "nameLocal": "精測",
+    "code": "6531",
+    "ticker": "6531.TW",
+    "name": "AP Memory (愛普*)",
+    "nameLocal": "愛普*",
     "industry": "반도체",
-    "shares": 32929138.0,
+    "shares": 177991387.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3324",
+    "ticker": "3324.TWO",
+    "name": "雙鴻",
+    "nameLocal": "雙鴻",
+    "industry": "기타 전자",
+    "shares": 93661403.0,
     "exchange": "TPEx"
    },
    {
@@ -6328,15 +6292,6 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3264",
-    "ticker": "3264.TWO",
-    "name": "欣銓",
-    "nameLocal": "欣銓",
-    "industry": "반도체",
-    "shares": 490170076.0,
-    "exchange": "TPEx"
-   },
-   {
     "code": "1229",
     "ticker": "1229.TW",
     "name": "LHIHC (聯華)",
@@ -6346,75 +6301,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "6196",
-    "ticker": "6196.TW",
-    "name": "MIC (帆宣)",
-    "nameLocal": "帆宣",
-    "industry": "기타 전자",
-    "shares": 220329529.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "5904",
-    "ticker": "5904.TWO",
-    "name": "寶雅*",
-    "nameLocal": "寶雅*",
-    "industry": "생활용품",
-    "shares": 1064438260.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "7799",
-    "ticker": "7799.TW",
-    "name": "HNMC (禾榮科)",
-    "nameLocal": "禾榮科",
-    "industry": "바이오·의료",
-    "shares": 159738500.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "8358",
-    "ticker": "8358.TWO",
-    "name": "金居",
-    "nameLocal": "金居",
-    "industry": "전자부품",
-    "shares": 252588000.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "6187",
-    "ticker": "6187.TWO",
-    "name": "萬潤",
-    "nameLocal": "萬潤",
-    "industry": "반도체",
-    "shares": 98262739.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "3532",
-    "ticker": "3532.TW",
-    "name": "FST (台勝科)",
-    "nameLocal": "台勝科",
-    "industry": "반도체",
-    "shares": 387848300.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "9945",
-    "ticker": "9945.TW",
-    "name": "RUENTEX DEVELOP (潤泰新)",
-    "nameLocal": "潤泰新",
-    "industry": "기타",
-    "shares": 2844225086.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "9904",
-    "ticker": "9904.TW",
-    "name": "PCC (寶成)",
-    "nameLocal": "寶成",
-    "industry": "스포츠·레저",
-    "shares": 2946787213.0,
+    "code": "3406",
+    "ticker": "3406.TW",
+    "name": "GSEO (玉晶光)",
+    "nameLocal": "玉晶光",
+    "industry": "광전자",
+    "shares": 118277503.0,
     "exchange": "TWSE"
    },
    {
@@ -6427,6 +6319,15 @@
     "exchange": "TWSE"
    },
    {
+    "code": "9904",
+    "ticker": "9904.TW",
+    "name": "PCC (寶成)",
+    "nameLocal": "寶成",
+    "industry": "스포츠·레저",
+    "shares": 2946787213.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "2385",
     "ticker": "2385.TW",
     "name": "CHICONY (群光)",
@@ -6436,39 +6337,39 @@
     "exchange": "TWSE"
    },
    {
-    "code": "6257",
-    "ticker": "6257.TW",
-    "name": "SIGURD (矽格)",
-    "nameLocal": "矽格",
+    "code": "3374",
+    "ticker": "3374.TWO",
+    "name": "精材",
+    "nameLocal": "精材",
     "industry": "반도체",
-    "shares": 483912325.0,
+    "shares": 271364316.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "6442",
+    "ticker": "6442.TW",
+    "name": "EZconn (光聖)",
+    "nameLocal": "光聖",
+    "industry": "통신·네트워크",
+    "shares": 81862552.0,
     "exchange": "TWSE"
    },
    {
-    "code": "2466",
-    "ticker": "2466.TW",
-    "name": "COSMO (冠西電)",
-    "nameLocal": "冠西電",
-    "industry": "광전자",
-    "shares": 173458697.0,
+    "code": "9945",
+    "ticker": "9945.TW",
+    "name": "RUENTEX DEVELOP (潤泰新)",
+    "nameLocal": "潤泰新",
+    "industry": "기타",
+    "shares": 2844225086.0,
     "exchange": "TWSE"
    },
    {
-    "code": "3026",
-    "ticker": "3026.TW",
-    "name": "HOLY STONE (禾伸堂)",
-    "nameLocal": "禾伸堂",
-    "industry": "전자부품",
-    "shares": 165890318.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "1815",
-    "ticker": "1815.TWO",
-    "name": "富喬",
-    "nameLocal": "富喬",
-    "industry": "전자부품",
-    "shares": 614627462.0,
+    "code": "3264",
+    "ticker": "3264.TWO",
+    "name": "欣銓",
+    "nameLocal": "欣銓",
+    "industry": "반도체",
+    "shares": 490170076.0,
     "exchange": "TPEx"
    },
    {
@@ -6481,12 +6382,66 @@
     "exchange": "TWSE"
    },
    {
+    "code": "6510",
+    "ticker": "6510.TWO",
+    "name": "精測",
+    "nameLocal": "精測",
+    "industry": "반도체",
+    "shares": 32929138.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "5289",
+    "ticker": "5289.TWO",
+    "name": "宜鼎",
+    "nameLocal": "宜鼎",
+    "industry": "컴퓨터·주변기기",
+    "shares": 98340331.0,
+    "exchange": "TPEx"
+   },
+   {
     "code": "1513",
     "ticker": "1513.TW",
     "name": "CHEM (中興電)",
     "nameLocal": "中興電",
     "industry": "전기기계",
     "shares": 503112515.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "5904",
+    "ticker": "5904.TWO",
+    "name": "寶雅*",
+    "nameLocal": "寶雅*",
+    "industry": "생활용품",
+    "shares": 1064438260.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "6187",
+    "ticker": "6187.TWO",
+    "name": "萬潤",
+    "nameLocal": "萬潤",
+    "industry": "반도체",
+    "shares": 98262739.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "6196",
+    "ticker": "6196.TW",
+    "name": "MIC (帆宣)",
+    "nameLocal": "帆宣",
+    "industry": "기타 전자",
+    "shares": 220329529.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2466",
+    "ticker": "2466.TW",
+    "name": "COSMO (冠西電)",
+    "nameLocal": "冠西電",
+    "industry": "광전자",
+    "shares": 173458697.0,
     "exchange": "TWSE"
    },
    {
@@ -6499,12 +6454,39 @@
     "exchange": "TWSE"
    },
    {
-    "code": "6409",
-    "ticker": "6409.TW",
-    "name": "VOLTRONIC (旭隼)",
-    "nameLocal": "旭隼",
-    "industry": "기타 전자",
-    "shares": 88253566.0,
+    "code": "1477",
+    "ticker": "1477.TW",
+    "name": "Makalot (聚陽)",
+    "nameLocal": "聚陽",
+    "industry": "섬유",
+    "shares": 246693713.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3005",
+    "ticker": "3005.TW",
+    "name": "Getac (神基)",
+    "nameLocal": "神基",
+    "industry": "컴퓨터·주변기기",
+    "shares": 624801550.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3532",
+    "ticker": "3532.TW",
+    "name": "FST (台勝科)",
+    "nameLocal": "台勝科",
+    "industry": "반도체",
+    "shares": 387848300.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6257",
+    "ticker": "6257.TW",
+    "name": "SIGURD (矽格)",
+    "nameLocal": "矽格",
+    "industry": "반도체",
+    "shares": 483912325.0,
     "exchange": "TWSE"
    },
    {
@@ -6517,33 +6499,6 @@
     "exchange": "TWSE"
    },
    {
-    "code": "9105",
-    "ticker": "9105.TW",
-    "name": "CCET (泰金寶-DR)",
-    "nameLocal": "泰金寶-DR",
-    "industry": "기타",
-    "shares": 10450002831.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2923",
-    "ticker": "2923.TW",
-    "name": "Sino Horizon (鼎固-KY)",
-    "nameLocal": "鼎固-KY",
-    "industry": "건설·건자재",
-    "shares": 1740296982.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "1477",
-    "ticker": "1477.TW",
-    "name": "Makalot (聚陽)",
-    "nameLocal": "聚陽",
-    "industry": "섬유",
-    "shares": 246693713.0,
-    "exchange": "TWSE"
-   },
-   {
     "code": "2006",
     "ticker": "2006.TW",
     "name": "Tung Ho Steel (東和鋼鐵)",
@@ -6553,39 +6508,48 @@
     "exchange": "TWSE"
    },
    {
+    "code": "6409",
+    "ticker": "6409.TW",
+    "name": "VOLTRONIC (旭隼)",
+    "nameLocal": "旭隼",
+    "industry": "기타 전자",
+    "shares": 88228566.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "8358",
+    "ticker": "8358.TWO",
+    "name": "金居",
+    "nameLocal": "金居",
+    "industry": "전자부품",
+    "shares": 252588000.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "9105",
+    "ticker": "9105.TW",
+    "name": "CCET (泰金寶-DR)",
+    "nameLocal": "泰金寶-DR",
+    "industry": "기타",
+    "shares": 10450002831.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "1815",
+    "ticker": "1815.TWO",
+    "name": "富喬",
+    "nameLocal": "富喬",
+    "industry": "전자부품",
+    "shares": 614627462.0,
+    "exchange": "TPEx"
+   },
+   {
     "code": "2597",
     "ticker": "2597.TW",
     "name": "REC (潤弘)",
     "nameLocal": "潤弘",
     "industry": "건설·건자재",
     "shares": 310716000.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3005",
-    "ticker": "3005.TW",
-    "name": "Getac (神基)",
-    "nameLocal": "神基",
-    "industry": "컴퓨터·주변기기",
-    "shares": 624570150.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "1717",
-    "ticker": "1717.TW",
-    "name": "ETERNAL (長興)",
-    "nameLocal": "長興",
-    "industry": "화학",
-    "shares": 1184245483.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3006",
-    "ticker": "3006.TW",
-    "name": "ESMT (晶豪科)",
-    "nameLocal": "晶豪科",
-    "industry": "반도체",
-    "shares": 298127841.0,
     "exchange": "TWSE"
    },
    {
@@ -6598,30 +6562,21 @@
     "exchange": "TWSE"
    },
    {
-    "code": "4749",
-    "ticker": "4749.TWO",
-    "name": "新應材",
-    "nameLocal": "新應材",
-    "industry": "반도체",
-    "shares": 94732865.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "2455",
-    "ticker": "2455.TW",
-    "name": "VPEC (全新)",
-    "nameLocal": "全新",
-    "industry": "통신·네트워크",
-    "shares": 186983443.0,
-    "exchange": "TWSE"
-   },
-   {
     "code": "2845",
     "ticker": "2845.TW",
     "name": "FEIB (遠東銀)",
     "nameLocal": "遠東銀",
     "industry": "금융·보험",
     "shares": 4923424883.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "1717",
+    "ticker": "1717.TW",
+    "name": "ETERNAL (長興)",
+    "nameLocal": "長興",
+    "industry": "화학",
+    "shares": 1184245483.0,
     "exchange": "TWSE"
    },
    {
@@ -6634,24 +6589,6 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3167",
-    "ticker": "3167.TW",
-    "name": "TA LIANG (大量)",
-    "nameLocal": "大量",
-    "industry": "전기기계",
-    "shares": 89513491.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "9933",
-    "ticker": "9933.TW",
-    "name": "CTCI (中鼎)",
-    "nameLocal": "中鼎",
-    "industry": "기타",
-    "shares": 961796204.0,
-    "exchange": "TWSE"
-   },
-   {
     "code": "2606",
     "ticker": "2606.TW",
     "name": "U-MING (裕民)",
@@ -6661,39 +6598,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "7856",
-    "ticker": "7856.TWO",
-    "name": "漢測",
-    "nameLocal": "漢測",
-    "industry": "반도체",
-    "shares": 33000000.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "6781",
-    "ticker": "6781.TW",
-    "name": "AES-KY",
-    "nameLocal": "AES-KY",
-    "industry": "전자부품",
-    "shares": 85418780.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "8210",
-    "ticker": "8210.TW",
-    "name": "CHENBRO (勤誠)",
-    "nameLocal": "勤誠",
-    "industry": "컴퓨터·주변기기",
-    "shares": 125619146.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2646",
-    "ticker": "2646.TW",
-    "name": "STARLUX AIR (星宇航空)",
-    "nameLocal": "星宇航空",
-    "industry": "해운",
-    "shares": 3008735000.0,
+    "code": "2455",
+    "ticker": "2455.TW",
+    "name": "VPEC (全新)",
+    "nameLocal": "全新",
+    "industry": "통신·네트워크",
+    "shares": 186983443.0,
     "exchange": "TWSE"
    },
    {
@@ -6706,30 +6616,30 @@
     "exchange": "TPEx"
    },
    {
+    "code": "3026",
+    "ticker": "3026.TW",
+    "name": "HOLY STONE (禾伸堂)",
+    "nameLocal": "禾伸堂",
+    "industry": "전자부품",
+    "shares": 165890318.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2646",
+    "ticker": "2646.TW",
+    "name": "STARLUX AIR (星宇航空)",
+    "nameLocal": "星宇航空",
+    "industry": "해운",
+    "shares": 3008735000.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "6944",
     "ticker": "6944.TW",
     "name": "Mega Union (兆聯實業)",
     "nameLocal": "兆聯實業",
     "industry": "친환경·에너지",
     "shares": 99694286.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2915",
-    "ticker": "2915.TW",
-    "name": "RUENTEX IND.LTD (潤泰全)",
-    "nameLocal": "潤泰全",
-    "industry": "무역·백화점",
-    "shares": 1104318772.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "8454",
-    "ticker": "8454.TW",
-    "name": "momo (富邦媒)",
-    "nameLocal": "富邦媒",
-    "industry": "디지털·클라우드",
-    "shares": 264975275.0,
     "exchange": "TWSE"
    },
    {
@@ -6742,66 +6652,30 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2441",
-    "ticker": "2441.TW",
-    "name": "GTK (超豐)",
-    "nameLocal": "超豐",
+    "code": "2915",
+    "ticker": "2915.TW",
+    "name": "RUENTEX IND.LTD (潤泰全)",
+    "nameLocal": "潤泰全",
+    "industry": "무역·백화점",
+    "shares": 1104318772.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "4749",
+    "ticker": "4749.TWO",
+    "name": "新應材",
+    "nameLocal": "新應材",
     "industry": "반도체",
-    "shares": 568845921.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2889",
-    "ticker": "2889.TW",
-    "name": "IBF (國票金)",
-    "nameLocal": "國票金",
-    "industry": "금융·보험",
-    "shares": 3665902186.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6121",
-    "ticker": "6121.TWO",
-    "name": "新普",
-    "nameLocal": "新普",
-    "industry": "컴퓨터·주변기기",
-    "shares": 184970519.0,
+    "shares": 94732865.0,
     "exchange": "TPEx"
    },
    {
-    "code": "2371",
-    "ticker": "2371.TW",
-    "name": "TATUNG COMPANY (大同)",
-    "nameLocal": "大同",
-    "industry": "전기기계",
-    "shares": 2150834851.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "7828",
-    "ticker": "7828.TWO",
-    "name": "創新服務",
-    "nameLocal": "創新服務",
-    "industry": "반도체",
-    "shares": 40531911.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "6278",
-    "ticker": "6278.TW",
-    "name": "TSMT (台表科)",
-    "nameLocal": "台表科",
-    "industry": "광전자",
-    "shares": 292398353.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6214",
-    "ticker": "6214.TW",
-    "name": "SYSTEX (精誠)",
-    "nameLocal": "精誠",
-    "industry": "정보서비스",
-    "shares": 272243066.0,
+    "code": "8454",
+    "ticker": "8454.TW",
+    "name": "momo (富邦媒)",
+    "nameLocal": "富邦媒",
+    "industry": "디지털·클라우드",
+    "shares": 264975275.0,
     "exchange": "TWSE"
    },
    {
@@ -6814,12 +6688,75 @@
     "exchange": "TPEx"
    },
    {
-    "code": "3030",
-    "ticker": "3030.TW",
-    "name": "TRI (德律)",
-    "nameLocal": "德律",
-    "industry": "기타 전자",
-    "shares": 236216000.0,
+    "code": "6121",
+    "ticker": "6121.TWO",
+    "name": "新普",
+    "nameLocal": "新普",
+    "industry": "컴퓨터·주변기기",
+    "shares": 184970519.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "9933",
+    "ticker": "9933.TW",
+    "name": "CTCI (中鼎)",
+    "nameLocal": "中鼎",
+    "industry": "기타",
+    "shares": 961796204.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6214",
+    "ticker": "6214.TW",
+    "name": "SYSTEX (精誠)",
+    "nameLocal": "精誠",
+    "industry": "정보서비스",
+    "shares": 272243066.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6949",
+    "ticker": "6949.TW",
+    "name": "PELL BMT (沛爾*-創)",
+    "nameLocal": "沛爾*-創",
+    "industry": "바이오·의료",
+    "shares": 1315601000.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6781",
+    "ticker": "6781.TW",
+    "name": "AES-KY",
+    "nameLocal": "AES-KY",
+    "industry": "전자부품",
+    "shares": 85418780.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3006",
+    "ticker": "3006.TW",
+    "name": "ESMT (晶豪科)",
+    "nameLocal": "晶豪科",
+    "industry": "반도체",
+    "shares": 298127841.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2371",
+    "ticker": "2371.TW",
+    "name": "TATUNG COMPANY (大同)",
+    "nameLocal": "大同",
+    "industry": "전기기계",
+    "shares": 2150834851.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2889",
+    "ticker": "2889.TW",
+    "name": "IBF (國票金)",
+    "nameLocal": "國票金",
+    "industry": "금융·보험",
+    "shares": 3665902186.0,
     "exchange": "TWSE"
    },
    {
@@ -6832,6 +6769,78 @@
     "exchange": "TWSE"
    },
    {
+    "code": "8210",
+    "ticker": "8210.TW",
+    "name": "CHENBRO (勤誠)",
+    "nameLocal": "勤誠",
+    "industry": "컴퓨터·주변기기",
+    "shares": 125601946.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2923",
+    "ticker": "2923.TW",
+    "name": "Sino Horizon (鼎固-KY)",
+    "nameLocal": "鼎固-KY",
+    "industry": "건설·건자재",
+    "shares": 1740296982.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2441",
+    "ticker": "2441.TW",
+    "name": "GTK (超豐)",
+    "nameLocal": "超豐",
+    "industry": "반도체",
+    "shares": 568845921.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2634",
+    "ticker": "2634.TW",
+    "name": "AIDC (漢翔)",
+    "nameLocal": "漢翔",
+    "industry": "해운",
+    "shares": 941867101.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "7828",
+    "ticker": "7828.TWO",
+    "name": "創新服務",
+    "nameLocal": "創新服務",
+    "industry": "반도체",
+    "shares": 40531911.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "6414",
+    "ticker": "6414.TW",
+    "name": "ENNOCONN (樺漢)",
+    "nameLocal": "樺漢",
+    "industry": "컴퓨터·주변기기",
+    "shares": 157147655.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6278",
+    "ticker": "6278.TW",
+    "name": "TSMT (台表科)",
+    "nameLocal": "台表科",
+    "industry": "광전자",
+    "shares": 292398353.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "1210",
+    "ticker": "1210.TW",
+    "name": "GREATWALL (大成)",
+    "nameLocal": "大成",
+    "industry": "식품",
+    "shares": 894767222.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "5522",
     "ticker": "5522.TW",
     "name": "Farglory (遠雄)",
@@ -6839,6 +6848,87 @@
     "industry": "건설·건자재",
     "shares": 781596241.0,
     "exchange": "TWSE"
+   },
+   {
+    "code": "2206",
+    "ticker": "2206.TW",
+    "name": "SYM (三陽工業)",
+    "nameLocal": "三陽工業",
+    "industry": "자동차",
+    "shares": 773675604.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "7856",
+    "ticker": "7856.TWO",
+    "name": "漢測",
+    "nameLocal": "漢測",
+    "industry": "반도체",
+    "shares": 33000000.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "3167",
+    "ticker": "3167.TW",
+    "name": "TA LIANG (大量)",
+    "nameLocal": "大量",
+    "industry": "전기기계",
+    "shares": 89513491.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3030",
+    "ticker": "3030.TW",
+    "name": "TRI (德律)",
+    "nameLocal": "德律",
+    "industry": "기타 전자",
+    "shares": 236216000.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2258",
+    "ticker": "2258.TW",
+    "name": "Foxtron (鴻華先進-創)",
+    "nameLocal": "鴻華先進-創",
+    "industry": "자동차",
+    "shares": 1751430700.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "1785",
+    "ticker": "1785.TWO",
+    "name": "光洋科",
+    "nameLocal": "光洋科",
+    "industry": "기타 전자",
+    "shares": 595950743.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "3035",
+    "ticker": "3035.TW",
+    "name": "Faraday (智原)",
+    "nameLocal": "智原",
+    "industry": "반도체",
+    "shares": 260550313.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2850",
+    "ticker": "2850.TW",
+    "name": "SK Insurance (新產)",
+    "nameLocal": "新產",
+    "industry": "금융·보험",
+    "shares": 315963300.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "7734",
+    "ticker": "7734.TWO",
+    "name": "印能科技",
+    "nameLocal": "印能科技",
+    "industry": "반도체",
+    "shares": 28000000.0,
+    "exchange": "TPEx"
    },
    {
     "code": "8150",
@@ -6859,192 +6949,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2258",
-    "ticker": "2258.TW",
-    "name": "Foxtron (鴻華先進-創)",
-    "nameLocal": "鴻華先進-創",
-    "industry": "자동차",
-    "shares": 1751430700.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6414",
-    "ticker": "6414.TW",
-    "name": "ENNOCONN (樺漢)",
-    "nameLocal": "樺漢",
-    "industry": "컴퓨터·주변기기",
-    "shares": 157147655.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6949",
-    "ticker": "6949.TW",
-    "name": "PELL BMT (沛爾*-創)",
-    "nameLocal": "沛爾*-創",
-    "industry": "바이오·의료",
-    "shares": 1311601000.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2850",
-    "ticker": "2850.TW",
-    "name": "SK Insurance (新產)",
-    "nameLocal": "新產",
-    "industry": "금융·보험",
-    "shares": 315963300.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2206",
-    "ticker": "2206.TW",
-    "name": "SYM (三陽工業)",
-    "nameLocal": "三陽工業",
-    "industry": "자동차",
-    "shares": 773675604.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3035",
-    "ticker": "3035.TW",
-    "name": "Faraday (智原)",
-    "nameLocal": "智原",
-    "industry": "반도체",
-    "shares": 260550313.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "1785",
-    "ticker": "1785.TWO",
-    "name": "光洋科",
-    "nameLocal": "光洋科",
-    "industry": "기타 전자",
-    "shares": 595950743.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "1210",
-    "ticker": "1210.TW",
-    "name": "GREATWALL (大成)",
-    "nameLocal": "大成",
-    "industry": "식품",
-    "shares": 894767222.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "7610",
-    "ticker": "7610.TW",
-    "name": "LIANYOU METALS (聯友金屬-創)",
-    "nameLocal": "聯友金屬-創",
-    "industry": "친환경·에너지",
-    "shares": 58305456.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "4979",
-    "ticker": "4979.TWO",
-    "name": "華星光",
-    "nameLocal": "華星光",
-    "industry": "통신·네트워크",
-    "shares": 142802027.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "2634",
-    "ticker": "2634.TW",
-    "name": "AIDC (漢翔)",
-    "nameLocal": "漢翔",
-    "industry": "해운",
-    "shares": 941867101.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "7734",
-    "ticker": "7734.TWO",
-    "name": "印能科技",
-    "nameLocal": "印能科技",
-    "industry": "반도체",
-    "shares": 28000000.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "3131",
-    "ticker": "3131.TWO",
-    "name": "弘塑",
-    "nameLocal": "弘塑",
-    "industry": "반도체",
-    "shares": 29831623.0,
-    "exchange": "TPEx"
-   },
-   {
     "code": "2540",
     "ticker": "2540.TW",
     "name": "JSL (愛山林)",
     "nameLocal": "愛山林",
     "industry": "건설·건자재",
     "shares": 944873965.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "8112",
-    "ticker": "8112.TW",
-    "name": "Supreme (至上)",
-    "nameLocal": "至上",
-    "industry": "전자 유통",
-    "shares": 565882985.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3042",
-    "ticker": "3042.TW",
-    "name": "TXC (晶技)",
-    "nameLocal": "晶技",
-    "industry": "전자부품",
-    "shares": 342992971.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "5903",
-    "ticker": "5903.TWO",
-    "name": "全家",
-    "nameLocal": "全家",
-    "industry": "생활용품",
-    "shares": 223220000.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "2539",
-    "ticker": "2539.TW",
-    "name": "SAKURAD (櫻花建)",
-    "nameLocal": "櫻花建",
-    "industry": "건설·건자재",
-    "shares": 1455585149.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "1773",
-    "ticker": "1773.TW",
-    "name": "SHINY  CHEMICAL (勝一)",
-    "nameLocal": "勝一",
-    "industry": "화학",
-    "shares": 300000000.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6271",
-    "ticker": "6271.TW",
-    "name": "THEIL (同欣電)",
-    "nameLocal": "同欣電",
-    "industry": "반도체",
-    "shares": 209058024.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "8021",
-    "ticker": "8021.TW",
-    "name": "Topoint (尖點)",
-    "nameLocal": "尖點",
-    "industry": "기타 전자",
-    "shares": 151329590.0,
     "exchange": "TWSE"
    },
    {
@@ -7057,75 +6967,30 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3450",
-    "ticker": "3450.TW",
-    "name": "ELASER (聯鈞)",
-    "nameLocal": "聯鈞",
-    "industry": "반도체",
-    "shares": 145681382.0,
+    "code": "8112",
+    "ticker": "8112.TW",
+    "name": "Supreme (至上)",
+    "nameLocal": "至上",
+    "industry": "전자 유통",
+    "shares": 565882985.0,
     "exchange": "TWSE"
    },
    {
-    "code": "9941",
-    "ticker": "9941.TW",
-    "name": "TAC (裕融)",
-    "nameLocal": "裕融",
-    "industry": "기타",
-    "shares": 587149073.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2467",
-    "ticker": "2467.TW",
-    "name": "C SUN (志聖)",
-    "nameLocal": "志聖",
-    "industry": "전자부품",
-    "shares": 161819826.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "1907",
-    "ticker": "1907.TW",
-    "name": "YFY (永豐餘)",
-    "nameLocal": "永豐餘",
-    "industry": "제지",
-    "shares": 1660371495.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2352",
-    "ticker": "2352.TW",
-    "name": "Qisda (佳世達)",
-    "nameLocal": "佳世達",
-    "industry": "컴퓨터·주변기기",
-    "shares": 1580506505.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6182",
-    "ticker": "6182.TWO",
-    "name": "合晶",
-    "nameLocal": "合晶",
-    "industry": "반도체",
-    "shares": 625305662.0,
+    "code": "5903",
+    "ticker": "5903.TWO",
+    "name": "全家",
+    "nameLocal": "全家",
+    "industry": "생활용품",
+    "shares": 223220000.0,
     "exchange": "TPEx"
    },
    {
-    "code": "8039",
-    "ticker": "8039.TW",
-    "name": "TAIFLEX (台虹)",
-    "nameLocal": "台虹",
-    "industry": "전자부품",
-    "shares": 263927994.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "8926",
-    "ticker": "8926.TW",
-    "name": "TCC (台汽電)",
-    "nameLocal": "台汽電",
-    "industry": "석유·가스·전력",
-    "shares": 830282000.0,
+    "code": "6271",
+    "ticker": "6271.TW",
+    "name": "THEIL (同欣電)",
+    "nameLocal": "同欣電",
+    "industry": "반도체",
+    "shares": 209058024.0,
     "exchange": "TWSE"
    },
    {
@@ -7138,111 +7003,30 @@
     "exchange": "TWSE"
    },
    {
-    "code": "2312",
-    "ticker": "2312.TW",
-    "name": "KINPO (金寶)",
-    "nameLocal": "金寶",
-    "industry": "기타 전자",
-    "shares": 1505953211.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2464",
-    "ticker": "2464.TW",
-    "name": "Mirle (盟立)",
-    "nameLocal": "盟立",
-    "industry": "기타 전자",
-    "shares": 229261886.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6670",
-    "ticker": "6670.TW",
-    "name": "FSP (復盛應用)",
-    "nameLocal": "復盛應用",
-    "industry": "스포츠·레저",
-    "shares": 139386973.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "2504",
-    "ticker": "2504.TW",
-    "name": "GBM (國產)",
-    "nameLocal": "國產",
-    "industry": "건설·건자재",
-    "shares": 1180000000.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6023",
-    "ticker": "6023.TWO",
-    "name": "元大期貨",
-    "nameLocal": "元大期貨",
-    "industry": "금융·보험",
-    "shares": 447972732.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "6191",
-    "ticker": "6191.TW",
-    "name": "GBM (精成科)",
-    "nameLocal": "精成科",
-    "industry": "전자부품",
-    "shares": 529392200.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "9939",
-    "ticker": "9939.TW",
-    "name": "HON CHUAN (宏全)",
-    "nameLocal": "宏全",
+    "code": "9941",
+    "ticker": "9941.TW",
+    "name": "TAC (裕融)",
+    "nameLocal": "裕融",
     "industry": "기타",
-    "shares": 295786475.0,
+    "shares": 587149073.0,
     "exchange": "TWSE"
    },
    {
-    "code": "2015",
-    "ticker": "2015.TW",
-    "name": "FH (豐興)",
-    "nameLocal": "豐興",
-    "industry": "철강",
-    "shares": 581599424.0,
+    "code": "1907",
+    "ticker": "1907.TW",
+    "name": "YFY (永豐餘)",
+    "nameLocal": "永豐餘",
+    "industry": "제지",
+    "shares": 1660371495.0,
     "exchange": "TWSE"
    },
    {
-    "code": "2481",
-    "ticker": "2481.TW",
-    "name": "PANJIT (強茂)",
-    "nameLocal": "強茂",
-    "industry": "반도체",
-    "shares": 382114927.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3163",
-    "ticker": "3163.TWO",
-    "name": "波若威",
-    "nameLocal": "波若威",
-    "industry": "통신·네트워크",
-    "shares": 94635370.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "3583",
-    "ticker": "3583.TW",
-    "name": "Scientech (辛耘)",
-    "nameLocal": "辛耘",
-    "industry": "반도체",
-    "shares": 83858644.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "1722",
-    "ticker": "1722.TW",
-    "name": "TFC (台肥)",
-    "nameLocal": "台肥",
-    "industry": "화학",
-    "shares": 980000000.0,
+    "code": "2539",
+    "ticker": "2539.TW",
+    "name": "SAKURAD (櫻花建)",
+    "nameLocal": "櫻花建",
+    "industry": "건설·건자재",
+    "shares": 1455585149.0,
     "exchange": "TWSE"
    },
    {
@@ -7255,6 +7039,159 @@
     "exchange": "TWSE"
    },
    {
+    "code": "8926",
+    "ticker": "8926.TW",
+    "name": "TCC (台汽電)",
+    "nameLocal": "台汽電",
+    "industry": "석유·가스·전력",
+    "shares": 830282000.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "1773",
+    "ticker": "1773.TW",
+    "name": "SHINY  CHEMICAL (勝一)",
+    "nameLocal": "勝一",
+    "industry": "화학",
+    "shares": 300000000.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2352",
+    "ticker": "2352.TW",
+    "name": "Qisda (佳世達)",
+    "nameLocal": "佳世達",
+    "industry": "컴퓨터·주변기기",
+    "shares": 1580506505.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2467",
+    "ticker": "2467.TW",
+    "name": "C SUN (志聖)",
+    "nameLocal": "志聖",
+    "industry": "전자부품",
+    "shares": 161819826.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "7610",
+    "ticker": "7610.TW",
+    "name": "LIANYOU METALS (聯友金屬-創)",
+    "nameLocal": "聯友金屬-創",
+    "industry": "친환경·에너지",
+    "shares": 58305456.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3042",
+    "ticker": "3042.TW",
+    "name": "TXC (晶技)",
+    "nameLocal": "晶技",
+    "industry": "전자부품",
+    "shares": 342992971.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6670",
+    "ticker": "6670.TW",
+    "name": "FSP (復盛應用)",
+    "nameLocal": "復盛應用",
+    "industry": "스포츠·레저",
+    "shares": 139386973.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "4979",
+    "ticker": "4979.TWO",
+    "name": "華星光",
+    "nameLocal": "華星光",
+    "industry": "통신·네트워크",
+    "shares": 142941655.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "3131",
+    "ticker": "3131.TWO",
+    "name": "弘塑",
+    "nameLocal": "弘塑",
+    "industry": "반도체",
+    "shares": 30413601.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "6023",
+    "ticker": "6023.TWO",
+    "name": "元大期貨",
+    "nameLocal": "元大期貨",
+    "industry": "금융·보험",
+    "shares": 447972732.0,
+    "exchange": "TPEx"
+   },
+   {
+    "code": "1795",
+    "ticker": "1795.TW",
+    "name": "Lotus Pharm (美時)",
+    "nameLocal": "美時",
+    "industry": "바이오·의료",
+    "shares": 269988659.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6191",
+    "ticker": "6191.TW",
+    "name": "GBM (精成科)",
+    "nameLocal": "精成科",
+    "industry": "전자부품",
+    "shares": 529392200.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2504",
+    "ticker": "2504.TW",
+    "name": "GBM (國產)",
+    "nameLocal": "國產",
+    "industry": "건설·건자재",
+    "shares": 1180000000.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "9939",
+    "ticker": "9939.TW",
+    "name": "HON CHUAN (宏全)",
+    "nameLocal": "宏全",
+    "industry": "기타",
+    "shares": 295786475.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3450",
+    "ticker": "3450.TW",
+    "name": "ELASER (聯鈞)",
+    "nameLocal": "聯鈞",
+    "industry": "반도체",
+    "shares": 145681382.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2015",
+    "ticker": "2015.TW",
+    "name": "FH (豐興)",
+    "nameLocal": "豐興",
+    "industry": "철강",
+    "shares": 581599424.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2464",
+    "ticker": "2464.TW",
+    "name": "Mirle (盟立)",
+    "nameLocal": "盟立",
+    "industry": "기타 전자",
+    "shares": 229261886.0,
+    "exchange": "TWSE"
+   },
+   {
     "code": "3680",
     "ticker": "3680.TWO",
     "name": "家登",
@@ -7264,30 +7201,30 @@
     "exchange": "TPEx"
    },
    {
-    "code": "3563",
-    "ticker": "3563.TW",
-    "name": "MACHVISION (牧德)",
-    "nameLocal": "牧德",
-    "industry": "광전자",
-    "shares": 63960858.0,
+    "code": "1722",
+    "ticker": "1722.TW",
+    "name": "TFC (台肥)",
+    "nameLocal": "台肥",
+    "industry": "화학",
+    "shares": 980000000.0,
     "exchange": "TWSE"
    },
    {
-    "code": "6672",
-    "ticker": "6672.TW",
-    "name": "Ventec (騰輝電子-KY)",
-    "nameLocal": "騰輝電子-KY",
-    "industry": "전자부품",
-    "shares": 82311633.0,
-    "exchange": "TWSE"
+    "code": "6182",
+    "ticker": "6182.TWO",
+    "name": "合晶",
+    "nameLocal": "合晶",
+    "industry": "반도체",
+    "shares": 625305662.0,
+    "exchange": "TPEx"
    },
    {
-    "code": "2421",
-    "ticker": "2421.TW",
-    "name": "SUNON (建準)",
-    "nameLocal": "建準",
-    "industry": "전자부품",
-    "shares": 286943669.0,
+    "code": "2312",
+    "ticker": "2312.TW",
+    "name": "KINPO (金寶)",
+    "nameLocal": "金寶",
+    "industry": "기타 전자",
+    "shares": 1505953211.0,
     "exchange": "TWSE"
    },
    {
@@ -7300,39 +7237,12 @@
     "exchange": "TWSE"
    },
    {
-    "code": "6890",
-    "ticker": "6890.TW",
-    "name": "Lai Yih (來億-KY)",
-    "nameLocal": "來億-KY",
-    "industry": "스포츠·레저",
-    "shares": 250296650.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "6592",
-    "ticker": "6592.TW",
-    "name": "HOTAI FINANCE (和潤企業)",
-    "nameLocal": "和潤企業",
-    "industry": "기타",
-    "shares": 641845008.0,
-    "exchange": "TWSE"
-   },
-   {
     "code": "2851",
     "ticker": "2851.TW",
     "name": "Central Re (中再保)",
     "nameLocal": "中再保",
     "industry": "금융·보험",
     "shares": 800388750.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "8070",
-    "ticker": "8070.TW",
-    "name": "CHANG WAH (長華*)",
-    "nameLocal": "長華*",
-    "industry": "전자 유통",
-    "shares": 725648455.0,
     "exchange": "TWSE"
    },
    {
@@ -7345,21 +7255,57 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3090",
-    "ticker": "3090.TW",
-    "name": "NDB (日電貿)",
-    "nameLocal": "日電貿",
-    "industry": "전자부품",
-    "shares": 287567150.0,
+    "code": "8021",
+    "ticker": "8021.TW",
+    "name": "Topoint (尖點)",
+    "nameLocal": "尖點",
+    "industry": "기타 전자",
+    "shares": 151329590.0,
     "exchange": "TWSE"
    },
    {
-    "code": "2486",
-    "ticker": "2486.TW",
-    "name": "I-CHIUN (一詮)",
-    "nameLocal": "一詮",
-    "industry": "광전자",
-    "shares": 240768410.0,
+    "code": "2421",
+    "ticker": "2421.TW",
+    "name": "SUNON (建準)",
+    "nameLocal": "建準",
+    "industry": "전자부품",
+    "shares": 286943669.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "5469",
+    "ticker": "5469.TW",
+    "name": "HSB (瀚宇博)",
+    "nameLocal": "瀚宇博",
+    "industry": "전자부품",
+    "shares": 486166000.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "8039",
+    "ticker": "8039.TW",
+    "name": "TAIFLEX (台虹)",
+    "nameLocal": "台虹",
+    "industry": "전자부품",
+    "shares": 263927994.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6592",
+    "ticker": "6592.TW",
+    "name": "HOTAI FINANCE (和潤企業)",
+    "nameLocal": "和潤企業",
+    "industry": "기타",
+    "shares": 641845008.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "8070",
+    "ticker": "8070.TW",
+    "name": "CHANG WAH (長華*)",
+    "nameLocal": "長華*",
+    "industry": "전자 유통",
+    "shares": 725648455.0,
     "exchange": "TWSE"
    },
    {
@@ -7381,31 +7327,13 @@
     "exchange": "TWSE"
    },
    {
-    "code": "5469",
-    "ticker": "5469.TW",
-    "name": "HSB (瀚宇博)",
-    "nameLocal": "瀚宇博",
-    "industry": "전자부품",
-    "shares": 486166000.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "4763",
-    "ticker": "4763.TW",
-    "name": "ACE (材料*-KY)",
-    "nameLocal": "材料*-KY",
-    "industry": "화학",
-    "shares": 989146670.0,
-    "exchange": "TWSE"
-   },
-   {
-    "code": "3019",
-    "ticker": "3019.TW",
-    "name": "ASIA (亞光)",
-    "nameLocal": "亞光",
-    "industry": "광전자",
-    "shares": 279243901.0,
-    "exchange": "TWSE"
+    "code": "3163",
+    "ticker": "3163.TWO",
+    "name": "波若威",
+    "nameLocal": "波若威",
+    "industry": "통신·네트워크",
+    "shares": 94635370.0,
+    "exchange": "TPEx"
    },
    {
     "code": "2458",
@@ -7414,6 +7342,24 @@
     "nameLocal": "義隆",
     "industry": "반도체",
     "shares": 303880392.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3596",
+    "ticker": "3596.TW",
+    "name": "Arcadyan (智易)",
+    "nameLocal": "智易",
+    "industry": "통신·네트워크",
+    "shares": 220354321.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2481",
+    "ticker": "2481.TW",
+    "name": "PANJIT (強茂)",
+    "nameLocal": "強茂",
+    "industry": "반도체",
+    "shares": 382114927.0,
     "exchange": "TWSE"
    },
    {
@@ -7426,39 +7372,30 @@
     "exchange": "TWSE"
    },
    {
-    "code": "3714",
-    "ticker": "3714.TW",
-    "name": "ENNOSTAR (富采)",
-    "nameLocal": "富采",
-    "industry": "광전자",
-    "shares": 400000000.0,
+    "code": "1736",
+    "ticker": "1736.TW",
+    "name": "JHT (喬山)",
+    "nameLocal": "喬山",
+    "industry": "스포츠·레저",
+    "shares": 303394617.0,
     "exchange": "TWSE"
    },
    {
-    "code": "3363",
-    "ticker": "3363.TWO",
-    "name": "上詮",
-    "nameLocal": "上詮",
-    "industry": "통신·네트워크",
-    "shares": 113640567.0,
-    "exchange": "TPEx"
+    "code": "3563",
+    "ticker": "3563.TW",
+    "name": "MACHVISION (牧德)",
+    "nameLocal": "牧德",
+    "industry": "광전자",
+    "shares": 63960858.0,
+    "exchange": "TWSE"
    },
    {
-    "code": "4991",
-    "ticker": "4991.TWO",
-    "name": "環宇-KY",
-    "nameLocal": "環宇-KY",
-    "industry": "반도체",
-    "shares": 121455705.0,
-    "exchange": "TPEx"
-   },
-   {
-    "code": "2211",
-    "ticker": "2211.TW",
-    "name": "EGST (長榮鋼)",
-    "nameLocal": "長榮鋼",
-    "industry": "철강",
-    "shares": 417091463.0,
+    "code": "8422",
+    "ticker": "8422.TW",
+    "name": "Cleanaway (可寧衛*)",
+    "nameLocal": "可寧衛*",
+    "industry": "친환경·에너지",
+    "shares": 1359643306.0,
     "exchange": "TWSE"
    },
    {
@@ -7471,20 +7408,74 @@
     "exchange": "TWSE"
    },
    {
-    "code": "5351",
-    "ticker": "5351.TWO",
-    "name": "鈺創",
-    "nameLocal": "鈺創",
+    "code": "3019",
+    "ticker": "3019.TW",
+    "name": "ASIA (亞光)",
+    "nameLocal": "亞光",
+    "industry": "광전자",
+    "shares": 279243901.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3583",
+    "ticker": "3583.TW",
+    "name": "Scientech (辛耘)",
+    "nameLocal": "辛耘",
     "industry": "반도체",
-    "shares": 329020781.0,
-    "exchange": "TPEx"
+    "shares": 83858644.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "6890",
+    "ticker": "6890.TW",
+    "name": "Lai Yih (來億-KY)",
+    "nameLocal": "來億-KY",
+    "industry": "스포츠·레저",
+    "shares": 250296650.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "1215",
+    "ticker": "1215.TW",
+    "name": "CPE (卜蜂)",
+    "nameLocal": "卜蜂",
+    "industry": "식품",
+    "shares": 294790098.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "8016",
+    "ticker": "8016.TW",
+    "name": "Sitronix (矽創)",
+    "nameLocal": "矽創",
+    "industry": "반도체",
+    "shares": 120136876.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "2486",
+    "ticker": "2486.TW",
+    "name": "I-CHIUN (一詮)",
+    "nameLocal": "一詮",
+    "industry": "광전자",
+    "shares": 240768410.0,
+    "exchange": "TWSE"
+   },
+   {
+    "code": "3090",
+    "ticker": "3090.TW",
+    "name": "NDB (日電貿)",
+    "nameLocal": "日電貿",
+    "industry": "전자부품",
+    "shares": 287567150.0,
+    "exchange": "TWSE"
    }
   ],
   "info": {
    "source": "대만증권거래소·장외시장 공식 공개자료(OpenAPI)",
-   "count": 273,
+   "count": 272,
    "notes": [
-    "장외(TPEx) 900종목 중 시가총액 계산 858종목"
+    "장외(TPEx) 900종목 중 시가총액 계산 869종목"
    ]
   }
  }
