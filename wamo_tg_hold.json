@@ -179,6 +179,18 @@
    "at": "2026-12-15 07:06",
    "source": "dashboard",
    "text": "📊 매크로 지수 | 12/15\n주가 변동성은 높은데 신용 지표는 크게 움직이지 않아서, 주가 조정에 그치고 신용 경색 조짐은 아직 없습니다.\n- VIX는 24.6으로 한 달 전보다 5.3 올랐습니다. VKOSPI는 48.4입니다.\n- 공포탐욕지수는 24(극단적 공포)입니다.\n- 미국 하이일드 스프레드는 380bp로 한 달 새 60bp 올랐습니다. 장기 평균(약 500bp)보다는 낮습니다. 투자등급 스프레드는 99bp입니다.\n- 한국 회사채·단기자금 금리차는 한 달간 거의 그대로입니다.\n- 1년 고점 대비 코스피 44.4%, S&P500 10.7% 내려와 있습니다.\n👀 다음 확인: 하이일드 스프레드가 계속 오르는지 봅니다.\n👉 지표 14개: https://dhandori.github.io/industry-strength/#US-macro"
+  },
+  {
+   "id": "7ecb0663a07e",
+   "at": "2026-12-16 01:00",
+   "source": "dashboard",
+   "text": "📊 매크로 지수 | 12/16\n주가 변동성은 높은데 신용 지표는 크게 움직이지 않아서, 주가 조정에 그치고 신용 경색 조짐은 아직 없습니다.\n- VIX는 25.1로 한 달 전보다 2.2 올랐습니다. VKOSPI는 47.4입니다.\n- 공포탐욕지수는 23(극단적 공포)입니다.\n- 미국 하이일드 스프레드는 380bp로 한 달 새 60bp 올랐습니다. 장기 평균(약 500bp)보다는 낮습니다. 투자등급 스프레드는 99bp입니다.\n- 한국 회사채·단기자금 금리차는 한 달간 거의 그대로입니다.\n- 1년 고점 대비 코스피 43.7%, S&P500 11.1% 내려와 있습니다.\n👀 다음 확인: 하이일드 스프레드가 계속 오르는지 봅니다.\n👉 지표 14개: https://dhandori.github.io/industry-strength/#US-macro"
+  },
+  {
+   "id": "0ccb8fbb66f6",
+   "at": "2026-12-16 06:17",
+   "source": "dashboard",
+   "text": "📊 WAMO 미국장 추세 알림 · 2026-12-15 종가\n시장 날씨: 🔴 현금 비중 확대\n시장이 약해서 새로 사기보다 가진 종목을 지키는 편이 낫습니다.\n· S&P 500 200일선 아래 · 나스닥 200일선 아래. 200일선 아래로 내려간 지수가 있습니다.\n· S&P 500: 50일선 하락(-1.4%) · 200일선 상승(+0.4%) / 나스닥: 50일선 하락(-2.4%) · 200일선 상승(+0.4%). 기울기가 꺾이거나 평평해졌습니다.\n· 최근 25거래일 동안 기관이 판 흔적(분산일)은 S&P 500 9번 (꽉 찬 음봉 4 · 긴 아랫꼬리 1) · 위험 / 나스닥 6번 (꽉 찬 음봉 4 · 긴 아랫꼬리 1) · 위험 단계입니다. 대응: 보유 물량 대부분 정리, 현금 비중 극대화.\n· 전체 종목 가운데 32%가 50일선 위에 있습니다.\nFTD 상태 · S&P 500: 하락장\nFTD 상태 · 나스닥: 하락장\n\n⭐ 관심 종목\n⚠️ Apple Inc. Common Stock: Stage 3 (고점 다지기), 정배열 붕괴\n⚠️ Amazon.com Inc. Common Stock: Stage 3 (고점 다지기), 정배열 붕괴\n⚠️ Eli Lilly and Company Common Stock: 정배열 붕괴\n⚠️ Palantir Technologies Inc. Class A Common Stock: Stage 3 (고점 다지기)\n\n🚀 RS선 선행 신고가 (지수보다 강한 종목)\n· Glaukos Corporation Common Stock — 고점까지 5% · RS 100\n· Spyre Therapeutics Inc. Common Stock — 고점까지 6% · RS 99\n· Lattice Semiconductor Corporation Common Stock — 고점까지 4% · RS 99\n· Biogen Inc. Common Stock — 고점까지 5% · RS 98\n· Royalty Pharma plc Class A Ordinary Shares — 고점까지 10% · RS 96\n\n⚠️ 강한 경고 (추세가 꺾일 수 있는 종목)\n· Chubb Limited  Common Stock — 50일선 대량 이탈, Stage 3 (고점 다지기)\n· S&P Global Inc. Common Stock — 50일선 대량 이탈, Stage 3 (고점 다지기)\n· Bristol-Myers Squibb Company Common Stock — Stage 3 (고점 다지기), RS 급락\n· Ferrari N.V. Common Shares — 50일선 대량 이탈, Stage 3 (고점 다지기)\n· Targa Resources Inc. Common Stock — 50일선 대량 이탈, Stage 3 (고점 다지기)\n\n📅 3일 안에 실적발표 (추세 종목)\n· Cintas Corporation Common Stock — D-2 장 시작 전\n· Carnival Corporation Ltd. Common Shares — D-3 장 시작 전\n· Darden Restaurants Inc. Common Stock — D-3 장 시작 전\n\n자세히 보기: https://dhandori.github.io/wamo-choochoo-dashboard/radar.html?market=US&tab=trend"
   }
  ]
 }
