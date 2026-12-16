@@ -110,10 +110,24 @@ class KIS:
         return bool(self.key and self.secret)
 
     def authenticate(self):
-        response = self.session.post(BASE + '/oauth2/tokenP', json={
-            'grant_type': 'client_credentials', 'appkey': self.key, 'appsecret': self.secret}, timeout=15)
-        if response.status_code != 200:
-            raise RuntimeError(f'KIS 인증 HTTP {response.status_code}')
+        # 한국투자는 접근토큰 발급을 1분에 한 번만 받는다(EGW00133). 매크로 작업(VKOSPI)이 같은 키로 먼저 토큰을 받으면
+        # 1분 안에 도는 한국장 보조조회가 인증 실패로 끝났다(2026-12-15 15:56 매크로 → 15:57 한국장, 10/31 이후 한국 쪽만 실패).
+        # 그래서 발급 제한에 걸리면 61초 기다려 한 번 더 받고, 실패하면 거절 코드를 메시지에 남긴다.
+        for attempt in range(2):
+            response = self.session.post(BASE + '/oauth2/tokenP', json={
+                'grant_type': 'client_credentials', 'appkey': self.key, 'appsecret': self.secret}, timeout=15)
+            if response.status_code == 200:
+                break
+            try:
+                data = response.json()
+            except ValueError:
+                data = {}
+            code = str(data.get('error_code') or data.get('msg_cd') or '')
+            code = code if re.fullmatch(r'[A-Za-z0-9_-]{1,30}', code) else ''
+            if attempt == 0 and (response.status_code == 429 or code == 'EGW00133'):
+                time.sleep(61)
+                continue
+            raise RuntimeError(f'KIS 인증 HTTP {response.status_code}' + (f' {code}' if code else ''))
         self.token = response.json().get('access_token')
         if not self.token:
             raise RuntimeError('KIS 인증 응답에 접근토큰 없음')
@@ -232,9 +246,10 @@ def enrich(stocks):
                 'message': '한국투자 API 미연결 · GitHub Secret KIS_APP_KEY / KIS_APP_SEC 확인 필요'}
     try:
         api.authenticate()
-    except (requests.RequestException, RuntimeError, ValueError):
+    except (requests.RequestException, RuntimeError, ValueError) as exc:
+        print(f'한국투자 인증 실패 원인: {str(exc)[:80]}', flush=True)
         return {'status': 'AUTH_FAILED', 'connected': False,
-                'message': '한국투자 API 인증 실패 · 기존 가격 경로 유지'}
+                'message': '한국투자 API 인증 실패 · 기존 가격 경로 유지', 'reason': str(exc)[:80]}
     now = datetime.now(KST)
     cache_path = root / 'wamo_kis_cache.json'
     history_path = root / 'wamo_kis_estimate_history.json'
