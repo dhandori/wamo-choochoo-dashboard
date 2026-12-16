@@ -1,7 +1,7 @@
 import copy
 import unittest
 from datetime import datetime, timedelta, timezone
-from wamo_insights import build_insights, naver_url, tradingview_url, broad_sector
+from wamo_insights import build_insights, naver_url, tradingview_url, broad_sector, history
 
 NOW = datetime(2026, 10, 14, 1, tzinfo=timezone.utc)
 DAY = '2026-10-13'
@@ -36,6 +36,17 @@ class TradingViewUrlTests(unittest.TestCase):
         s = stock('005930')
         result = build_insights({'KR': payload(s)}, NOW)['markets']['KR']['stocks'][0]
         self.assertEqual(result['tradingviewUrl'], 'https://www.tradingview.com/chart/?symbol=KRX%3A005930')
+
+
+class HistoryRoundingTests(unittest.TestCase):
+    def test_adjusted_price_rounding_keeps_the_stock(self):
+        # 4716.T 2026-04-01: 조정 종가가 고가보다 1e-12 큼. 이 봉 하나로 종목이 빠지면 안 된다(2026-12-16)
+        rows = history([{'date': '2026-04-01', 'close': 8019.52392578125, 'high': 8019.523925781249,
+                         'low': 7877.43, 'volume': 360500}])
+        self.assertEqual(rows[0]['high'], 8019.52392578125)
+
+    def test_real_out_of_range_bar_is_still_rejected(self):
+        self.assertIsNone(history([{'date': '2026-04-01', 'close': 101, 'high': 100, 'low': 90, 'volume': 1}]))
 
 
 class BroadSectorTests(unittest.TestCase):

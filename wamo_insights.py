@@ -43,6 +43,11 @@ def history(raw):
         values={key:number(row.get(key)) for key in ('close','high','low','volume')}
         if not d or d in seen or any(v is None for v in values.values()): return None
         if min(values[k] for k in ('close','high','low'))<=0 or values['volume']<0: return None
+        # 야후 배당·분할 조정가는 소수점 끝자리 오차로 종가가 고가·저가를 1e-12 쯤 넘는 날이 있다(2026-12-16 확인:
+        # 4716.T 2026-04-01 종가 8019.52392578125 > 고가 8019.523925781249). 이런 오차는 종가로 맞추고, 실제로 어긋난 봉만 버린다.
+        tol=max(abs(values['close']),1)*1e-9
+        if values['high']<values['close']<=values['high']+tol: values['high']=values['close']
+        if values['low']-tol<=values['close']<values['low']: values['low']=values['close']
         if not values['low']<=values['close']<=values['high']: return None
         # 시가는 캔들 차트에만 쓰는 선택 항목이다. 틀린 시가 하나로 종목을 버리지 않는다.
         rows.append({'date':d,**values}); seen.add(d)
