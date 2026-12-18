@@ -1,10 +1,10 @@
 {
  "JP": {
-  "attemptedAt": "2026-12-18T14:57:44.456456+00:00",
+  "attemptedAt": "2026-12-18T15:44:48.511568+00:00",
   "expectedSession": "2026-12-18",
-  "runUrl": "https://github.com/dhandori/wamo-choochoo-dashboard/actions/runs/50320852269",
+  "runUrl": "https://github.com/dhandori/wamo-choochoo-dashboard/actions/runs/50329832589",
   "status": "PASS",
-  "lastSuccessAt": "2026-12-18T14:57:44.456456+00:00",
+  "lastSuccessAt": "2026-12-18T15:44:48.511568+00:00",
   "asOf": "2026-12-18",
   "count": 498,
   "universe": 501,
@@ -12,11 +12,11 @@
   "error": null
  },
  "TW": {
-  "attemptedAt": "2026-12-18T14:57:44.456456+00:00",
+  "attemptedAt": "2026-12-18T15:44:48.511568+00:00",
   "expectedSession": "2026-12-18",
-  "runUrl": "https://github.com/dhandori/wamo-choochoo-dashboard/actions/runs/50320852269",
-  "status": "WARNING",
-  "lastSuccessAt": "2026-12-18T14:57:44.456456+00:00",
+  "runUrl": "https://github.com/dhandori/wamo-choochoo-dashboard/actions/runs/50329832589",
+  "status": "PASS",
+  "lastSuccessAt": "2026-12-18T15:44:48.511568+00:00",
   "asOf": "2026-12-18",
   "count": 272,
   "universe": 272,
