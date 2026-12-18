@@ -5396,5 +5396,26 @@
     "sectorConfidence": "HIGH",
     "updatedAt": "2026-12-14",
     "failed": false
+  },
+  "456160": {
+    "schemaVersion": 9,
+    "businessProfile": {
+      "summary": "주요 제품 및 서비스..................................................................................11 3.",
+      "products": "주요 제품 및 서비스..................................................................................11 3.",
+      "customers": "사업보고서 원문에서 확인 필요",
+      "revenue": "매출 및 수주현황......................................................................................15 5.",
+      "drivers": "사업보고서 원문에서 확인 필요",
+      "segments": []
+    },
+    "businessModelSource": "OpenDART 정기보고서 직접추출 · OpenDART 원문 ZIP",
+    "businessModelReportDate": "20260318",
+    "businessModelUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001347",
+    "detailSector": "제약·바이오",
+    "sectorTags": [
+      "제약·바이오"
+    ],
+    "sectorConfidence": "LOW",
+    "updatedAt": "2026-12-18",
+    "failed": false
   }
 }
