@@ -221,6 +221,12 @@
    "at": "2026-12-19 06:16",
    "source": "dashboard",
    "text": "📊 WAMO 미국장 추세 알림 · 2026-12-18 종가\n시장 날씨: 🟡 조심\n좋고 나쁜 신호가 섞여 있어서, 사더라도 확실한 종목만 조금씩 사는 편이 낫습니다.\n· S&P 500 200일선 아래 · 나스닥 200일선 아래. 200일선 아래로 내려간 지수가 있습니다.\n· S&P 500: 50일선 하락(-1.6%) · 200일선 상승(+0.4%) / 나스닥: 50일선 하락(-2.6%) · 200일선 상승(+0.5%). 기울기가 꺾이거나 평평해졌습니다.\n· 최근 25거래일 동안 기관이 판 흔적(분산일)은 S&P 500 7번 (꽉 찬 음봉 3 · 긴 아랫꼬리 1) · 위험 / 나스닥 4번 (꽉 찬 음봉 2 · 긴 아랫꼬리 1) · 위험 단계입니다. 대응: 보유 물량 대부분 정리, 현금 비중 극대화.\n· 전체 종목 가운데 46%가 50일선 위에 있습니다.\nFTD 상태 · S&P 500: 반등 시도 중 (Day 3)\nFTD 상태 · 나스닥: 반등 시도 중 (Day 3)\n\n⭐ 관심 종목\n⚠️ Apple Inc. Common Stock: Stage 3 (고점 다지기)\n⚠️ Eli Lilly and Company Common Stock: Stage 3 (고점 다지기)\n🚀 Palo Alto Networks Inc. Common Stock: RS선 신고가 (주가보다 먼저)\n\n🚀 RS선 선행 신고가 (지수보다 강한 종목)\n· Spyre Therapeutics Inc. Common Stock — 고점까지 4% · RS 100\n· Glaukos Corporation Common Stock — 고점까지 3% · RS 99\n· Palo Alto Networks Inc. Common Stock — 고점까지 3% · RS 99\n· Fortinet Inc. Common Stock — 고점까지 4% · RS 97\n· Rubrik Inc. Class A Common Stock — 고점까지 6% · RS 96\n\n⚠️ 강한 경고 (추세가 꺾일 수 있는 종목)\n· KE Holdings Inc American Depositary Shares (each representing three Class A Ordinary Shares) — 50일선 대량 이탈, Stage 3 (고점 다지기)\n· Hasbro Inc. Common Stock — 50일선 대량 이탈, Stage 3 (고점 다지기)\n· Royalty Pharma plc Class A Ordinary Shares — 50일선 대량 이탈, Stage 3 (고점 다지기)\n· Incyte Corp. Common Stock — 50일선 대량 이탈, Stage 3 (고점 다지기)\n· Crown Holdings Inc. — Stage 3 (고점 다지기), RS 급락\n\n자세히 보기: https://dhandori.github.io/wamo-choochoo-dashboard/radar.html?market=US&tab=trend"
+  },
+  {
+   "id": "065c78bd123e",
+   "at": "2026-12-19 07:06",
+   "source": "dashboard",
+   "text": "📊 매크로 지수 | 12/19\n주가 변동성과 신용 지표가 함께 올랐습니다.\n- VIX는 17.4로 한 달 전보다 11.1 내렸습니다. VKOSPI는 44.2입니다.\n- 공포탐욕지수는 40(공포)입니다.\n- 미국 하이일드 스프레드는 389bp로 한 달 새 46bp 올랐습니다. 장기 평균(약 500bp)보다는 낮습니다. 투자등급 스프레드는 103bp입니다.\n- 한국 회사채·단기자금 금리차는 한 달간 거의 그대로입니다.\n- 1년 고점 대비 코스피 43.5%, S&P500 6.6% 내려와 있습니다.\n👀 다음 확인: 신용 지표 상승이 주가로 번지는지 봅니다.\n👉 지표 14개: https://dhandori.github.io/industry-strength/#US-macro"
   }
  ]
 }
