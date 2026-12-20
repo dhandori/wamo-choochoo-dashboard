@@ -134,7 +134,8 @@ def ecos_series(code, start, end):
 
 
 def fred_series(sid, start):
-    text = get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start:%Y-%m-%d}').text
+    # 2026-12-19부터 fredgraph.csv 가 아카마이 차단(403)으로 막혀, 같은 연준의 ALFRED CSV(버전 지정 없으면 FRED 최신값과 같다)로 받는다.
+    text = get(f'https://alfred.stlouisfed.org/graph/alfredgraph.csv?id={sid}&cosd={start:%Y-%m-%d}').text
     out = {}
     for line in text.splitlines()[1:]:
         d, _, v = line.partition(',')
