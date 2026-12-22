@@ -326,7 +326,7 @@ with sync_playwright() as p:
                 weather_height=0
             # Phone tabs wrap into two rows so every tab stays visible; budget the extra row.
             # 2026-11-15 넓은 화면의 왼쪽 메뉴는 본문을 밀어내지 않으므로 탭 높이를 더하지 않는다.
-            side_nav=page.evaluate("matchMedia('(min-width: 1100px)').matches&&!document.documentElement.classList.contains('nav-top')")
+            side_nav=page.evaluate("matchMedia('(min-width: 1101px)').matches&&!document.documentElement.classList.contains('nav-top')")
             tabs_extra=0 if side_nav else max(0,page.locator('.tabs').evaluate('(n)=>n.getBoundingClientRect().height')-56)
             legend_extra=page.locator('.card-legend').first.evaluate('(n)=>n.offsetParent?n.getBoundingClientRect().height+8:0') if page.locator('.card-legend').count() else 0
             weather_height+=tabs_extra+legend_extra
