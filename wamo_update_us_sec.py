@@ -36,7 +36,8 @@ MIN_AVG_VALUE_50D_USD = 10_000_000
 MAX_PRICE_UNIVERSE = 900
 # Theme names the radar's AI tab tracks even when they rank below the top 900 by
 # market cap. They still must pass the $1B cap and $10M liquidity filters.
-PINNED_US = ("FLNC",)
+# 2026-12-22: 시총 순위가 900위 밖으로 밀리면서 AI 탭에서 빠지던 11종목을 더했다.
+PINNED_US = ("FLNC", "HUBS", "TTMI", "AMKR", "SANM", "IREN", "STRL", "PATH", "AI", "TENB", "AAOI", "AES")
 PRICE_WORKERS = 16
 SEC_TARGET_MAX = 80
 SEC_WORKERS = 3

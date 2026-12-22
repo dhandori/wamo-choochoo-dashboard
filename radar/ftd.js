@@ -50,7 +50,7 @@ function reasonBox(s){
   if(isFtd){
     title='FTD인 이유';
     lines.push(dayOneText(r));
-    lines.push(`그 뒤로 장중에 Day 1 저가(${num(r?.low,2)}) 아래로 한 번도 내려가지 않아 반등 시도가 이어졌고, ${md(f.date)}(반등 Day ${f.rallyDay})에 지수가 ${pct(f.changePct)} 오르면서 거래량도 전일의 ${num(f.volumeRatio,2)}배로 늘었습니다. Day 4 이후, +1.7% 이상, 거래량 증가라는 세 조건을 모두 채워 FTD로 셉니다.`);
+    lines.push(`그 뒤로 장중에 Day 1 저가(${num(r?.low,2)}) 아래로 한 번도 내려가지 않아 반등 시도가 이어졌고, ${md(f.date)}(반등 Day ${f.rallyDay})에 지수가 ${num(f.changePct)}% 오르면서 거래량도 전일의 ${num(f.volumeRatio,2)}배로 늘었습니다. Day 4 이후, +1.7% 이상, 거래량 증가라는 세 조건을 모두 채워 FTD로 셉니다.`);
     if(f.late)lines.push(`다만 Day 8 이후에 나온 늦은 FTD라 힘이 약한 신호로 봅니다.`);
     if(f.date===s.asOf&&volEstimated(s))lines.push(`오늘 거래량은 아직 확정 전 추정값이라, 확정치가 전일보다 적게 나오면 FTD가 취소될 수 있습니다.`);
     if(s.phase==='PRESSURE')lines.push(`지금은 FTD 뒤 경고가 켜져 있어 아직 무효는 아니지만 힘이 빠지고 있습니다.`);
@@ -89,7 +89,7 @@ function reasonBox(s){
     let t='참고: 거래량을 반영하지 않으면 판정이 달라집니다. ';
     if(ar&&ar.kind==='REVERSAL')t+=`핑크 랠리 데이는 하락장에서 장중 새 저점을 찍은 뒤 내려 마감했어도 종가가 그날 고가·저가 사이 위쪽 절반에 있는 날인데, ${md(ar.date)}에는 종가가 ${typeof ar.closePos==='number'?`아래에서 ${num(ar.closePos,0)}% 높이`:'위쪽 절반'}에 있었으니 핑크 랠리 데이이고, 이날이 Day 1이 됩니다. `;
     else if(ar)t+=dayOneText(ar,false)+' ';
-    if(af)t+=`그 뒤 장중에 Day 1 저가(${num(ar?.low,2)}) 아래로 내려가지 않았고, ${md(af.date)}(반등 Day ${af.rallyDay})에 ${pct(af.changePct)} 오르면서 거래량도 전일의 ${num(af.volumeRatio,2)}배로 늘어 FTD가 됩니다.`;
+    if(af)t+=`그 뒤 장중에 Day 1 저가(${num(ar?.low,2)}) 아래로 내려가지 않았고, ${md(af.date)}(반등 Day ${af.rallyDay})에 ${num(af.changePct)}% 오르면서 거래량도 전일의 ${num(af.volumeRatio,2)}배로 늘어 FTD가 됩니다.`;
     else if(ar)t+=`그래도 지금은 반등 Day ${ar.day}라 아직 FTD가 아닙니다.`;
     else t+=`그 경우 지금은 ${PHASE_SHORT[alt.phase]||alt.phase} 단계입니다.`;
     box.append(n('p',t,'ftd-reason-alt'));

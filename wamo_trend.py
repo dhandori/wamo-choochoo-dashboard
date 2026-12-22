@@ -21,6 +21,7 @@ import urllib.request
 
 from wamo_update import extract_old_payload
 import wamo_climax as climax_mod
+from wamo_industry_names import name_of as industry_name
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = 'wamo_trend.json'
@@ -646,18 +647,18 @@ def market_breadth(universe, bench, br, sessions=BREADTH_ADL_SESSIONS, lookback=
         key, label, text = 'UNKNOWN', '판단 보류', '지수나 종목 자료가 모자라 비교하지 않았습니다.'
     elif idx_chg > 0 and weak >= 2:
         key, label = 'DIVERGENCE', '속이 빈 상승'
-        text = (f'지수는 {lookback}거래일 동안 {idx_chg:+.1f}% 올랐는데 세 지표 가운데 {weak}개가 나빠졌습니다. '
+        text = (f'지수는 {lookback}거래일 동안 {idx_chg:.1f}% 올랐는데 세 지표 가운데 {weak}개가 나빠졌습니다. '
                 '소수 종목만 지수를 끌어올리고 있어서, 새로 살 때는 주도주로 좁히는 편이 낫습니다.')
     elif idx_chg > 0 and weak == 0 and strong >= 2:
         key, label = 'HEALTHY', '고르게 오름'
-        text = f'지수가 {lookback}거래일 동안 {idx_chg:+.1f}% 오르면서 세 지표도 같이 좋아졌습니다. 많은 종목이 함께 오르고 있어 상승이 건강합니다.'
+        text = f'지수가 {lookback}거래일 동안 {idx_chg:.1f}% 오르면서 세 지표도 같이 좋아졌습니다. 많은 종목이 함께 오르고 있어 상승이 건강합니다.'
     elif idx_chg <= 0 and strong >= 2:
         key, label = 'POSITIVE', '속은 버팀'
         text = (f'지수는 {lookback}거래일 동안 {idx_chg:+.1f}%로 약한데 세 지표 가운데 {strong}개가 좋아졌습니다. '
                 '지수보다 종목들이 먼저 버티고 있어, 바닥을 다지는 신호일 수 있습니다.')
     elif idx_chg <= 0 and weak >= 2:
         key, label = 'WEAK', '같이 약함'
-        text = f'지수가 {lookback}거래일 동안 {idx_chg:+.1f}% 빠지면서 세 지표도 같이 나빠져, 시장 전체가 약합니다.'
+        text = f'지수가 {lookback}거래일 동안 {abs(idx_chg):.1f}% 빠지면서 세 지표도 같이 나빠져, 시장 전체가 약합니다.'
     else:
         key, label = 'MIXED', '엇갈림'
         text = f'지수는 {lookback}거래일 동안 {idx_chg:+.1f}%이고, 세 지표는 방향이 엇갈립니다. 한쪽으로 기울 때까지 지켜보는 편이 낫습니다.'
@@ -1532,6 +1533,10 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
         else:
             groups = [('ALL', label, symbol, lambda s: True, main_rows)]
         liq = wamo_liquidity.split(universe, groups)
+        # 미국 업종은 나스닥 분류 원문이라 화면에 보일 한국어 이름을 따로 붙인다(name 은 다른 표와 맞추는 열쇠라 그대로 둔다)
+        for rows_ in (liq.get('industries') or {}).values():
+            for x in rows_ if isinstance(rows_, list) else ():
+                x['label'] = industry_name(market, x['name'])
         for g in liq.get('groups') or []:
             pv = prelim.get(g.get('symbol'))
             if pv and pv['date'] == g.get('asOf'):

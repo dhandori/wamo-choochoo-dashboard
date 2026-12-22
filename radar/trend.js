@@ -756,8 +756,8 @@ function liquidityCard(b, market) {
       items.slice(0, 5).forEach(it => {
         const row = el('div', null, 'lq-flow-row');
         const mark = it.flow === 'IN' ? ' 💰' : it.flow === 'OUT' ? ' ⬇' : '';
-        row.append(el('span', `${it.name}${mark}`, 'lq-flow-name'), el('span', `${it.shareChangePp > 0 ? '+' : ''}${fmt(it.shareChangePp, 1)}%p`, 'lq-flow-delta'), el('span', `비중 ${fmt(it.sharePct, 1)}%`, 'lq-flow-share'), el('span', `5일 ${pct(it.return5d)}`, tone(it.return5d)));
-        row.title = `${it.name}${it.flow === 'IN' ? ' · 돈 몰림(5일·20일 비중과 20일 가격이 모두 위)' : it.flow === 'OUT' ? ' · 돈 빠짐(5일·20일 비중과 20일 가격이 모두 아래)' : ''}${it.share20ChangePp != null ? ` · 20일 비중 ${it.share20ChangePp > 0 ? '+' : ''}${fmt(it.share20ChangePp, 1)}%p · 20일 ${pct(it.return20d)}` : ''}`;
+        row.append(el('span', `${it.label || it.name}${mark}`, 'lq-flow-name'), el('span', `${it.shareChangePp > 0 ? '+' : ''}${fmt(it.shareChangePp, 1)}%p`, 'lq-flow-delta'), el('span', `비중 ${fmt(it.sharePct, 1)}%`, 'lq-flow-share'), el('span', `5일 ${pct(it.return5d)}`, tone(it.return5d)));
+        row.title = `${it.label || it.name}${it.flow === 'IN' ? ' · 돈 몰림(5일·20일 비중과 20일 가격이 모두 위)' : it.flow === 'OUT' ? ' · 돈 빠짐(5일·20일 비중과 20일 가격이 모두 아래)' : ''}${it.share20ChangePp != null ? ` · 20일 비중 ${it.share20ChangePp > 0 ? '+' : ''}${fmt(it.share20ChangePp, 1)}%p · 20일 ${pct(it.return20d)}` : ''}`;
         c.append(row);
       });
       return c;
