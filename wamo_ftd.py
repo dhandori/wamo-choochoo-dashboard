@@ -17,11 +17,11 @@ POLICY = {
     'reversalVolumeRatio': 1.5,
     'correction': '종가가 50일선 아래이고, 최근 63거래일 최고 종가보다 8% 이상 내린 상태입니다. 또는 5% 이상 내리면서 50일선이 10거래일 전보다 낮아진 상태입니다.',
     'dayOne': '하락 국면 안에서 처음으로 상승 마감한 날입니다. 내려서 마감했더라도 장중 새 저점을 찍은 뒤 그날 가격 범위의 위쪽 절반에서 마감하고 거래량이 전일의 1.5배 이상이면 Day 1로 봅니다(핑크 Day 1). 오닐·IBD 원문에는 이 거래량 조건이 없어서, 거래량을 빼면 판정이 달라지는 날은 참고로 따로 적습니다.',
-    'bottom': 'Day 1(반등 첫날)의 장중 저가입니다. 이 가격을 장중에 깨면 반등 시도는 무효가 되고, 그 뒤 Day 1 조건을 채운 날부터 다시 셉니다(일반적인 FTD 기준, 2026-11-18 사용자 결정). 하락 국면의 최저가는 correctionLow 로 따로 둡니다.',
+    'bottom': 'Day 1(반등 첫날)의 장중 저가입니다. 장중에 이 가격을 깨면 반등 시도는 무효가 되고, 그 뒤 Day 1 조건을 채운 날부터 다시 셉니다. 하락장에서 가장 낮았던 가격과는 다를 수 있습니다.',
     'confirmation': 'Day 4 이후 하루 +1.7% 이상 오르고 거래량이 전일보다 많으면 FTD입니다. Day 4~7이 보통이고 Day 8 이후는 \'늦은 FTD\'로 표시합니다. Day 2~3 급등은 인정하지 않습니다.',
     'failure': 'Day 1 장중 저가를 깨면 반등·FTD는 무효입니다. 종가가 FTD 당일 저가보다 낮거나, FTD 뒤 10거래일 안에 분산일(올랐지만 아래쪽에서 끝난 위장 분산일 포함)이 3번 이상 나오면 경고입니다.',
     'completion': 'FTD 이후 종가가 하락 전 고점을 다시 넘으면 상승 전환 완료로 보고 추적을 끝냅니다. 그 FTD는 이력으로만 남깁니다.',
-    'note': 'WAMO 고정 규칙에 따른 참고 신호입니다. IBD 공식 판정이 아니며 한국 시장에도 같은 규칙을 적용합니다. 상승이 이어진다고 보장하지는 않습니다.',
+    'note': '와모가 정한 규칙으로 계산한 참고 신호입니다. IBD 공식 판정이 아니고, 한국 시장에도 같은 규칙을 씁니다. FTD가 나와도 상승이 이어진다고 보장할 수는 없습니다.',
     'sources': [
         {'title': 'IBD · 반등 시도와 Day 4 이후 FTD', 'url': 'https://www.investors.com/how-to-invest/how-to-invest-in-stocks-in-market-correction-follow-through-day/'},
         {'title': 'Morales·Kacher · 1.5%·거래량 기준과 한계', 'url': 'https://www.virtueofselfishinvesting.com/reports/view/mlr-time-to-buy-qe3-and-its-effect-on-the-general-market-and-gold/amp'},
@@ -98,17 +98,17 @@ def watch_reason(prev, cur, advancing=True, drop_pct=0.2):
     change = (cur['close'] / prev['close'] - 1) * 100
     pos = close_position(cur)
     if -drop_pct < change < 0:
-        return '0.2% 미만 하락이라 공식 기준(0.2%)에 못 미침'
+        return '0.2% 미만 하락이라 공식 기준(0.2%)에 못 미칩니다'
     if change < 0:
         return None
     shape = _stall_type(prev, cur, change, pos)
     flat = change < DIST_RULE['stallMaxPct'] - 1e-9
     if shape and not advancing:
-        return '고점 근처가 아니라서(하락 중) 정체로 안 셈'
+        return '고점 근처가 아니라서(하락 중) 정체일로 세지 않습니다'
     if shape and not _stall_volume(prev, cur):
-        return '거래량이 5% 미만으로만 늘어 애매함'
+        return '거래량이 5% 미만으로만 늘어 애매합니다'
     if flat and pos is not None and pos >= 0.5:
-        return '종가가 범위 위쪽에서 끝나 매도 압력이 약함'
+        return '종가가 그날 범위의 위쪽에서 끝나 매도 압력이 약합니다'
     return None
 
 

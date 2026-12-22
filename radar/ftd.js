@@ -87,7 +87,7 @@ function reasonBox(s){
   if(alt){
     const ar=alt.rally,af=alt.ftd;
     let t='참고: 거래량을 반영하지 않으면 판정이 달라집니다. ';
-    if(ar&&ar.kind==='REVERSAL')t+=`핑크 랠리 데이는 하락장에서 장중 새 저점을 찍은 뒤 내려 마감했어도 종가가 그날 고가·저가 사이 위쪽 절반에 있는 날인데, ${md(ar.date)}에는 종가가 ${typeof ar.closePos==='number'?`아래에서 ${num(ar.closePos,0)}% 높이`:'위쪽 절반'}에 있었으니 핑크 랠리 데이이고, 이날이 Day 1이 됩니다. `;
+    if(ar&&ar.kind==='REVERSAL')t+=`${md(ar.date)}에는 장중에 새 저점을 찍고 내린 채 마감했지만, 종가가 그날 고가와 저가 사이의 위쪽 절반${typeof ar.closePos==='number'?`(아래에서 ${num(ar.closePos,0)}% 높이)`:''}에 있었습니다. 하락장에서 이런 날을 핑크 Day 1이라고 부르고, 거래량을 빼고 보면 이날이 Day 1이 됩니다. `;
     else if(ar)t+=dayOneText(ar,false)+' ';
     if(af)t+=`그 뒤 장중에 Day 1 저가(${num(ar?.low,2)}) 아래로 내려가지 않았고, ${md(af.date)}(반등 Day ${af.rallyDay})에 ${num(af.changePct)}% 오르면서 거래량도 전일의 ${num(af.volumeRatio,2)}배로 늘어 FTD가 됩니다.`;
     else if(ar)t+=`그래도 지금은 반등 Day ${ar.day}라 아직 FTD가 아닙니다.`;
@@ -254,7 +254,7 @@ export function renderFTD(container,market,block,{expected,failed=false,openLead
   container.append(flow(s,fresh));
   const panel=n('section',null,`ftd-panel ftd-${fresh?s.phase.toLowerCase():'unavailable'}`);
   const head=n('div',null,'ftd-panel-head'),title=n('div');title.append(n('div',s.label,'eyebrow'),n('h3',fresh?(weakFtd(s)?'FTD 나옴 · 신뢰도 낮음':phaseName(s)):'현재 판단 보류'),n('p',fresh?phaseNote(s):(s.status==='STALE'?`${s.asOf} 기준 과거 상태: ${PHASES[s.phase]}`:NOTE.UNAVAILABLE)));head.append(title);panel.append(head);
-  if(fresh&&(weakFtd(s)||(s.ftd&&s.ftd.date===s.asOf&&volEstimated(s)))){const c=n('div',null,'ftd-caution');c.append(n('strong','⚠ 이 FTD는 조심해서 보세요'));
+  if(fresh&&(weakFtd(s)||(s.ftd&&s.ftd.date===s.asOf&&volEstimated(s)))){const c=n('div',null,'ftd-caution');c.append(n('strong','⚠ 이 FTD는 조심해서 봐야 합니다'));
     if(s.ftd&&s.ftd.date===s.asOf&&volEstimated(s))c.append(n('p',`오늘 거래량은 아직 확정 전입니다. 지금 ${num(s.ftd.volumeRatio,2)}배는 추정값이라, 내일 거래량이 확정되면 FTD가 취소될 수 있습니다.`));
     panel.append(c);}
   if(fresh&&s.warnings?.length){const warn=n('div',null,'ftd-warnings');warn.append(n('strong','⚠ 지금 켜진 경고'));

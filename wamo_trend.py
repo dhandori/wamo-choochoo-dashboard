@@ -45,17 +45,17 @@ UA = 'Mozilla/5.0 (WAMO daily market dashboard)'
 HORIZONS = (5, 20, 60)
 SIGNALS = {
     'high52': {'label': '52주 신고가 돌파', 'side': 'buy',
-               'why': '20거래일 만에 처음으로 종가가 52주 최고 종가를 넘은 날'},
+               'why': '20거래일 만에 처음으로 종가가 52주 최고 종가를 넘은 날입니다.'},
     'stage2': {'label': 'Stage 2 진입', 'side': 'buy',
-               'why': '이동평균선이 상승 정렬로 바뀐 첫날 (10거래일 안에 같은 신호 없음)'},
+               'why': '이동평균선이 정배열로 바뀐 첫날입니다. 10거래일 안에 같은 신호가 있었으면 세지 않습니다.'},
     'rsLead': {'label': 'RS선 선행 신고가', 'side': 'buy',
-               'why': '주가는 고점 아래인데 지수 대비 강도(RS선)가 먼저 52주 신고가'},
+               'why': '주가는 아직 고점 아래인데 RS선(지수 대비 강도)이 먼저 52주 신고가를 찍은 날입니다.'},
     'sell50': {'label': '50일선 대량 이탈', 'side': 'sell',
-               'why': '평소의 1.4배 넘는 거래량으로 50일선 아래로 내려간 날'},
+               'why': '평소의 1.4배 넘는 거래량이 터지면서 50일선 아래로 내려간 날입니다.'},
     'revTop': {'label': '일중전환 · 천장형', 'side': 'sell',
-               'why': '장중 50일 최고가를 새로 찍고도 전날보다 낮게, 그날 범위 아래쪽 절반에서 끝난 날'},
+               'why': '장중에 50일 최고가를 새로 찍고도, 전날보다 낮은 가격에 그날 범위의 아래쪽 절반에서 끝난 날입니다.'},
     'climaxTop': {'label': '천장 경고 (클라이맥스 뒤 일중전환)', 'side': 'sell',
-                  'why': '클라이맥스 런이 나온 뒤 10거래일 안에 천장형 일중전환이 나온 날'},
+                  'why': '클라이맥스 런이 나온 뒤 10거래일 안에 천장형 일중전환이 나온 날입니다.'},
 }
 
 
@@ -451,10 +451,10 @@ def distribution_days(bench, window=25, reset_on=None):
 
 DIST_STAGES = [
     # (최소 횟수, key, 시장 상태, 대응) — 25거래일 안 분산일 누적 횟수 기준
-    (0, 'HEALTHY', '건강함', '정상 매매 계속'),
-    (3, 'CAUTION', '주의 필요', '신규 매수 자제, 보유 종목 점검 강화'),
-    (4, 'WARNING', '경고', '신규 매수 중단, 보유 종목 축소 시작(현금화)'),
-    (6, 'DANGER', '위험', '보유 물량 대부분 정리, 현금 비중 극대화'),
+    (0, 'HEALTHY', '건강함', '평소대로 매매합니다'),
+    (3, 'CAUTION', '주의 필요', '새 매수는 줄이고 보유 종목을 하나씩 점검합니다'),
+    (4, 'WARNING', '경고', '새 매수는 멈추고, 보유 종목을 줄여 현금을 늘리기 시작합니다'),
+    (6, 'DANGER', '위험', '보유 종목을 대부분 정리하고 현금을 최대한 늘립니다'),
 ]
 
 
@@ -828,17 +828,17 @@ def weather(idx, dist, br, hl, synthetic, secondary=None, liq=None, scope='전�
         def one(d):
             k = d.get('kinds') or {}
             parts = [f'{name} {k[key]}' for key, name in (('HEAVY', '꽉 찬 음봉'), ('HIDDEN', '위장'), ('STALL', '정체'), ('LIGHT', '긴 아랫꼬리')) if k.get(key)]
-            return f"{d['count']}번" + (f" ({' · '.join(parts)})" if parts else '') + f" · {stage_of(d)['label']}"
-        detail = ' / '.join(f'{label} {one(d)}' for label, d in counted) if len(counted) > 1 else one(counted[0][1])
+            return f"{d['count']}번({' · '.join([stage_of(d)['label']] + parts)})"
+        detail = ', '.join(f'{label} {one(d)}' for label, d in counted) if len(counted) > 1 else one(counted[0][1])
         score_ = {0: 1, 1: 0}.get(worst['level'], -1)
         in_corr = all(d.get('inCorrection') for _, d in counted)
         if in_corr and score_ == 1:
             score_ = 0
         add('distribution', '분산일', score_,
-            f'최근 25거래일 동안 기관이 판 흔적(분산일)은 {detail} 단계입니다. '
-            + (f"대응: {worst['action']}." if worst['level']
+            f'최근 25거래일 분산일(기관이 판 흔적)은 {detail}입니다. '
+            + (f"{worst['action']}." if worst['level']
                else '지금은 조정 중이라 분산일이 적어도 안심할 수 없고, 새 매수는 FTD가 나온 뒤에 하는 편이 낫습니다.' if in_corr
-               else '정상 매매를 이어가도 됩니다.'))
+               else '평소대로 매매해도 됩니다.'))
     if br.get('status') == 'OK':
         p = br['above50Pct']
         add('breadth', '시장 체력', 1 if p >= 60 else -1 if p < 40 else 0,
@@ -858,7 +858,7 @@ def weather(idx, dist, br, hl, synthetic, secondary=None, liq=None, scope='전�
             text = f"{g['trend']['label']} · 유동성 {g['liquidity']['label']}. {g['trend']['text']}"
         else:
             text = liq['summary'] + '. 점수는 두 시장 가운데 나쁜 쪽으로 매깁니다.'
-        add('liquidity', '시장 거래대금', liq['score'], text)
+        add('liquidity', '시장 거래량', liq['score'], text)
     total = sum(f['score'] for f in factors)
     measured = len(factors)
     if measured < 2:
@@ -985,7 +985,7 @@ def analyze_stocks(universe, bench):
             reasons.append({'code': 'STAGE4', 'severity': 3, 'label': 'Stage 4 (하락 단계)',
                             'detail': '주가가 200일선 아래에 있고 200일선도 내려가고 있습니다.'})
         elif stage == 3 and recent_stage2:
-            reasons.append({'code': 'STAGE3', 'severity': 1, 'label': 'Stage 3 (고점 다지기)',
+            reasons.append({'code': 'STAGE3', 'severity': 1, 'label': 'Stage 3 (고점 횡보)',
                             'detail': '상승 정렬이 무너지고 200일선 상승이 멈추고 있습니다.'})
         if rs_now is not None and rs_ago is not None and rs_ago - rs_now >= 20 and rs_now < 70:
             reasons.append({'code': 'RS_DROP', 'severity': 1, 'label': 'RS 급락',
@@ -1602,7 +1602,7 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
         # 종목 상세 창의 Stage 1~4 배지용(시장 스테이지 분포와 같은 stage_at 기준).
         'stageById': {u['id']: u['stage'] for u in universe if u.get('stage')},
         'rsLeaders': {'count': len(leaders), 'leadingCount': sum(x['leading'] for x in leaders), 'items': leaders[:50],
-                      'note': 'RS선 = 주가 ÷ 지수. RS선이 1년 최고치를 찍었다면 종목이 지수와 견줘 1년 중 지금 가장 강하다는 뜻입니다.'},
+                      'note': 'RS선은 주가를 지수로 나눈 선입니다. RS선이 1년 최고치를 찍었으면, 지수와 비교해 지난 1년 중 지금이 가장 강한 종목입니다.'},
         'sellWarnings': {'count': len(warnings), 'highCount': sum(x['severity'] == 'HIGH' for x in warnings),
                          'items': warnings[:80],
                          'note': '최근 20거래일 안에 상승 추세였던 종목만 봅니다. 경고는 바로 팔라는 뜻이 아니라 차트를 다시 확인하라는 신호입니다.'},

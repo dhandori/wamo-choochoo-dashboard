@@ -402,7 +402,7 @@ def build_market(market,payload,now,previous_market=None,baseline_market=None):
     if previous_market and previous_market.get('stocks') and (not stocks or coverage_collapse or (raw and len(stocks)/len(raw)<0.9) or (previous_market.get('asOf') or '')>(asof or '')):
         m=copy.deepcopy(previous_market);m.update(expectedSession=expected,nextScheduledFor=scheduled)
         m['status']='STALE' if m.get('asOf')!=expected else 'PARTIAL'
-        reason='대체 가격의 종목 수가 기존 검증 유니버스의 90%보다 적어 기존 가격을 유지합니다.' if coverage_collapse else '대체 가격의 유효 범위가 부족하거나 더 오래되어 기존 검증 가격을 유지합니다.'
+        reason='새로 받은 가격의 종목 수가 기존의 90%보다 적어서 이전 가격을 그대로 씁니다.' if coverage_collapse else '새로 받은 가격이 모자라거나 이전 가격보다 오래된 것이라 이전 가격을 그대로 씁니다.'
         m['warnings']=list(dict.fromkeys(list(m.get('warnings') or [])+[reason]))
         return m
     excluded=len(raw)-len(stocks); warnings=['시가총액과 거래대금 기준을 넘은 종목만 세기 때문에, 여기 나오는 종목 수와 비율은 전체 시장과 다릅니다.']

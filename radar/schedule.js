@@ -8,8 +8,8 @@ const RULE = {
   US: '화~토 새벽 5시 10분쯤 · 미국 서머타임이 끝나면 6시 10분쯤',
 };
 const RETRY = {
-  KR: '늦어지면 오후 5시까지 약 6분마다, 그 뒤 밤 10시 41분까지 30분마다 다시 확인',
-  US: '늦어지면 아침 8시까지 약 6분마다, 그 뒤 낮 12시 41분까지 30분마다 다시 확인',
+  KR: '늦어지면 오후 5시까지 약 6분마다, 그 뒤 밤 10시 41분까지 30분마다 다시 확인합니다',
+  US: '늦어지면 아침 8시까지 약 6분마다, 그 뒤 낮 12시 41분까지 30분마다 다시 확인합니다',
 };
 const n = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const ms = v => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : null; };
@@ -105,7 +105,7 @@ function asiaCard(snapshot, now) {
   row('다음 예약', when(next), next ? until(next, now) : '평일 오후 4시 40분');
   box.append(rows);
   st.forEach((x, i) => { if (x?.status === 'FAILED' && x.error) box.append(n('p', `${NAMES[['JP', 'TW'][i]]}: ${x.error}`, 'sched-reason')); });
-  const foot = n('p', '평일 오후 4시 40분 (대만 14:30·일본 15:30 마감 뒤) · 실패하면 밤 9시 40분까지 30분마다 다시 시도', 'sched-rule');
+  const foot = n('p', '평일 오후 4시 40분 (대만 14:30·일본 15:30 마감 뒤) · 실패하면 밤 9시 40분까지 30분마다 다시 시도합니다', 'sched-rule');
   const url = st.find(x => x?.runUrl)?.runUrl;
   if (url) { const a = n('a', '실행 기록 ↗'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; foot.append(' · ', a); }
   box.append(foot);
