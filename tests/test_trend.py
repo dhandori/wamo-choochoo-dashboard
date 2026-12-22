@@ -406,6 +406,38 @@ class AlertTests(unittest.TestCase):
         for part in ('조심', '관심 종목', 'Alpha', '50일선 대량 이탈', 'D-2', 'tab=trend'):
             self.assertIn(part, text)
 
+    def rs_block(self, **weather):
+        row = lambda sym, name, **kw: {'symbol': sym, 'name': name, 'industry': 'EDP Services', 'leading': True, 'stage': 2,
+                                       'rs': 90, 'highDistancePct': 5.0, 'rsHighDaysAgo': 0, **kw}
+        return {'asOf': '2026-12-21', 'weather': {'level': 'YELLOW', 'label': '조심', 'advice': '', 'factors': [], **weather},
+                'rsLeaders': {'items': [
+                    row('AAA', 'Alpha Holdings Inc. Class A Common Stock'),
+                    row('FAR', 'Far Corp. Common Stock', highDistancePct=36.0), row('WEAK', 'Weak Inc.', rs=60),
+                    row('TOP3', 'Three plc Ordinary Shares', stage=3),
+                    row('NOW', 'Now Corporation Common Stock', leading=False, highDistancePct=0.3)]}}
+
+    def test_rs_list_keeps_only_strong_stocks_near_the_high(self):
+        text = alerts.compose('US', self.rs_block(), {})
+        first, both = text.split('✅ RS선과 주가가 함께')
+        self.assertIn('Alpha Holdings(AAA) 5.0%', first)
+        self.assertIn('Now(NOW)', both)
+        for gone in ('FAR', 'WEAK', 'TOP3', 'Common Stock'):
+            self.assertNotIn(gone, text)
+
+    def test_reasons_never_contradict_the_verdict(self):
+        dist = lambda score, act: {'key': 'distribution', 'label': '분산일', 'score': score,
+                                   'text': f'최근 25거래일 분산일은 KOSPI 0번(건강함)입니다. {act}'}
+        red = alerts.compose('KR', self.rs_block(level='RED', label='현금 비중 확대', factors=[dist(1, '평소대로 매매해도 됩니다.')]), {})
+        self.assertIn('▲ 분산일: 최근 25거래일 분산일은 KOSPI 0번(건강함)입니다', red)
+        self.assertNotIn('평소대로', red)
+
+    def test_us_names_are_shortened(self):
+        for raw, want in (('KE Holdings Inc American Depositary Shares (each representing three Class A Ordinary Shares)', 'KE Holdings(X)'),
+                          ('Eli Lilly and Company Common Stock', 'Eli Lilly(X)'), ('Sanofi ADS', 'Sanofi(X)'),
+                          ('Coca-Cola Company (The) Common Stock', 'Coca-Cola(X)'), ('Yum! Brands Inc.', 'Yum! Brands(X)')):
+            self.assertEqual(alerts.short_name('US', {'symbol': 'X', 'name': raw}), want)
+        self.assertEqual(alerts.short_name('KR', {'symbol': '005930', 'name': '삼성전자'}), '삼성전자')
+
     def test_no_secrets_no_send_and_daily_dedupe(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

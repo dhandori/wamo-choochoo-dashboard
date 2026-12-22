@@ -11,8 +11,11 @@ import hashlib
 from pathlib import Path
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
+
+from wamo_industry_names import group_of
 
 STATE = 'wamo_alert_state.json'
 # 2026-11-25 사용자 요청: 00:00~07:55 KST 텔레그램은 바로 보내지 않고 이 파일(data 브랜치)에 보류한다.
@@ -49,64 +52,153 @@ def watch_symbols(watchlist, market):
     return {str(x).strip().upper() for x in items or [] if str(x).strip()}
 
 
+# 알림에 실을 RS선 후보: 주가가 고점에서 멀면 지수가 더 빠져서 RS선만 오른 것일 수 있어 뺀다(2026-12-22 사용자 요청)
+RS_PICK = {'maxFromHigh': 15, 'minRs': 80, 'stage': 2}
+US_SUFFIX = re.compile(r'\s+(?:Class [A-Z]\b.*|(?:Common|Ordinary|Capital) (?:Stock|Shares?)\b.*|American Depositary\b.*|'
+                       r'Depositary (?:Shares|Receipts)\b.*|ADSs?\b.*|ADRs?\b.*|New York Registry\b.*)$', re.I)
+US_CORP = re.compile(r',?\s+(?:Inc|Corp|Corporation|Incorporated|Company|Co|Ltd|Limited|plc|N\.?V|S\.?A|(?:Holdings?|Group)(?= (?:Inc|Corp|Ltd|plc)))\.?$', re.I)
+
+
+def short_name(market, item):
+    """미국 이름에서 주식 종류와 회사 꼬리말을 떼고 티커를 붙인다. 한국 이름은 그대로 쓴다."""
+    name = str(item.get('name') or item['symbol'])
+    if market != 'US':
+        return name
+    name = re.sub(r'\s*\((?:The|DE)\)', '', name)
+    name = re.sub(r'\s+(?:and|&)$', '', US_CORP.sub('', US_SUFFIX.sub('', name)).strip()) or item['symbol']
+    return f"{name}({item['symbol']})"
+
+
+def weather_reasons(w):
+    """날씨를 가른 이유만 적는다. 항목마다 붙은 행동 조언은 맨 위 판단과 어긋날 수 있어 뺀다."""
+    out = []
+    for score, mark in ((-1, '▼'), (1, '▲')):
+        for f in w.get('factors') or []:
+            if f.get('score') == score:
+                text = re.sub(r'\([+-][\d.]+%\)', '', re.split(r'\.\s', f['text'])[0]).strip().rstrip('.')
+                out.append(f"{mark} {f['label']}: {text}" if f.get('label') else f'{mark} {text}')
+    return out
+
+
+def ftd_lines(block):
+    """지수마다 FTD 단계와 그 뜻. 같은 단계인 지수는 한 줄로 묶는다."""
+    groups = {}
+    for idx in (block.get('ftd') or {}).get('indexes', []):
+        phase = idx.get('phase')
+        if idx.get('status') != 'OK' or phase == 'OUTSIDE':
+            continue
+        name = idx.get('label', idx.get('symbol', '지수'))
+        head, ev = FTD_PHASE.get(phase, phase), idx.get('ftd') or {}
+        if phase in ('RALLY', 'LATE') and idx.get('rally'):
+            head += f" (Day {idx['rally']['day']})"
+        elif phase == 'CONFIRMED' and ev:
+            head += ' (잠정 · 거래량 확정 전)' if volume_estimate(idx, ev) else ''
+            name += f"({ev['date'][5:].replace('-', '/')})" if ev.get('date') else ''
+        groups.setdefault((phase, head), []).append(name)
+    meaning = {'RALLY': '아직 상승 전환 신호가 없어 새로 사기에는 이릅니다.',
+               'LATE': '아직 상승 전환 신호가 없고, 이제 나와도 늦은 신호라 힘이 약한 편입니다.',
+               'CORRECTION': '반등 첫날도 아직 나오지 않았습니다.',
+               'PRESSURE': '상승 전환 신호가 약해져서 새로 사기보다 지켜볼 때입니다.'}
+    weak = (block.get('weather') or {}).get('level') in ('RED', 'YELLOW')
+    out = []
+    for (phase, head), names in groups.items():
+        text = meaning.get(phase, '')
+        if phase == 'CONFIRMED':
+            text = '신호는 나왔지만 시장 날씨가 아직 좋지 않아, 산다면 시험 매수 정도가 어울립니다.' if weak else ''
+        out.append(f"FTD 상태 · {', '.join(names)}: {head}" + (f". {text}" if text else ''))
+    return out
+
+
+def next_check(block):
+    """다음 거래일에 볼 것 한 줄. 정해진 조건과 가격만 적는다."""
+    idx = [x for x in (block.get('ftd') or {}).get('indexes', []) if x.get('status') == 'OK']
+    name = lambda x: x.get('label', x.get('symbol', '지수'))
+    waiting = [x for x in idx if x.get('phase') in ('RALLY', 'LATE')]
+    if waiting:
+        gain = (waiting[0].get('policy') or {}).get('gainPct', 1.7)
+        lows = ', '.join(f"{name(x)} {x['bottom']:,.0f}" for x in waiting if x.get('bottom'))
+        return (f"👀 다음 확인: 지수가 하루 {gain}% 이상 오르고 거래량도 전날보다 늘면 상승 전환 신호(FTD)입니다."
+                + (f" 반대로 장중에 {lows} 아래로 내려가면 이번 반등은 무효입니다." if lows else ''))
+    held = [x for x in idx if x.get('phase') in ('CONFIRMED', 'PRESSURE') and (x.get('ftd') or {}).get('low')]
+    if held:
+        lows = ', '.join(f"{name(x)} {x['ftd']['low']:,.0f}" + (f"(지금 {x['latest']['close']:,.0f})" if (x.get('latest') or {}).get('close') else '')
+                         for x in held)
+        return f"👀 다음 확인: FTD가 나온 날의 저가를 지키는지 봅니다. {lows} 아래로 마감하면 신호가 약해진 것으로 봅니다."
+    return None
+
+
+def by_industry(market, items, tell):
+    """큰 업종으로 묶어 한 줄씩. 종목이 많은 업종부터 적는다."""
+    groups = {}
+    for x in items:
+        groups.setdefault(group_of(market, x['industry']) if x.get('industry') else '업종 없음', []).append(x)
+    return [f"· {k}: " + ', '.join(tell(x) for x in v) for k, v in sorted(groups.items(), key=lambda g: -len(g[1]))]
+
+
+def rs_picks(block):
+    """(RS선만 먼저 신고가인 종목, RS선과 주가가 함께 고점인 종목). 고점에 가까운 순."""
+    ok = [x for x in (block.get('rsLeaders') or {}).get('items', [])
+          if x.get('highDistancePct') is not None and x['highDistancePct'] <= RS_PICK['maxFromHigh']
+          and (x.get('rs') or 0) >= RS_PICK['minRs'] and x.get('stage') == RS_PICK['stage']]
+    ok.sort(key=lambda x: x['highDistancePct'])
+    first = [x for x in ok if x.get('leading')]
+    both = [x for x in ok if not x.get('leading') and x.get('rsHighDaysAgo') == 0 and x['highDistancePct'] <= 1]
+    return first[:10], both[:8]
+
+
 def compose(market, block, watchlist):
     w = block.get('weather') or {}
-    lines = [f"📊 WAMO {TITLE[market]} 추세 알림 · {block.get('asOf')} 종가",
+    lines = [f"📊 WAMO {TITLE[market]} 추세 알림 · {block.get('asOf')} 종가", '',
              f"시장 날씨: {LIGHT.get(w.get('level'), '⚪')} {w.get('label', '판단 보류')}",
              w.get('advice', '')]
-    for f in w.get('factors', [])[:4]:
-        lines.append(f"· {f['text']}")
-    for idx in (block.get('ftd') or {}).get('indexes', []):
-        if idx.get('status') != 'OK':
-            continue
-        phase = idx.get('phase')
-        extra = f" (Day {idx['rally']['day']})" if phase in ('RALLY', 'LATE') and idx.get('rally') else ''
-        ev = idx.get('ftd') or {}
-        if phase == 'CONFIRMED' and ev and volume_estimate(idx, ev):
-            extra = ' (잠정 · 거래량 확정 전)'
-        lines.append(f"FTD 상태 · {idx.get('label', idx.get('symbol', '지수'))}: {FTD_PHASE.get(phase, phase)}{extra}")
+    lines.extend(weather_reasons(w))
+    lines.extend(ftd_lines(block))
+
+    industries = [x for x in ((block.get('leadership') or {}).get('industries') or {}).get('items', [])
+                  if (x.get('above50Pct') or 0) >= 50][:4]
+    if industries:
+        lines += ['', '🧭 강한 업종 (RS 순위, 절반 넘게 50일선 위)',
+                  '· ' + ', '.join(f"{x['label']} {x['rank']}위" + (f"(한 주 새 {x['rankChange5']}계단 상승)" if (x.get('rankChange5') or 0) >= 3 else '')
+                                   for x in industries)]
+
+    first, both = rs_picks(block)
+    if first:
+        lines += ['', '🚀 RS선이 주가보다 먼저 신고가를 낸 종목',
+                  'RS선은 주가를 지수로 나눈 선이라, 지수가 밀릴 때 잘 버틴 종목에서 먼저 오릅니다. 지금 바로 사라는 신호는 아니고, 주가가 고점을 넘는 날 먼저 볼 명단입니다. 숫자는 고점까지 남은 폭입니다.',
+                  *by_industry(market, first, lambda x: f"{short_name(market, x)} {x['highDistancePct']:.1f}%")]
+    if both:
+        lines += ['', '✅ RS선과 주가가 함께 고점에 온 종목',
+                  '지수보다 강하고 주가도 고점까지 올라온 종목입니다. 거래량이 늘었는지와 50일선에서 너무 멀지 않은지를 차트에서 확인하면 됩니다.',
+                  *by_industry(market, both, lambda x: short_name(market, x))]
 
     watch = watch_symbols(watchlist, market)
     if watch:
         notes = []
         for item in (block.get('sellWarnings') or {}).get('items', []):
             if item['symbol'].upper() in watch:
-                notes.append(f"⚠️ {item['name']}: {', '.join(r['label'] for r in item['reasons'])}")
+                notes.append(f"⚠️ {short_name(market, item)}: {', '.join(r['label'] for r in item['reasons'])}")
         for item in (block.get('rsLeaders') or {}).get('items', []):
             if item['symbol'].upper() in watch:
-                notes.append(f"🚀 {item['name']}: RS선 신고가" + (' (주가보다 먼저)' if item.get('leading') else ''))
+                far = f", 고점까지 {item['highDistancePct']:.1f}%" if item.get('leading') and item.get('highDistancePct') is not None else ''
+                notes.append(f"🚀 {short_name(market, item)}: RS선 신고가" + (f" (주가보다 먼저{far})" if item.get('leading') else ''))
         for item in (block.get('earnings') or {}).get('upcoming', []):
             if item['symbol'].upper() in watch and item['daysUntil'] <= 5:
-                notes.append(f"📅 {item['name']}: 실적발표 D-{item['daysUntil']} ({item['date']} {item['time']})")
-        lines.append('')
-        lines.append('⭐ 관심 종목')
-        lines.extend(notes or ['· 오늘은 특별한 신호가 없습니다.'])
-
-    leaders = [x for x in (block.get('rsLeaders') or {}).get('items', []) if x.get('leading')][:5]
-    if leaders:
-        lines.append('')
-        lines.append('🚀 RS선 선행 신고가 (지수보다 강한 종목)')
-        for x in leaders:
-            lines.append(f"· {x['name']} — 고점까지 {x['highDistancePct']:.0f}% · RS {x['rs'] or 0:.0f}")
+                notes.append(f"📅 {short_name(market, item)}: 실적발표 D-{item['daysUntil']} ({item['date']} {item['time']})")
+        lines += ['', '⭐ 관심 종목', *(notes or ['· 오늘은 특별한 신호가 없습니다.'])]
 
     strong = [x for x in (block.get('sellWarnings') or {}).get('items', []) if x.get('severity') == 'HIGH'][:5]
     if strong:
-        lines.append('')
-        lines.append('⚠️ 강한 경고 (추세가 꺾일 수 있는 종목)')
-        for x in strong:
-            lines.append(f"· {x['name']} — {', '.join(r['label'] for r in x['reasons'][:2])}")
+        lines += ['', '⚠️ 추세가 크게 꺾인 종목 (들고 있다면 손절선부터 확인)']
+        lines += [f"· {short_name(market, x)}: {', '.join(r['label'] for r in x['reasons'][:2])}" for x in strong]
 
     soon = [x for x in (block.get('earnings') or {}).get('upcoming', []) if x['daysUntil'] <= 3 and x.get('inTrend')][:6]
     if soon:
-        lines.append('')
-        lines.append('📅 3일 안에 실적발표 (추세 종목)')
-        for x in soon:
-            lines.append(f"· {x['name']} — D-{x['daysUntil']} {x['time']}")
+        lines += ['', '📅 3일 안에 실적발표 (추세 종목)']
+        lines += [f"· {short_name(market, x)}: D-{x['daysUntil']} {x['time']}" for x in soon]
 
-    lines.append('')
-    lines.append(f"자세히 보기: {site_url()}radar.html?market={market}&tab=trend")
-    text = '\n'.join(line for line in lines if line is not None)
-    return text[:4000]
+    check = next_check(block)
+    lines += ['', *([check] if check else []), f"자세히 보기: {site_url()}radar.html?market={market}&tab=trend"]
+    return '\n'.join(line for line in lines if line is not None)[:4000]
 
 
 def fresh_ftds(market, block):
