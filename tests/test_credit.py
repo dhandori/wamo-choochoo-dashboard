@@ -44,6 +44,15 @@ class CreditCardTest(unittest.TestCase):
             saved = json.loads((Path(d) / credit.HISTORY).read_text())
             self.assertEqual(saved['pending'], [list(x) for x in out['pending']])
 
+    def test_card_says_so_when_data_stopped(self):
+        """2026-12-22: 협회 사이트에 막혀 11/25 숫자가 18거래일째 그대로인데 카드에 아무 말이 없었다."""
+        hist = {'rows': rows([100.0] * 60)}
+        last = date.fromisoformat(hist['rows'][-1]['date'])
+        self.assertIsNone(credit.card(hist, today=last + timedelta(days=3))['staleNote'])
+        note = credit.card(hist, today=last + timedelta(days=27))['staleNote']
+        self.assertIn('27일 전', note)
+        self.assertIn(f'{last.month}월 {last.day}일', note)
+
     def test_unresponsive_server_stops_within_the_budget(self):
         """2026-11-30: 협회 서버가 응답하지 않아 구간마다 재시도하다 추세 계산이 17분 넘게 멈췄다."""
         calls = []
@@ -56,10 +65,10 @@ class CreditCardTest(unittest.TestCase):
                 'pending': [['2026-10-13', '2026-11-27'], ['2026-10-14', '2026-11-28']]}))
             out = credit.update_history(d, today=date(2026, 11, 30), fetch=fetch, budget=0)
             self.assertEqual(calls, [])                       # 시간 상한을 넘으면 더 묻지 않는다
-            self.assertIn(('2026-10-16', '2026-11-30'), out['pending'])
+            self.assertEqual(out['pending'], [('2026-10-13', '2026-11-30')])   # 겹친 구간은 하나로 합친다
             self.assertEqual(len(out['rows']), 600)          # 쌓인 자료는 그대로 둔다
             out = credit.update_history(d, today=date(2026, 11, 30), fetch=fetch, budget=60)
-            self.assertEqual(len(calls), 4)                   # 최근 45일 1개 + 밀린 구간 3개, 구간마다 한 번만 묻고 넘긴다
+            self.assertEqual(len(calls), 1)                   # 최근 45일과 밀린 구간이 겹치면 한 번만 묻고 넘긴다
 
 
 if __name__ == '__main__':

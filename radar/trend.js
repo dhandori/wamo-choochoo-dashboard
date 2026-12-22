@@ -106,7 +106,7 @@ export function renderWeather(container, market, onOpen) {
     container.hidden = !failed && !data;
     if (failed || data) {
       container.className = 'tr-weather level-unknown';
-      container.append(el('span', null, 'tr-dot'), el('div', '시장 날씨 자료를 준비하고 있고, 다음 자동 갱신 때 채워집니다.', 'tr-weather-text'));
+      container.append(el('span', null, 'tr-dot'), el('div', '시장 날씨 자료를 준비하고 있습니다. 다음 자동 갱신 때 채워집니다.', 'tr-weather-text'));
     }
     return;
   }
@@ -125,7 +125,7 @@ export function renderWeather(container, market, onOpen) {
   }
   const text = el('div', w.advice || '', 'tr-weather-text');
   // A late index bar never turns into a fake-index verdict; the last real one stays and says so.
-  if (b.kept) text.append(el('span', ` ⏳ 지수 자료 지연 · ${md(b.asOf)} 종가 기준 판정을 그대로 쓰고 있고, 다음 정기 확인 때 다시 계산합니다.`, 'tr-weather-kept'));
+  if (b.kept) text.append(el('span', ` ⏳ 지수 자료가 늦게 들어와서 ${md(b.asOf)} 종가로 낸 판정을 그대로 보여 줍니다. 다음 확인 때 다시 계산합니다.`, 'tr-weather-kept'));
   const chips = el('div', null, 'tr-chips');
   const dist = w.distribution || {}, br = w.breadth || {}, hl = w.highsLows || {}, idx = b.index || {};
   const score = key => (w.factors || []).find(f => f.key === key)?.score;
@@ -264,7 +264,7 @@ function indexFactorTable(w, byIdx) {
     });
     table.append(row);
   });
-  table.append(el('p', `위쪽 큰 판정(${w.label || '—'} ${w.score > 0 ? '+' : ''}${w.score ?? '—'}점)은 항목 점수를 더해 매깁니다. 지수 추세, 기울기, 분산일, 거래대금은 두 지수 가운데 나쁜 쪽 점수를 쓰고, 시장 체력과 신고가는 전체 종목으로 매긴 점수를 씁니다. 종목을 볼 때는 그 종목이 속한 시장 칸을 보세요. 시장 상황판의 ‘시장 국면’은 대표 지수가 50일·200일선 위인지만 봐서 이 판정과 다를 수 있습니다.`, 'tr-idx-note'));
+  table.append(el('p', `위쪽 큰 판정(${w.label || '—'} ${w.score > 0 ? '+' : ''}${w.score ?? '—'}점)은 항목 점수를 더해 매깁니다. 지수 추세, 기울기, 분산일, 거래대금은 두 지수 가운데 나쁜 쪽 점수를 쓰고, 시장 체력과 신고가는 전체 종목으로 매긴 점수를 씁니다. 종목을 볼 때는 그 종목이 속한 시장 칸을 봅니다. 시장 상황판의 ‘시장 국면’은 대표 지수가 50일·200일선 위인지만 봐서 이 판정과 다를 수 있습니다.`, 'tr-idx-note'));
   return table;
 }
 // 분산일 자세히: 화면 가운데 큰 팝업. 바깥·× ·Esc 로 닫는다.
@@ -286,9 +286,9 @@ function openDistDialog(summary, more, market) {
 // 이격도는 지수·종목마다 평소 크기가 달라, 자기 과거 범위 안에서 지금 자리를 함께 적는다.
 export function gapRangeText(lo, hi, pctile, days) {
   const span = days >= 250 ? '지난 1년' : `최근 ${days}거래일`;
-  const where = pctile >= 90 ? ' 과거와 견줘 많이 벌어진 편입니다.' : pctile <= 10 ? ' 과거와 견줘 많이 눌린 편입니다.' : '';
+  const where = pctile >= 90 ? ' 과거에 비해 위로 많이 벌어진 편입니다.' : pctile <= 10 ? ' 과거에 비해 많이 눌린 편입니다.' : '';
   const r1 = v => Math.round(v * 10) / 10 || 0;   // -0.0% 로 찍히지 않게
-  return `${span} 범위 ${pct(r1(lo))} ~ ${pct(r1(hi))} · 이 기간 중 ${fmt(pctile, 0)}%의 날보다 지금이 높습니다.${where}`;
+  return `${span} 동안 ${pct(r1(lo))} ~ ${pct(r1(hi))} 사이에서 움직였고, 지금보다 낮았던 날이 전체의 ${fmt(pctile, 0)}%입니다.${where}`;
 }
 function weatherDetail(b, market) {
   const w = b.weather || {}, wrap = el('section', null, 'tr-weather-detail');
@@ -319,7 +319,7 @@ function weatherDetail(b, market) {
       el('p', `기울기: 50일선 ${sl(i.ma50Slope, i.ma50Dir, 10)} · 200일선 ${sl(i.ma200Slope, i.ma200Dir, 20)}`, 'tr-slope'));
     c1.append(line);
   });
-  c1.append(help(idx.synthetic ? '지수 자료를 받지 못해 화면 속 종목의 중앙값으로 만든 대체 지수입니다.' : `가격: ${idx2 ? '두 지수 모두 50·200일선 위면 좋음, 하나라도 200일선 아래면 나쁨' : '50일선과 200일선 위에 있으면 좋음, 200일선 아래면 나쁨'}. 기울기: 50일선은 10일, 200일선은 20일 동안 얼마나 변했는지로 봅니다 (50일선 ±0.5%, 200일선 ±0.3%보다 작으면 평평). 200일선 이격도는 종가가 200일선보다 몇 % 위·아래인지입니다. 지수마다 평소 벌어지는 크기가 달라 지난 1년 범위와 함께 보여 줍니다. 참고용이라 점수에는 넣지 않았습니다.`));
+  c1.append(help(idx.synthetic ? '지수 자료를 받지 못해 화면 속 종목의 중앙값으로 만든 대체 지수입니다.' : `가격은 ${idx2 ? '두 지수가 모두 50·200일선 위에 있으면 좋음, 하나라도 200일선 아래에 있으면 나쁨' : '50일선과 200일선 위에 있으면 좋음, 200일선 아래에 있으면 나쁨'}으로 봅니다. 기울기는 50일선이 10일, 200일선이 20일 동안 얼마나 변했는지로 봅니다. 변화가 50일선은 ±0.5%, 200일선은 ±0.3%보다 작으면 평평하다고 봅니다. 200일선 이격도는 종가가 200일선보다 몇 % 위·아래인지입니다. 지수마다 평소 벌어지는 크기가 달라 지난 1년 범위와 함께 보여 줍니다. 참고용이라 점수에는 넣지 않았습니다.`));
   // Distribution days
   const dist = w.distribution || {}, c2 = el('article', null, 'tr-card');
   c2.append(el('h3', '분산일 (기관이 판 흔적)'));
@@ -338,7 +338,7 @@ function weatherDetail(b, market) {
       const c2 = more;
       if (distRows.length > 1) c2.append(el('h4', label, 'tr-dist-sub'));
       if (st) c2.append(stageLadder(st, d.count, corrHealthy, false));
-      if (d.inCorrection) c2.append(el('p', `ⓘ ${distRows.length > 1 ? label + '는 ' : ''}지금 상승 추세가 아니라 조정 중입니다. 분산일은 오르는 시장의 고점을 잡는 신호라, 이미 내린 조정장에서는 숫자가 적어도 '건강함'으로 보지 않습니다. 새 매수는 FTD(상승 전환 신호)가 나온 뒤에 하는 편이 낫습니다.`, 'tr-prelim'));
+      if (d.inCorrection) c2.append(el('p', `ⓘ ${distRows.length > 1 ? label + ': ' : ''}지금 상승 추세가 아니라 조정 중입니다. 분산일은 오르는 시장의 고점을 잡는 신호라, 이미 내린 조정장에서는 숫자가 적어도 '건강함'으로 보지 않습니다. 새 매수는 FTD(상승 전환 신호)가 나온 뒤에 하는 편이 낫습니다.`, 'tr-prelim'));
       if (d.resetOn) c2.append(el('p', `ⓘ ${md(d.resetOn)} FTD로 새 상승 추세가 시작돼, 그 전 분산일은 지우고 새로 셌습니다.`, 'tr-prelim'));
       if (d.prelim) c2.append(prelimNote(d.prelim, b.volumeSchedule));
       else if (d.confirmed) c2.append(confirmedNote(d.confirmed));
@@ -419,7 +419,7 @@ function weatherDetail(b, market) {
     [['var(--green)', `50일선 위 ${fmt(br.above50Pct, 0)}%`, ''], ['#9aacc3', `200일선 위 ${fmt(br.above200Pct, 0)}%`, 'dash']].forEach(([c, t, cls]) => { const k = el('span', null, `pc-key ${cls}`); const i = el('i'); i.style.background = c; k.append(i, el('b', t)); lg.append(k); });
     c3.append(lg);
   } else c3.append(el('p', '자료 없음'));
-  c3.append(help(`60% 넘으면 건강(초록 띠), 40% 아래면 약한 시장(붉은 띠)입니다. 지수는 오르는데 이 비율이 떨어지면 소수 대형주만 지수를 끌어올리고 있다는 뜻입니다. 최근 ${(br.series || []).length}거래일 기록이고, 차트에 손가락을 대면 그날 값이 나옵니다.`));
+  c3.append(help(`이 비율이 60%를 넘으면 건강한 시장(초록 띠), 40% 아래면 약한 시장(붉은 띠)으로 봅니다. 지수는 오르는데 이 비율이 떨어지면 대형주 몇 개가 지수를 끌어올리고 있는 것입니다. 최근 ${(br.series || []).length}거래일 기록이고, 차트에 손가락을 대면 그날 값이 나옵니다.`));
   // Highs vs lows
   const hl = w.highsLows || {}, c4 = el('article', null, 'tr-card');
   c4.append(el('h3', '신고가 vs 신저가'));
@@ -430,7 +430,7 @@ function weatherDetail(b, market) {
     [['var(--up)', '위: 신고가 종목 수'], ['var(--down)', '아래: 신저가 종목 수']].forEach(([c, t]) => { const k = el('span', null, 'pc-key'); const i = el('i'); i.style.background = c; k.append(i, el('b', t)); lg.append(k); });
     c4.append(lg);
   } else c4.append(el('p', '자료 없음'));
-  c4.append(help('1년(252거래일) 중 가장 높은 가격을 새로 쓴 종목 수와 가장 낮은 가격을 새로 쓴 종목 수를 날짜별로 비교합니다.'));
+  c4.append(help('최근 1년(252거래일) 최고가를 새로 쓴 종목과 최저가를 새로 쓴 종목이 날마다 몇 개였는지 비교합니다.'));
   grid.append(c1, c2, c3, c4);
   wrap.append(breadthCard(w.marketBreadth), factors, liquidityCard(b, market), ...(market === 'KR' ? [creditCard(b)] : market === 'US' ? [creditCardUS(b)] : []), grid, stageCard(w.stages));
   return wrap;
@@ -440,12 +440,12 @@ function weatherDetail(b, market) {
 // 마켓 브레스: 지수가 오를 때 시장 속도 건강한지 52주 신고가 비율·ADL·200일선 위 종목 비율 세 가지로 짧게 본다.
 // 자료가 아직 없는 판(병합 직후)이면 칸을 만들지 않는다.
 const MB_MEAN = {
-  nh: ['1년 최고가를 새로 쓴 종목 비중. 높을수록 주도주가 많습니다.',
-    '52주 신고가 비율: 전체 종목 가운데 오늘 장중 고가가 지난 1년 최고가를 넘은 종목의 비중입니다. 지수가 신고가인데 이 비율이 줄면 오르는 종목이 몇 개로 줄었다는 뜻입니다.'],
-  adl: ['오른 종목 수 − 내린 종목 수를 날마다 더한 선. 선이 오르면 많은 종목이 함께 오르고 있습니다.',
+  nh: ['1년 최고가를 새로 쓴 종목의 비중입니다. 높을수록 주도주가 많습니다.',
+    '52주 신고가 비율: 전체 종목 가운데 오늘 장중 고가가 지난 1년 최고가를 넘은 종목의 비중입니다. 지수가 신고가인데 이 비율이 줄면 몇몇 종목만 오르고 있는 것입니다.'],
+  adl: ['오른 종목 수 − 내린 종목 수를 날마다 더한 선입니다. 이 선이 오르면 많은 종목이 함께 오르고 있습니다.',
     'ADL(Advance-Decline Line, 등락주선): 날마다 오른 종목 수에서 내린 종목 수를 빼서 계속 더한 선입니다. 지수는 시가총액이 큰 몇 종목에 끌려가지만 ADL은 종목마다 한 표라 시장 전체 분위기를 보여 줍니다. 지수는 신고가인데 ADL이 꺾이면 대표적인 하락 전 경고로 봅니다. 숫자는 최근 20거래일 동안 ADL이 얼마나 움직였는지입니다.'],
-  a200: ['장기 상승 추세(200일선 위)에 있는 종목 비중. 50% 아래면 약한 시장입니다.',
-    '200일선 위 종목 비율: 종가가 200일 이동평균선 위에 있는 종목의 비중입니다. 큰 추세 안에 있는 종목이 얼마나 되는지 보여 주며, 지수가 오르는데 이 비율이 떨어지면 오르는 종목이 넓게 퍼지지 않았다는 뜻입니다.'],
+  a200: ['장기 상승 추세(200일선 위)에 있는 종목의 비중입니다. 50% 아래면 약한 시장입니다.',
+    '200일선 위 종목 비율: 종가가 200일 이동평균선 위에 있는 종목의 비중입니다. 큰 추세 안에 있는 종목이 얼마나 되는지 보여 주며, 지수가 오르는데 이 비율이 떨어지면 상승세가 여러 종목으로 퍼지지 못한 것입니다.'],
 };
 // 누르거나(휴대폰) 마우스를 올리면(PC) 레이더 공통 용어 팝업으로 뜻이 나온다(2026-11-28 사용자 지적: title 말풍선은 눌러도 안 뜸)
 addTerms({
@@ -619,7 +619,7 @@ function volumeChart(series) {
 const STAGE_TONE = { HEALTHY: 'good', CAUTION: 'mid', WARNING: 'warn', DANGER: 'bad' };
 function stageHead(st, count, corrHealthy = false) {
   const head = el('p', null, `tr-stage-now ${corrHealthy ? 'mid' : STAGE_TONE[st.key]}`);
-  head.append(el('b', `지금 ${count}번 · ${corrHealthy ? '조정 중' : st.label}`), el('span', corrHealthy ? '대응: 분산일은 적지만 조정 중이라 새 매수는 FTD를 기다립니다' : `대응: ${st.action}`));
+  head.append(el('b', `지금 ${count}번 · ${corrHealthy ? '조정 중' : st.label}`), el('span', corrHealthy ? '분산일은 적지만 조정 중이라 새 매수는 FTD가 나온 뒤에 합니다' : st.action));
   return head;
 }
 function stageLadder(st, count, corrHealthy = false, withHead = true) {
@@ -632,7 +632,7 @@ function stageLadder(st, count, corrHealthy = false, withHead = true) {
     cell.append(el('b', x.range), el('strong', x.label), el('span', x.action));
     ladder.append(cell);
   });
-  box.append(ladder, el('p', '절대 기준이 아니라 가이드라인입니다. 숫자가 쌓였다고 바로 전량 매도하라는 뜻은 아니고, 보유 종목에서도 매도 신호가 함께 나오는지 확인한 뒤 판단하는 편이 낫습니다.', 'tr-help'));
+  box.append(ladder, el('p', '꼭 지켜야 하는 기준은 아니고 참고선입니다. 숫자가 쌓였다고 바로 다 팔기보다, 보유 종목에서도 매도 신호가 같이 나오는지 확인하고 판단하는 편이 낫습니다.', 'tr-help'));
   return box;
 }
 // 보조 신호: 올랐는데 거래량이 줄어든 날 (분산일로 세지는 않음)
@@ -645,7 +645,7 @@ function thinRallyLine(t) {
 }
 function prelimNote(p, sched) {
   const when = sched ? ' 저녁 6시 10분에 확정 값으로 다시 계산합니다.' : ' 확정되면 다시 계산합니다.';
-  return el('p', `ⓘ ${md(p.date)} 거래량은 아직 확정 전입니다. 전날 거래량이 확정되며 ${fmt(p.scale, 2)}배로 늘어난 만큼 이날도 늘려 잡아 비교했습니다.${when}`, 'tr-prelim');
+  return el('p', `ⓘ ${md(p.date)} 거래량은 아직 확정 전입니다. 전날 거래량이 확정되면서 ${fmt(p.scale, 2)}배로 늘어서, 이날 거래량도 그만큼 늘려 잡고 비교했습니다.${when}`, 'tr-prelim');
 }
 function confirmedNote(c) {
   return el('p', `✓ ${md(c.date)} 거래량은 확정 값입니다 (처음 나온 값의 ${fmt(c.scale, 2)}배). 확정 값으로 다시 계산했습니다.`, 'tr-prelim ok');
@@ -734,7 +734,7 @@ function liquidityCard(b, market) {
     const t1 = el('div', null, `lq-tile ${udTone}`);
     t1.append(el('span', '상승 ÷ 하락 거래대금 · 화면 속 종목', 'lq-tile-label'), el('strong', isNum(ud.today) ? `${fmt(ud.today, 2)}배` : '—'),
       el('small', `오늘 · 최근 10일 평균 ${isNum(ud.avg10) ? fmt(ud.avg10, 2) + '배' : '—'} · 돈 들어온 날 ${ud.inflowDays10}/10 · ${g.members}종목`),
-      el('p', '오른 종목에 몰린 돈을 내린 종목에 몰린 돈으로 나눈 값으로, 1보다 크면 돈이 들어온 날입니다. 지수는 오르는데 계속 1 아래면 소수 대형주만 지수를 끌어올리고 있다는 뜻입니다.'));
+      el('p', '오른 종목에 몰린 돈을 내린 종목에 몰린 돈으로 나눈 값으로, 1보다 크면 돈이 들어온 날입니다. 지수는 오르는데 계속 1 아래면 대형주 몇 개가 지수를 끌어올리고 있는 것입니다.'));
     tiles.append(t1);
   }
   if (g.sellingClimax) {
@@ -756,8 +756,8 @@ function liquidityCard(b, market) {
       items.slice(0, 5).forEach(it => {
         const row = el('div', null, 'lq-flow-row');
         const mark = it.flow === 'IN' ? ' 💰' : it.flow === 'OUT' ? ' ⬇' : '';
-        row.append(el('span', `${it.name}${mark}`, 'lq-flow-name'), el('span', `${it.shareChangePp > 0 ? '+' : ''}${fmt(it.shareChangePp, 1)}%p`, 'lq-flow-delta'), el('span', `비중 ${fmt(it.sharePct, 1)}%`, 'lq-flow-share'), el('span', `5일 ${pct(it.return5d)}`, tone(it.return5d)));
-        row.title = `${it.name}${it.flow === 'IN' ? ' · 돈 몰림(5일·20일 비중과 20일 가격이 모두 위)' : it.flow === 'OUT' ? ' · 돈 빠짐(5일·20일 비중과 20일 가격이 모두 아래)' : ''}${it.share20ChangePp != null ? ` · 20일 비중 ${it.share20ChangePp > 0 ? '+' : ''}${fmt(it.share20ChangePp, 1)}%p · 20일 ${pct(it.return20d)}` : ''}`;
+        row.append(el('span', `${it.label || it.name}${mark}`, 'lq-flow-name'), el('span', `${it.shareChangePp > 0 ? '+' : ''}${fmt(it.shareChangePp, 1)}%p`, 'lq-flow-delta'), el('span', `비중 ${fmt(it.sharePct, 1)}%`, 'lq-flow-share'), el('span', `5일 ${pct(it.return5d)}`, tone(it.return5d)));
+        row.title = `${it.label || it.name}${it.flow === 'IN' ? ' · 돈 몰림(5일·20일 비중과 20일 가격이 모두 위)' : it.flow === 'OUT' ? ' · 돈 빠짐(5일·20일 비중과 20일 가격이 모두 아래)' : ''}${it.share20ChangePp != null ? ` · 20일 비중 ${it.share20ChangePp > 0 ? '+' : ''}${fmt(it.share20ChangePp, 1)}%p · 20일 ${pct(it.return20d)}` : ''}`;
         c.append(row);
       });
       return c;
@@ -824,6 +824,7 @@ function creditCard(b) {
   const c = b.credit, card = el('article', null, 'tr-card lq-card cr-card');
   card.append(el('h3', '신용잔고와 반대매매 (빚투가 얼마나 쌓였고, 얼마나 강제로 팔렸나)'));
   if (!c || c.status !== 'OK') { card.append(el('p', c?.note || '신용잔고·반대매매 자료는 다음 자동 갱신 때 채워집니다.', 'tr-help')); return card; }
+  if (c.staleNote) card.append(el('p', `⚠ ${c.staleNote}`, 'tr-help cr-stale'));
   const L = c.latest || {}, peak = c.creditPeak;
   const chips = el('div', null, 'cr-chips');
   const chip = (title, value, sub, cls = '') => { const d = el('div', null, `cr-chip ${cls}`); d.append(el('span', title), el('strong', value), el('small', sub)); chips.append(d); };
@@ -935,7 +936,7 @@ function creditCardUS(b) {
   const lg = el('div', null, 'pc-legend small');
   [['cr-key-credit', '신용융자 잔고 (월말, 조 달러, 오른쪽)'], ['cr-key-bar', 'S&P 500 하루 하락폭 (왼쪽)'], ['cr-key-spike', `투매일 (${c.dropPct}% 이하 + 거래량 20일 평균의 ${c.volRatio}배 이상)`], ['cr-key-kospi', 'S&P 500 (겹쳐 보기, 눈금 없음)']].forEach(([cls, t]) => { const k = el('span', null, `pc-key ${cls}`); k.append(el('i'), el('b', t)); lg.append(k); });
   card.append(tools, lg, holder, readout);
-  card.append(help('신용융자는 증권사에서 돈을 빌려 산 주식(빚투)의 잔고입니다. 미국은 반대매매(빚을 못 갚아 증권사가 강제로 판 금액)를 공개하지 않아서, 지수가 하루 2% 넘게 빠지면서 거래량이 평소보다 크게 늘어난 날을 투매일로 표시했습니다. 빚이 많이 쌓인 상태(1년 전보다 30% 넘게 증가)에서 투매일이 몰리면 강제 매도가 매도를 부르는 흐름을 조심해야 합니다.'));
+  card.append(help('신용융자는 증권사에서 돈을 빌려 산 주식(빚투)의 잔고입니다. 미국은 반대매매(빚을 못 갚아 증권사가 강제로 판 금액)를 공개하지 않아서, 지수가 하루 2% 넘게 빠지면서 거래량이 평소보다 크게 늘어난 날을 투매일로 표시했습니다. 빚이 많이 쌓인 상태(1년 전보다 30% 넘게 증가)에서 투매일이 몰리면 강제 매도가 또 다른 매도를 부를 수 있어 조심해야 합니다.'));
   card.append(el('p', `자료: ${c.source} · ${c.note}`, 'tr-help cr-source'));
   draw();
   return card;
@@ -967,7 +968,7 @@ function emptyBox(text) { return el('div', text, 'empty'); }
 
 function rsSection(b, openStock) {
   const r = b.rsLeaders || {}, wrap = el('div');
-  wrap.append(help((r.note || '') + ' 최근 5거래일 안에 RS선 신고가를 찍은 종목이고, 표시의 "오늘/며칠 전"이 그 날짜입니다.'));
+  wrap.append(help((r.note || '') + ' 최근 5거래일 안에 RS선 신고가를 찍은 종목만 모았고, "오늘"이나 "며칠 전"은 신고가를 찍은 날입니다.'));
   const items = r.items || [];
   if (!items.length) return wrap.append(emptyBox('오늘은 RS선 신고가 종목이 없습니다.')), wrap;
   const list = el('div', null, 'tr-list');
@@ -1041,7 +1042,7 @@ function earningsSection(b, openStock) {
 function scoreSection(b, openStock) {
   const sc = b.scorecard || {}, wrap = el('div');
   wrap.append(help(sc.note || ''));
-  if (sc.status !== 'OK') return wrap.append(emptyBox('아직 기록된 신호가 없고, 신호는 매일 자동으로 쌓입니다.')), wrap;
+  if (sc.status !== 'OK') return wrap.append(emptyBox('아직 기록된 신호가 없습니다. 신호는 매일 자동으로 쌓입니다.')), wrap;
   wrap.append(el('p', `${sc.since}부터 신호 ${sc.eventCount}건 기록 · 5·20·60거래일이 지나야 해당 칸이 채워집니다.`, 'tr-sub'));
   const grid = el('div', null, 'tr-score-grid');
   Object.entries(sc.signals || {}).forEach(([key, s]) => {

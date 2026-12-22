@@ -50,7 +50,7 @@ function reasonBox(s){
   if(isFtd){
     title='FTD인 이유';
     lines.push(dayOneText(r));
-    lines.push(`그 뒤로 장중에 Day 1 저가(${num(r?.low,2)}) 아래로 한 번도 내려가지 않아 반등 시도가 이어졌고, ${md(f.date)}(반등 Day ${f.rallyDay})에 지수가 ${pct(f.changePct)} 오르면서 거래량도 전일의 ${num(f.volumeRatio,2)}배로 늘었습니다. Day 4 이후, +1.7% 이상, 거래량 증가라는 세 조건을 모두 채워 FTD로 셉니다.`);
+    lines.push(`그 뒤로 장중에 Day 1 저가(${num(r?.low,2)}) 아래로 한 번도 내려가지 않아 반등 시도가 이어졌고, ${md(f.date)}(반등 Day ${f.rallyDay})에 지수가 ${num(f.changePct)}% 오르면서 거래량도 전일의 ${num(f.volumeRatio,2)}배로 늘었습니다. Day 4 이후, +1.7% 이상, 거래량 증가라는 세 조건을 모두 채워 FTD로 셉니다.`);
     if(f.late)lines.push(`다만 Day 8 이후에 나온 늦은 FTD라 힘이 약한 신호로 봅니다.`);
     if(f.date===s.asOf&&volEstimated(s))lines.push(`오늘 거래량은 아직 확정 전 추정값이라, 확정치가 전일보다 적게 나오면 FTD가 취소될 수 있습니다.`);
     if(s.phase==='PRESSURE')lines.push(`지금은 FTD 뒤 경고가 켜져 있어 아직 무효는 아니지만 힘이 빠지고 있습니다.`);
@@ -87,9 +87,9 @@ function reasonBox(s){
   if(alt){
     const ar=alt.rally,af=alt.ftd;
     let t='참고: 거래량을 반영하지 않으면 판정이 달라집니다. ';
-    if(ar&&ar.kind==='REVERSAL')t+=`핑크 랠리 데이는 하락장에서 장중 새 저점을 찍은 뒤 내려 마감했어도 종가가 그날 고가·저가 사이 위쪽 절반에 있는 날인데, ${md(ar.date)}에는 종가가 ${typeof ar.closePos==='number'?`아래에서 ${num(ar.closePos,0)}% 높이`:'위쪽 절반'}에 있었으니 핑크 랠리 데이이고, 이날이 Day 1이 됩니다. `;
+    if(ar&&ar.kind==='REVERSAL')t+=`${md(ar.date)}에는 장중에 새 저점을 찍고 내린 채 마감했지만, 종가가 그날 고가와 저가 사이의 위쪽 절반${typeof ar.closePos==='number'?`(아래에서 ${num(ar.closePos,0)}% 높이)`:''}에 있었습니다. 하락장에서 이런 날을 핑크 Day 1이라고 부르고, 거래량을 빼고 보면 이날이 Day 1이 됩니다. `;
     else if(ar)t+=dayOneText(ar,false)+' ';
-    if(af)t+=`그 뒤 장중에 Day 1 저가(${num(ar?.low,2)}) 아래로 내려가지 않았고, ${md(af.date)}(반등 Day ${af.rallyDay})에 ${pct(af.changePct)} 오르면서 거래량도 전일의 ${num(af.volumeRatio,2)}배로 늘어 FTD가 됩니다.`;
+    if(af)t+=`그 뒤 장중에 Day 1 저가(${num(ar?.low,2)}) 아래로 내려가지 않았고, ${md(af.date)}(반등 Day ${af.rallyDay})에 ${num(af.changePct)}% 오르면서 거래량도 전일의 ${num(af.volumeRatio,2)}배로 늘어 FTD가 됩니다.`;
     else if(ar)t+=`그래도 지금은 반등 Day ${ar.day}라 아직 FTD가 아닙니다.`;
     else t+=`그 경우 지금은 ${PHASE_SHORT[alt.phase]||alt.phase} 단계입니다.`;
     box.append(n('p',t,'ftd-reason-alt'));
@@ -105,7 +105,7 @@ function darenWhy(c,pol){
   const ema=`21EMA(${num(c.ema21,2)})`;
   if(!c.aboveEma)return `종가 ${num(c.close,2)}가 ${ema} 아래라 데런식 기준 미달입니다.`;
   if(c.position<0)return `종가는 ${ema} 위지만 장중 저가 ${num(c.low,2)}가 21EMA 아래로 내려가 위치값이 ${num(c.position,2)}입니다. 0.5에 못 미쳐 경계 구간으로 봅니다.`;
-  if(c.position<pol.momentumMin)return `종가가 ${ema} 위이고 위치값이 ${num(c.position,2)}입니다. 0~0.5는 방향이 아직 서지 않은 경계 구간입니다.`;
+  if(c.position<pol.momentumMin)return `종가가 ${ema} 위이고 위치값이 ${num(c.position,2)}입니다. 0.5에 못 미쳐 경계 구간으로 봅니다.`;
   return `종가가 ${ema} 위이고 위치값이 ${num(c.position,2)}로 0.5를 넘어 모멘텀 구간입니다.`;
 }
 function darenCase(title,c,pol,sub){
@@ -124,7 +124,7 @@ function darenBox(s){
   const d=s.daren;if(!d||!d.policy)return null;
   const pol=d.policy,box=n('section',null,'ftd-daren');
   box.append(n('h4','데런식 기준 · 21EMA 위치로 FTD 다시 보기'));
-  box.append(n('p','참고용 칸입니다. 위 FTD 판정·단계·품질 점수는 이 결과로 바꾸지 않습니다. 종가가 21EMA 아래면 미달, 위치값 0~0.5는 경계 구간, 0.5 이상이면 충족으로 봅니다.','ftd-daren-lead'));
+  box.append(n('p','참고용 칸입니다. 위 FTD 판정·단계·품질 점수는 이 결과로 바꾸지 않습니다. 종가가 21EMA 아래면 미달입니다. 종가가 21EMA 위일 때는 위치값이 0.5 이상이면 충족, 그보다 낮으면 경계 구간으로 봅니다.','ftd-daren-lead'));
   const f=d.ftd;
   if(f)box.append(darenCase(`${md(f.date)} FTD`,f,pol,`${DAREN_ORIGIN[f.origin]||'최근 FTD'}${f.rallyDay?` · 반등 Day ${f.rallyDay}`:''}${typeof f.changePct==='number'?` · 당일 ${pct(f.changePct)}`:''}`));
   else box.append(n('p','이력 안에 데런식 기준으로 볼 FTD가 없습니다.'));
@@ -254,7 +254,7 @@ export function renderFTD(container,market,block,{expected,failed=false,openLead
   container.append(flow(s,fresh));
   const panel=n('section',null,`ftd-panel ftd-${fresh?s.phase.toLowerCase():'unavailable'}`);
   const head=n('div',null,'ftd-panel-head'),title=n('div');title.append(n('div',s.label,'eyebrow'),n('h3',fresh?(weakFtd(s)?'FTD 나옴 · 신뢰도 낮음':phaseName(s)):'현재 판단 보류'),n('p',fresh?phaseNote(s):(s.status==='STALE'?`${s.asOf} 기준 과거 상태: ${PHASES[s.phase]}`:NOTE.UNAVAILABLE)));head.append(title);panel.append(head);
-  if(fresh&&(weakFtd(s)||(s.ftd&&s.ftd.date===s.asOf&&volEstimated(s)))){const c=n('div',null,'ftd-caution');c.append(n('strong','⚠ 이 FTD는 조심해서 보세요'));
+  if(fresh&&(weakFtd(s)||(s.ftd&&s.ftd.date===s.asOf&&volEstimated(s)))){const c=n('div',null,'ftd-caution');c.append(n('strong','⚠ 이 FTD는 조심해서 봐야 합니다'));
     if(s.ftd&&s.ftd.date===s.asOf&&volEstimated(s))c.append(n('p',`오늘 거래량은 아직 확정 전입니다. 지금 ${num(s.ftd.volumeRatio,2)}배는 추정값이라, 내일 거래량이 확정되면 FTD가 취소될 수 있습니다.`));
     panel.append(c);}
   if(fresh&&s.warnings?.length){const warn=n('div',null,'ftd-warnings');warn.append(n('strong','⚠ 지금 켜진 경고'));

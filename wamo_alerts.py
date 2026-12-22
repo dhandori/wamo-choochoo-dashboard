@@ -80,7 +80,7 @@ def compose(market, block, watchlist):
                 notes.append(f"📅 {item['name']}: 실적발표 D-{item['daysUntil']} ({item['date']} {item['time']})")
         lines.append('')
         lines.append('⭐ 관심 종목')
-        lines.extend(notes or ['· 오늘은 특별한 신호가 없어요.'])
+        lines.extend(notes or ['· 오늘은 특별한 신호가 없습니다.'])
 
     leaders = [x for x in (block.get('rsLeaders') or {}).get('items', []) if x.get('leading')][:5]
     if leaders:
@@ -143,21 +143,21 @@ def compose_ftd(market, idx, ev):
     if est:
         raw, scale = est
         lines = [f"🟠 잠정 FTD · {TITLE.get(market, market)} {name} · {ev['date']} 종가 (거래량 확정 전)",
-                 f"반등 {ev.get('rallyDay')}일째에 {ev.get('changePct', 0):+.2f}% 올랐어요. 상승 조건은 채웠어요.",
-                 f"거래량은 아직 확정 전이에요. 지금 숫자는 전일의 {raw:.2f}배라 전일보다 많지 않아요. "
-                 f"전날 거래량이 확정되며 늘어난 비율({scale:.2f}배)만큼 늘면 전일의 {ev.get('volumeRatio', 0):.2f}배가 돼요.",
-                 '거래량이 확정되면 FTD가 맞는지 다시 알려 드려요.']
+                 f"반등 {ev.get('rallyDay')}일째에 {ev.get('changePct', 0):.2f}% 올라 상승률 조건은 채웠습니다.",
+                 f"거래량은 아직 확정 전이고, 지금 숫자로는 전일의 {raw:.2f}배라 전일보다 많지 않습니다. "
+                 f"전날 거래량이 확정되며 늘어난 비율({scale:.2f}배)만큼 오늘도 늘면 전일의 {ev.get('volumeRatio', 0):.2f}배가 됩니다.",
+                 '거래량이 확정되면 FTD가 맞는지 다시 알려 드리겠습니다.']
     else:
         lines = [f"🚨 FTD 발생 · {TITLE.get(market, market)} {name} · {ev['date']} 종가",
-                 f"반등 {ev.get('rallyDay')}일째에 {ev.get('changePct', 0):+.2f}% 상승, 거래량은 전일의 {ev.get('volumeRatio', 0):.2f}배예요."]
+                 f"반등 {ev.get('rallyDay')}일째에 {ev.get('changePct', 0):.2f}% 올랐고, 거래량은 전일의 {ev.get('volumeRatio', 0):.2f}배였습니다."]
     if ev.get('volumeVsAvg'):
         lines.append(f"50일 평균 거래량의 {ev['volumeVsAvg']:.2f}배")
     lines.append(f"신호 품질 {q}/3" + (" · 늦은 FTD(반등 8일째 이후)" if ev.get('late') else ''))
     lines.append('')
-    lines.append('하락장이 끝나고 상승으로 바뀔 수 있다는 첫 신호예요. 보통은 총자금 10% 이내 시험 매수부터 해요.')
+    lines.append('하락장이 끝나고 오름세로 돌아설 수 있다는 첫 신호입니다. 보통은 총자금 10% 안에서 시험 매수부터 합니다.')
     if ev.get('low'):
-        lines.append(f"FTD 당일 저가 {ev['low']:,.2f} 아래로 마감하면 신호가 약해진 거예요.")
-    lines.append('WAMO 고정 규칙에 따른 참고 신호이고, 상승을 보장하지 않아요.')
+        lines.append(f"FTD 당일 저가 {ev['low']:,.2f} 아래로 마감하면 신호가 약해진 것으로 봅니다.")
+    lines.append('WAMO 고정 규칙으로 잡은 참고 신호이고, 주가가 오른다고 보장하지는 않습니다.')
     lines.append('')
     lines.append(f"자세히 보기: {site_url()}radar.html?market={market}&tab=ftd")
     return '\n'.join(lines)[:4000]
@@ -183,14 +183,14 @@ def ftd_followups(market, block, sent_keys, provisional, closed):
             if ev is None:
                 out.append((key, 'withdrawn', '\n'.join([
                     f"↩️ FTD 취소 · {TITLE.get(market, market)} {name} · {day}",
-                    f"{day[5:].replace('-', '/')}에 보낸 FTD 알림을 거둬들여요. 다시 계산해 보니 이 날은 FTD 조건을 채우지 못했어요(거래량 확정 또는 판정 기준 변경).",
-                    '아직 반등 시도 중이에요. 다음 FTD를 기다려요.',
+                    f"{day[5:].replace('-', '/')}에 보낸 FTD 알림을 취소합니다. 다시 계산해 보니 이날은 FTD 조건을 채우지 못했습니다(거래량 확정 또는 판정 기준 변경).",
+                    '아직 반등 시도 중이라 다음 FTD를 기다려야 합니다.',
                     '',
                     f"자세히 보기: {site_url()}radar.html?market={market}&tab=ftd"])[:4000]))
             elif ev is not None and key in provisional and not volume_estimate(idx, ev):
                 out.append((key, 'confirmed', '\n'.join([
                     f"✅ FTD 확정 · {TITLE.get(market, market)} {name} · {day}",
-                    f"거래량이 확정됐어요. {day[5:].replace('-', '/')} 거래량은 전일의 {ev.get('volumeRatio', 0):.2f}배로, 잠정으로 알려 드린 FTD가 맞아요.",
+                    f"거래량이 확정됐습니다. {day[5:].replace('-', '/')} 거래량은 전일의 {ev.get('volumeRatio', 0):.2f}배로, 잠정으로 알려 드린 FTD가 맞습니다.",
                     '',
                     f"자세히 보기: {site_url()}radar.html?market={market}&tab=ftd"])[:4000]))
     return out

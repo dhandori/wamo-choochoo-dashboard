@@ -13,6 +13,16 @@ class PinnedUniverseTests(unittest.TestCase):
         self.assertEqual(len(us.select_price_candidates(listed, limit=2, pinned=('FLNC',))), 2)
         self.assertEqual(len(us.select_price_candidates(listed[1:], limit=5, pinned=('FLNC',))), 2)
 
+    def test_aerospace_and_space_names_are_not_spacs(self):
+        """2026-12-22: 'SPAC' 글자만 찾아 GE·하우멧·스페이스X 가 통째로 빠져 있었다."""
+        for sym, name in (('GE', 'GE Aerospace Common Stock'), ('HWM', 'Howmet Aerospace Inc. Common Stock'),
+                          ('SPCX', 'Space Exploration Technologies Corp. Class A Common Stock'),
+                          ('EXR', 'Extra Space Storage Inc Common Stock'), ('BTSG', 'BrightSpring Health Services, Inc. Common Stock')):
+            self.assertFalse(us._is_excluded_security(sym, name), name)
+        for sym, name in (('ABCD', 'Alpha SPAC Corp Common Stock'), ('ABCR', 'Alpha Holdings Rights'), ('XYZ', 'Beta Acquisition Corp Class A'),
+                          ('QQQ', 'Invesco QQQ Trust ETF')):
+            self.assertTrue(us._is_excluded_security(sym, name), name)
+
 
 if __name__ == '__main__':
     unittest.main()

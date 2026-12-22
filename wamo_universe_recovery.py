@@ -47,7 +47,7 @@ def load_universe(primary, previous, market, now=None):
             raise ValueError('missing cached identities')
     except (TypeError,ValueError,AttributeError):
         raise RuntimeError('종목 목록 연결 실패 · 사용 가능한 최근 검증 목록 없음') from None
-    warning = f'종목 목록 연결 지연 · {cached_date} 검증 종목 {len(rows)}개로 새 가격 조회 · 신규 편입 종목 제외'
+    warning = f'종목 목록을 새로 받지 못해 {cached_date}에 확인한 {len(rows)}종목으로 가격을 받았습니다. 그 뒤에 새로 들어온 종목은 빠져 있습니다.'
     print(warning,flush=True)
     return rows, 0, {'status':'CACHED_UNIVERSE','asOf':cached_date,'count':len(rows),
                      'scope':'이전 정밀계산 종목군','warning':warning,'failureType':cause}

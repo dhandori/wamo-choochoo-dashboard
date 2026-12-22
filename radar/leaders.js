@@ -34,7 +34,7 @@ const mapLines = (t, k) => {
 const EMERGENCE = {
   CONFIRMED: ['출현 확인', 'good', 'FTD 뒤 10거래일 안에 신고가를 뚫은 선도주가 기준 수를 넘었습니다. 상승장이 진짜일 가능성이 커져서 비중을 늘릴지 따져 봐도 됩니다.'],
   WATCHING: ['확인 중', 'mid', 'FTD 뒤 10거래일이 아직 지나지 않았습니다. 신고가를 뚫는 선도주 수를 매일 세고 있습니다.'],
-  WEAK: ['선도주 부족', 'bad', 'FTD 뒤 10거래일이 지났는데 신고가를 뚫은 선도주가 기준보다 적습니다. FTD를 믿기 어렵다는 뜻이라 총자금 10% 이내 원칙을 지킵니다.'],
+  WEAK: ['선도주 부족', 'bad', 'FTD 뒤 10거래일이 지났는데 신고가를 뚫은 선도주가 기준보다 적습니다. FTD를 믿기 어려우니 총자금 10% 이내 원칙을 지킵니다.'],
   NO_FTD: ['FTD 없음', 'none', '지금 살아 있는 FTD가 없어서 "출현" 판정은 하지 않습니다. 아래 숫자는 최근 10거래일 신고가 돌파 수(참고용)입니다.'],
 };
 
@@ -475,9 +475,9 @@ function leaderCard(L, openStock, rerender, no, market) {
 
 
 const PHASE_BANNER = {
-  WAIT: ['FTD 전 · 준비하는 때', 'mid', '시장은 아직 바닥을 확인하지 못했습니다. 지금은 살 때가 아니고, 지수보다 먼저 강해지는 업종을 찾아 워치리스트를 만들어 둡니다. FTD가 나오면 이 목록부터 봅니다.'],
-  FTD: ['FTD 나옴 · 선도주를 확인하는 때', 'good', 'FTD가 나왔습니다. 미리 준비한 업종의 종목이 실제로 거래량을 싣고 신고가를 뚫는지 확인합니다. 뚫는 종목이 많아야 진짜 상승장입니다.'],
-  UPTREND: ['상승장 · 선도업종이 버티는지 보는 때', 'none', '지수가 크게 빠진 상태가 아닙니다. 선도업종이 계속 강한지, 다음으로 올라오는 업종(워치리스트)이 무엇인지 봅니다.'],
+  WAIT: ['FTD 전 · 준비할 때', 'mid', '시장은 아직 바닥을 확인하지 못했습니다. 지금은 살 때가 아니고, 지수보다 먼저 강해지는 업종을 찾아 워치리스트를 만들어 둡니다. FTD가 나오면 이 목록부터 봅니다.'],
+  FTD: ['FTD 나옴 · 선도주를 확인할 때', 'good', 'FTD가 나왔습니다. 미리 준비한 업종의 종목이 실제로 거래량을 싣고 신고가를 뚫는지 확인합니다. 뚫는 종목이 많아야 진짜 상승장입니다.'],
+  UPTREND: ['상승장 · 선도업종이 버티는지 볼 때', 'none', '지수가 크게 빠진 상태가 아닙니다. 선도업종이 계속 강한지, 다음으로 올라오는 업종(워치리스트)이 무엇인지 봅니다.'],
   UNKNOWN: ['시장 상태 판단 보류', 'none', 'FTD 판정 자료가 없어 시장 상태를 정하지 않았습니다. 아래 숫자는 그대로 볼 수 있습니다.'],
 };
 const PHASE_WORD = { OUTSIDE: '하락장 아님', CORRECTION: '하락장', RALLY: '반등 시도', LATE: '반등 시도(늦은 구간)', CONFIRMED: 'FTD 나옴', PRESSURE: 'FTD 흔들림' };
@@ -641,7 +641,7 @@ function watchCard(L, openStock, rerender, no, flow = new Map(), market = 'KR') 
   card.append(strong);
 
   const items = ind.watchlist || [];
-  if (!items.length) card.append(n('div', '준비도 4점 이상인 업종이 아직 없는데, 시장이 약할 때는 이런 일이 흔합니다. 아래 체크리스트 표에서 3점짜리 업종을 확인해 보세요.', 'ld-empty'));
+  if (!items.length) card.append(n('div', '아직 준비도 4점 이상인 업종이 없습니다. 시장이 약할 때는 흔한 일이니, 아래 체크리스트 표에서 3점짜리 업종을 먼저 봅니다.', 'ld-empty'));
   else {
     const table = n('div', null, 'ld-table ld-watch-table');
     table.append(headRow([[null, '업종 · 매수 후보', 'c-name'], ['watchScore', '준비도', 'c-score'], ['industryRs', 'RS'], ['rankChange', '1개월'], ['newHighs', '신고가'], ['above50', '50일선 위'], ['growthBack', '실적'], [null, '①~⑥', 'c-q']]));
@@ -754,11 +754,11 @@ export function renderLeaders(container, market, block, { openStock, openFTD, st
   const rules = n('details', null, 'ftd-rules'); rules.append(n('summary', '판정 기준·데이터 범위'));
   const pol = L.policy || {};
   rules.append(
-    n('p', `기준일 ${L.asOf || '—'} · 분석 대상 ${L.universe ?? '—'}종목 (와모 스크리닝 목록 안에서 비교한 것이며 시장 전체가 아닙니다).`),
-    n('p', `선도주: RS(오닐 방식) ${pol.rsMin} 이상, 52주 고점 ${pol.highDistanceMax}% 이내, Stage 2, 유동성(${({US:'시총 10억 달러 이상',KR:'20일 평균 거래대금 50억 원 이상',JP:'20일 평균 거래대금 5억 엔 이상',TW:'20일 평균 거래대금 1억 대만달러 이상'})[market]}). 핵심 선도주는 RS ${pol.rsCore} 이상.`),
-    n('p', `선도주 출현: FTD 뒤 ${pol.emergenceWindow}거래일 안에 RS ${pol.rsMin} 이상 종목이 52주 최고 종가를 50일 평균 ${pol.breakoutVolume}배 이상 거래량으로 돌파한 수. 기준 ${pol.emergenceMin?.[market] ?? pol.emergenceMin?.KR}종목 (와모 기본값).`),
-    n('p', `업종: 구성 ${pol.industryMinMembers}종목 이상인 업종만. 업종 RS는 구성 종목 RS 원점수의 중간값으로 업종끼리 순위를 매긴 값입니다. 분류는 가격 화면의 산업 분류를 그대로 씁니다.`),
-    n('p', `FTD 대기 워치리스트: 선도업종이 아닌 업종 중 6문항(${(L.watchChecks || []).map(c => c.label).join(', ')}) 가운데 ${pol.watchScoreMin}개 이상을 채운 업종. 문항별 숫자 기준은 워치리스트 카드의 "6가지 질문" 상자에 있습니다(와모 기본값).`),
+    n('p', `기준일 ${L.asOf || '—'} · 분석 대상 ${L.universe ?? '—'}종목입니다. 시장 전체가 아니라 와모 스크리닝 목록 안에서 비교합니다.`),
+    n('p', `선도주는 RS(오닐 방식) ${pol.rsMin} 이상, 52주 고점 ${pol.highDistanceMax}% 이내, Stage 2, 유동성(${({US:'시총 10억 달러 이상',KR:'20일 평균 거래대금 50억 원 이상',JP:'20일 평균 거래대금 5억 엔 이상',TW:'20일 평균 거래대금 1억 대만달러 이상'})[market]})을 모두 채운 종목입니다. 핵심 선도주는 RS가 ${pol.rsCore} 이상입니다.`),
+    n('p', `선도주 출현은 FTD 뒤 ${pol.emergenceWindow}거래일 안에 RS ${pol.rsMin} 이상 종목 가운데 몇 개가 52주 최고 종가를 50일 평균 ${pol.breakoutVolume}배 이상 거래량으로 돌파했는지로 판정합니다. 기준은 ${pol.emergenceMin?.[market] ?? pol.emergenceMin?.KR}종목입니다(와모 기본값).`),
+    n('p', `업종은 구성 종목이 ${pol.industryMinMembers}개 이상인 곳만 봅니다. 업종 RS는 구성 종목 RS 원점수의 중간값으로 업종끼리 순위를 매긴 값입니다. 분류는 가격 화면의 산업 분류를 그대로 씁니다.`),
+    n('p', `FTD 대기 워치리스트에는 선도업종이 아닌 업종 중 6문항(${(L.watchChecks || []).map(c => c.label).join(', ')}) 가운데 ${pol.watchScoreMin}개 이상을 채운 업종을 올립니다. 문항별 숫자 기준은 워치리스트 카드의 "6가지 질문" 상자에 있습니다(와모 기본값).`),
     n('p', '모든 숫자는 표시된 거래일까지의 종가와 거래량만으로 계산했습니다. 매수 권유가 아니고, RS와 신고가는 과거 가격을 서로 비교한 값입니다.'),
   );
   if (L.note) rules.append(n('p', L.note));

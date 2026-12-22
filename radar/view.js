@@ -383,7 +383,7 @@ function positionSection(s) {
 // 200일선 이격도(보조자료): 종가가 200일선보다 몇 % 위·아래인지. 차트 자료(종가 260일)로 계산해 늦으면 나중에 채운다.
 function gap200Row(series) {
   const c = series?.closes, n = c?.length || 0;
-  if (n < 200) return kvRow('200일선 이격도', '—', { sub: series ? '200거래일 기록 부족' : '차트 자료가 오면 채워짐' });
+  if (n < 200) return kvRow('200일선 이격도', '—', { sub: series ? '200거래일 기록 부족' : '차트 자료가 들어오면 채웁니다' });
   // 저장된 종가가 260거래일이라 이격도 기록은 최근 61거래일까지만 나온다. 그 범위 안에서 지금 자리를 함께 적는다.
   const gaps = []; let sum = 0, ma = null;
   for (let i = 0; i < n; i++) { sum += c[i]; if (i >= 200) sum -= c[i - 200]; if (i >= 199) { ma = sum / 200; gaps.push((c[i] / ma - 1) * 100); } }
@@ -408,7 +408,7 @@ const STOP_CAP = 8, ATR_MULT = 2, RISK_PCT = 2;
 function riskSection(series, s) {
   const [sym, , d] = CURRENCY[s.market || state.market] || CURRENCY.US, money = v => `${sym}${fmt(v, d)}`;
   const close = numeric(s.close) && s.close > 0 ? s.close : null, a = series?.atr, hasAtr = !!(a && numeric(a[0]) && numeric(a[1]));
-  const rows = [kvRow('ATR(14일)', hasAtr ? money(a[0]) : '—', { sub: hasAtr ? `하루 평균 ${fmt(a[1])}% 움직임` : '차트 자료가 오면 채워짐' }),
+  const rows = [kvRow('ATR(14일)', hasAtr ? money(a[0]) : '—', { sub: hasAtr ? `하루 평균 ${fmt(a[1])}% 움직임` : '차트 자료가 들어오면 채웁니다' }),
     kvRow(`기준 손절 −${STOP_CAP}%`, close ? money(close * (1 - STOP_CAP / 100)) : '—', { sub: '어떤 종목이든 넘지 않는 한도' })];
   if (close && hasAtr) {
     const atrPct = a[1] * ATR_MULT, over = atrPct > STOP_CAP, used = Math.min(atrPct, STOP_CAP);
@@ -749,7 +749,7 @@ function renderAI(m) {
   overview.groups=overview.groups.filter(g=>g.catalogCount>0);   // e.g. Taiwan has no AI software names
   const [period,key,countKey]=PERIODS[state.aiPeriod];
   const top=el('div',null,'ai-heading'),caption=el('div');
-  caption.append(el('h3','AI 분야별 흐름'),el('p','현재 시장의 AI 관련 종목 전체 기준 · 아래 종목 필터와는 따로 계산'));
+  caption.append(el('h3','AI 분야별 흐름'),el('p','지금 고른 시장의 AI 관련 종목 전체로 계산하고, 아래 종목 필터는 반영하지 않습니다.'));
   const medianHelp=el('span',null,'ai-heading-help');medianHelp.append(helpLabel('중앙값'),helpLabel('추세 확산도'));caption.querySelector('h3').append(medianHelp);
   const modes=el('div',null,'view-switch');modes.setAttribute('aria-label','AI 보기 방식');
   [['cards','카드'],['compare','기간 비교']].forEach(([value,label])=>{const b=button(label,state.aiView===value,()=>change('aiView',value));b.setAttribute('aria-pressed',String(state.aiView===value));modes.append(b);});
@@ -759,9 +759,9 @@ function renderAI(m) {
   const groups=[{...t,id:'all',name:'AI 전체',description:'같은 기업은 한 번만 셉니다'},...overview.groups];
   if(state.aiView==='compare'){
     panel.append(heatmap(groups));
-    panel.append(el('p','칸을 누르면 그 분야·기간의 종목이 나옴 · 청록은 상승, 분홍은 하락 · 색 진하기는 같은 기간 안에서만 비교','heatmap-note'));
+    panel.append(el('p','칸을 누르면 그 분야·기간의 종목이 나옵니다. 청록은 상승, 분홍은 하락이고, 색 진하기는 같은 기간끼리만 비교합니다.','heatmap-note'));
   } else {
-  const toolbar=el('div',null,'ai-toolbar');toolbar.append(toggles,el('span','수익률 높은 분야부터 · 카드를 누르면 종목이 나옴'));panel.append(toolbar);
+  const toolbar=el('div',null,'ai-toolbar');toolbar.append(toggles,el('span','수익률 높은 분야부터 보여 줍니다. 카드를 누르면 종목이 나옵니다.'));panel.append(toolbar);
   groups.splice(1,groups.length-1,...overview.groups.sort((a,b)=>(b[key]??-Infinity)-(a[key]??-Infinity)));
   const scale=Math.max(1,...groups.map(g=>Math.abs(g[key]||0))),grid=el('div',null,'ai-grid');
   groups.forEach(g=>{
@@ -841,7 +841,7 @@ function renderMeta(m) {
   $('metrics').setAttribute('aria-label',state.tab==='ai'?'전체 AI 관찰 목록 집계':state.tab==='trend'?'추세 신호 요약':'전체 스크리닝 대상 집계');
   $('coverage-summary').textContent = `스크리닝 대상 ${m.coverage.valid}종목 · 52주 고점 비교 ${m.coverage.eligible52w}종목${m.coverage.excluded ? ' · 제외 ' + m.coverage.excluded + '종목' : ''} · 데이터 범위와 기준`;
   const computed = new Date(snapshot.generatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
-  $('coverage-detail').replaceChildren(el('p', `가격 출처: ${m.source} | 전체 ${m.coverage.total} · 사용 ${m.coverage.valid} · 제외 ${m.coverage.excluded}`), el('p', `가격 기준 거래일 ${m.asOf || '—'} · 계산 시각 ${computed} KST (실시간 가격이 아닙니다)`), el('p', `최근 거래일 ${m.expectedSession} · 다음 갱신 ${new Date(m.nextScheduledFor).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} KST`), el('p', '고점까지: 최근 252거래일 장중 최고가와 종가의 차이. 당일 신고가: 직전 251거래일의 최고가를 넘긴 경우(같은 값은 제외). 거래량 배수: 당일 거래량 ÷ 직전 50거래일 평균. RS·Stage 2는 필요할 때 켜는 조건입니다.'), el('p', '산업 동반 강세 기준: 3종목 이상인 산업에서 당일 상승 2종목 이상, 5일 상승 2종목 이상이면서 전체의 절반 이상, 5일 수익률 중앙값 플러스, 그리고 신고가권 2종목 이상 또는 거래량 1.5배 이상 2종목 이상. 분류되지 않은 종목은 제외.'));
+  $('coverage-detail').replaceChildren(el('p', `가격 출처: ${m.source} | 전체 ${m.coverage.total} · 사용 ${m.coverage.valid} · 제외 ${m.coverage.excluded}`), el('p', `가격 기준 거래일 ${m.asOf || '—'} · 계산 시각 ${computed} KST (실시간 가격이 아닙니다)`), el('p', `최근 거래일 ${m.expectedSession} · 다음 갱신 ${new Date(m.nextScheduledFor).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} KST`), el('p', '‘고점까지’는 최근 252거래일 장중 최고가와 종가의 차이입니다. 당일 신고가는 직전 251거래일의 최고가를 넘긴 경우이고, 같은 값이면 뺍니다. 거래량 배수는 당일 거래량을 직전 50거래일 평균으로 나눈 값입니다. RS·Stage 2는 필요할 때 켜는 조건입니다.'), el('p', '산업 동반 강세는 종목이 3개 이상인 산업에서 봅니다. 당일 오른 종목이 2개 이상, 5일 동안 오른 종목이 2개 이상이면서 전체의 절반 이상이고, 5일 수익률 중앙값이 플러스여야 합니다. 여기에 신고가권 종목이 2개 이상이거나 거래량 1.5배 이상인 종목이 2개 이상이어야 합니다. 분류되지 않은 종목은 뺍니다.'));
   universeLines(m.coverage.universe).forEach(line => $('coverage-detail').append(el('p', line, 'universe-rule')));
   m.warnings.forEach(w => $('coverage-detail').append(el('p', w)));
 }
@@ -889,7 +889,7 @@ function renderChanges(m) {
   const universe=selectStocks(m,{tab:state.tab==='ai'?'ai':'all',aiSector:state.aiSector,industry:state.industry,query:state.query,sort:'name'});
   const rows=universe.map(s=>({stock:s,...changes(s)})),entered=rows.filter(r=>r.entered.length),exited=rows.filter(r=>r.exited.length);
   const summary=el('summary');summary.append(el('span','전일 변화'),el('span',`신규 ${entered.length}`,'change-count'),el('span',`이탈 ${exited.length}`,'exit-count'),el('span',`${m.comparison.asOf.slice(5)} → ${m.asOf.slice(5)}`,'change-dates'));panel.append(summary);
-  const guide=el('div',null,'changes-guide');guide.append(helpLabel('전일 변화'),el('span',`${state.tab==='ai'?'선택 AI 분야':state.industry?'선택 산업':'현재 시장'} · 검색어 반영 · RS·Stage 2 같은 조건은 걸기 전 기준 · 같은 종목은 한 번만`));panel.append(guide);
+  const guide=el('div',null,'changes-guide');guide.append(helpLabel('전일 변화'),el('span',`${state.tab==='ai'?'선택 AI 분야':state.industry?'선택 산업':'현재 시장'} 종목을 셉니다. 검색어는 반영하지만 RS·Stage 2 같은 조건은 걸기 전이고, 같은 종목은 한 번만 셉니다.`));panel.append(guide);
   panel.append(el('p',`비교할 수 있는 종목: 신고가권 ${rows.filter(r=>r.comparable.includes('near')).length} · RS ${rows.filter(r=>r.comparable.includes('rs')).length} · Stage 2 ${rows.filter(r=>r.comparable.includes('stage')).length}종목. 신고가권은 고점에서 ${state.tab==='near'?state.distance:10}% 이내 기준이고, 새로 들어온 종목은 ‘새로 들어온 종목만’ 필터로 따로 볼 수 있습니다.`));
   const list=el('div',null,'exit-list');
   if(!exited.length)list.append(el('p','조건에서 빠진 종목이 없습니다.'));
@@ -935,8 +935,8 @@ function render() {
   if (state.tab === 'patterns') { if ($('sp-movers')) $('sp-movers').hidden = true; renderPatternsTab(m); return; }
   renderControls(); renderRail(m);renderAI(m);renderChanges(m);
   renderSpMovers($('sp-movers'), { market: state.market, tab: state.tab, onPick: t => { const s = (m.stocks || []).find(x => x.ticker === t); if (s) detail(s); else window.open(`https://finance.yahoo.com/quote/${encodeURIComponent(t.replace('.', '-'))}`, '_blank', 'noopener'); } });
-  const labels = { near: ['52주 신고가권', '52주(252거래일) 고점에 가까운 종목 · 오늘 고점을 새로 쓴 종목은 ‘당일 신고가’ 탭에 있음'], high: ['당일 신고가', '이 거래일에 52주 고점을 실제로 넘긴 종목'], high60: ['60일 신고가', '이 거래일에 최근 60거래일(약 3개월) 고점을 넘긴 종목 · 52주보다 기간이 짧아 조정 뒤 다시 오르는 종목을 일찍 잡지만 가짜 돌파도 많음'], industries: ['인더스트리 액션', '산업별 수익률 중앙값 순위 · 줄을 누르면 구성 종목이 나옴'], movers: ['특징주', '고점 위치와 관계없이 당일 변동과 거래량이 두드러진 종목'],ai:['AI 섹터','AI 공급망·서비스 종목의 흐름 · 오른 종목과 내린 종목 모두 표시 · 시장은 맨 위 버튼으로 바꿈'] };
-  $('section-title').textContent = state.industry ? industryName(state.industry) : labels[state.tab][0]; $('section-description').textContent = state.tab === 'movers' && state.mode === 'stable' ? '재무 기준을 통과한 중대형주 가운데 당일 상승률이 높은 30종목 · 옛 ‘상승률 TOP 30’ 화면을 옮겨 옴' : labels[state.tab][1];
+  const labels = { near: ['52주 신고가권', '52주(252거래일) 고점에 가까운 종목입니다. 오늘 고점을 새로 쓴 종목은 ‘당일 신고가’ 탭에 있습니다.'], high: ['당일 신고가', '이날 52주 고점을 넘긴 종목입니다.'], high60: ['60일 신고가', '이날 최근 60거래일(약 3개월) 고점을 넘긴 종목입니다. 52주보다 기간이 짧아서 조정 뒤 다시 오르는 종목을 일찍 잡을 수 있지만, 가짜 돌파도 많습니다.'], industries: ['인더스트리 액션', '산업을 수익률 중앙값 순으로 줄 세웠습니다. 줄을 누르면 구성 종목이 나옵니다.'], movers: ['특징주', '고점과 상관없이 이날 주가나 거래량이 크게 움직인 종목입니다.'],ai:['AI 섹터','AI 공급망·서비스 종목을 오르든 내리든 모두 보여 줍니다. 시장은 맨 위 버튼으로 바꿉니다.'] };
+  $('section-title').textContent = state.industry ? industryName(state.industry) : labels[state.tab][0]; $('section-description').textContent = state.tab === 'movers' && state.mode === 'stable' ? '재무 기준을 통과한 중대형주 가운데 당일 상승률이 높은 30종목입니다.' : labels[state.tab][1];
   const content = $('content'), pagination = $('pagination'); content.replaceChildren(); pagination.replaceChildren();
   if (state.tab === 'industries' && !state.industry) {
     content.append(industryList(m));
@@ -1023,7 +1023,7 @@ function renderPatternsTab(m) {
   $('signal-filter')?.replaceChildren();
   $('result-summary').textContent = '';
   $('section-title').textContent = '패턴 셋업';
-  $('section-description').textContent = '추세추종 셋업북 패턴 10개 중 지금 만들어지는 중이거나 돌파한 종목 · 패턴 이름을 누르면 설명이 뜸';
+  $('section-description').textContent = '추세추종 셋업북의 패턴 9개와 2단계 상승 추세 가운데 지금 만들어지고 있거나 돌파한 종목입니다. 패턴 이름을 누르면 설명이 나옵니다.';
   renderPatterns($('content'), state.market, m, snapshot.patternMeta, {
     openStock: openStockById, query: state.query,
     // 셋업북 ①-1: 시장 방향이 먼저다. ① 시장 탭이 쓰는 것과 같은 판정을 넘긴다.
@@ -1039,21 +1039,21 @@ function renderTrendTab() {
   $('result-summary').textContent = '';
   if (state.tab === 'ftd') {
     $('section-title').textContent = '시장 전환·FTD';
-    $('section-description').textContent = 'Follow-Through Day · 하락 뒤 반등이 진짜인지 확인';
+    $('section-description').textContent = '하락 뒤에 나온 반등이 진짜인지 FTD(Follow-Through Day)로 확인합니다.';
     const m=snapshot.markets[state.market];
     renderFTD($('content'),state.market,trendBlock(state.market),{expected:m.expectedSession,failed:trendLoadFailed()||marketStatus(m)==='STALE',openLeaders:()=>switchTab('leaders')});
     return;
   }
   if (state.tab === 'leaders') {
     $('section-title').textContent = '선도주·선도업종';
-    $('section-description').textContent = '선도주가 나오는지, 어떤 업종이 시장보다 강한지, 누가 앞장서는지';
+    $('section-description').textContent = '선도주가 나오는지, 어느 업종이 시장보다 강한지, 그 안에서 어떤 종목이 앞장서는지 봅니다.';
     const m=snapshot.markets[state.market],b=trendBlock(state.market);
     const byId=new Map((m.stocks||[]).map(s=>[s.id,s]));
     renderLeaders($('content'),state.market,b,{openStock:openStockById,openFTD:()=>switchTab('ftd'),stale:!!b&&!!m.expectedSession&&b.asOf!==m.expectedSession,info:id=>byId.get(id)});
     return;
   }
   $('section-title').textContent = '추세 신호';
-  $('section-description').textContent = '지금 사도 되는 시장인지, 어떤 종목이 지수보다 강한지, 어떤 종목이 꺾이거나 끝물인지 한눈에 봅니다';
+  $('section-description').textContent = '지금 사도 되는 시장인지, 어떤 종목이 지수보다 강한지, 어떤 종목이 꺾이거나 끝물인지 한눈에 봅니다.';
   renderTrend($('content'), state.market, { openStock: openStockById, onSubtab: syncUrl });
 }
 document.querySelectorAll('[data-market]').forEach(b => b.onclick = () => {
