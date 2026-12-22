@@ -89,7 +89,7 @@ def yahoo_spx(raw=None):
 def card(margin, spx):
     """화면 카드용 묶음. margin: [[YYYY-MM, 백만 달러]], spx: [{date, close, volume}]."""
     if len(spx) < AVG_DAYS + 5 or not margin:
-        return {'status': 'UNAVAILABLE', 'note': '미국 신용잔고·투매일 자료가 아직 충분하지 않아요.'}
+        return {'status': 'UNAVAILABLE', 'note': '미국 신용잔고·투매일 자료가 아직 충분하지 않습니다.'}
     series, vols = [], []
     for i, r in enumerate(spx):
         prev = spx[i - 1]['close'] if i else None
@@ -125,9 +125,9 @@ def card(margin, spx):
         'yearFlushDays': sum(p['flush'] for p in year), 'yearDays': len(year),
         'recentFlushDays': sum(p['flush'] for p in series[-20:]),
         'series': window,
-        'note': ('미국은 반대매매(마진콜 강제 매도) 금액을 공개하지 않아요. 막대는 S&P 500 하락폭이고, '
-                 '주황 막대(투매일)는 지수 자료로 계산한 대신 보는 숫자예요. 신용잔고는 FINRA가 한 달에 한 번, '
-                 '3~6주 늦게 발표해요.'),
+        'note': ('미국은 반대매매(마진콜 강제 매도) 금액을 공개하지 않습니다. 그래서 S&P 500 하락폭을 막대로 그리고, '
+                 '많이 빠지면서 거래량까지 터진 날을 투매일(주황)로 표시했습니다. 신용잔고는 FINRA가 한 달에 한 번, '
+                 '3~6주 늦게 발표합니다.'),
     }
 
 

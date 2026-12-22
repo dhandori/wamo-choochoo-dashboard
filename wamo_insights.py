@@ -405,11 +405,12 @@ def build_market(market,payload,now,previous_market=None,baseline_market=None):
         reason='대체 가격의 종목 수가 기존 검증 유니버스의 90%보다 적어 기존 가격을 유지합니다.' if coverage_collapse else '대체 가격의 유효 범위가 부족하거나 더 오래되어 기존 검증 가격을 유지합니다.'
         m['warnings']=list(dict.fromkeys(list(m.get('warnings') or [])+[reason]))
         return m
-    excluded=len(raw)-len(stocks); warnings=['스크리닝 유니버스 기준이며 전체 시장의 종목 수나 확산 지표가 아닙니다.']
+    excluded=len(raw)-len(stocks); warnings=['시가총액과 거래대금 기준을 넘은 종목만 세기 때문에, 여기 나오는 종목 수와 비율은 전체 시장과 다릅니다.']
     recovery=meta.get('universeRecovery')
-    if recovery:warnings.append('유니버스 복구 정보: '+(json.dumps(recovery,ensure_ascii=False) if isinstance(recovery,dict) else str(recovery)))
+    if isinstance(recovery,dict) and recovery.get('status')!='LIVE':
+        warnings.append(recovery.get('warning') or f"종목 목록을 새로 받지 못해 {recovery.get('asOf') or '이전'} 목록으로 가격을 받았습니다.")
     if excluded:warnings.append(f'날짜 불일치·중복·가격 오류 {excluded}종목을 제외했습니다.')
-    if any(s['industrySource']=='sector (broad)' for s in stocks):warnings.append('일부 그룹은 세부 산업 대신 넓은 섹터 분류를 사용합니다.')
+    if any(s['industrySource']=='sector (broad)' for s in stocks):warnings.append('세부 산업을 모르는 종목은 더 넓은 업종으로 묶었습니다.')
     warnings.extend(w for w in (meta.get('warnings') or []) if isinstance(w,str))
     return {'asOf':asof if stocks else None,'expectedSession':expected,'status':('STALE' if asof!=expected else 'PARTIAL' if excluded else 'CURRENT') if stocks else 'UNAVAILABLE',
            'nextScheduledFor':scheduled,'source':meta.get('source') or 'verified local history',

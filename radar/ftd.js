@@ -105,7 +105,7 @@ function darenWhy(c,pol){
   const ema=`21EMA(${num(c.ema21,2)})`;
   if(!c.aboveEma)return `종가 ${num(c.close,2)}가 ${ema} 아래라 데런식 기준 미달입니다.`;
   if(c.position<0)return `종가는 ${ema} 위지만 장중 저가 ${num(c.low,2)}가 21EMA 아래로 내려가 위치값이 ${num(c.position,2)}입니다. 0.5에 못 미쳐 경계 구간으로 봅니다.`;
-  if(c.position<pol.momentumMin)return `종가가 ${ema} 위이고 위치값이 ${num(c.position,2)}입니다. 0~0.5는 방향이 아직 서지 않은 경계 구간입니다.`;
+  if(c.position<pol.momentumMin)return `종가가 ${ema} 위이고 위치값이 ${num(c.position,2)}입니다. 0.5에 못 미쳐 경계 구간으로 봅니다.`;
   return `종가가 ${ema} 위이고 위치값이 ${num(c.position,2)}로 0.5를 넘어 모멘텀 구간입니다.`;
 }
 function darenCase(title,c,pol,sub){
@@ -124,7 +124,7 @@ function darenBox(s){
   const d=s.daren;if(!d||!d.policy)return null;
   const pol=d.policy,box=n('section',null,'ftd-daren');
   box.append(n('h4','데런식 기준 · 21EMA 위치로 FTD 다시 보기'));
-  box.append(n('p','참고용 칸입니다. 위 FTD 판정·단계·품질 점수는 이 결과로 바꾸지 않습니다. 종가가 21EMA 아래면 미달, 위치값 0~0.5는 경계 구간, 0.5 이상이면 충족으로 봅니다.','ftd-daren-lead'));
+  box.append(n('p','참고용 칸입니다. 위 FTD 판정·단계·품질 점수는 이 결과로 바꾸지 않습니다. 종가가 21EMA 아래면 미달입니다. 종가가 21EMA 위일 때는 위치값이 0.5 이상이면 충족, 그보다 낮으면 경계 구간으로 봅니다.','ftd-daren-lead'));
   const f=d.ftd;
   if(f)box.append(darenCase(`${md(f.date)} FTD`,f,pol,`${DAREN_ORIGIN[f.origin]||'최근 FTD'}${f.rallyDay?` · 반등 Day ${f.rallyDay}`:''}${typeof f.changePct==='number'?` · 당일 ${pct(f.changePct)}`:''}`));
   else box.append(n('p','이력 안에 데런식 기준으로 볼 FTD가 없습니다.'));

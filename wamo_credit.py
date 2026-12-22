@@ -24,6 +24,7 @@ CREDIT_OBJ = 'STATSCU0100000070BO'
 FORCED_OBJ = 'STATSCU0100000060BO'
 HISTORY_YEARS = 4             # 처음 받을 때 몇 년 치를 받을지(카드는 3년을 그린다)
 SPIKE_RATIO = 1.5
+STALE_DAYS = 7                # 마지막 자료가 이보다 오래되면 카드에 멈췄다고 적는다
 AVG_DAYS = 20
 WINDOW_DAYS = 365 * 3 + 2      # 카드에 싣는 기간(3년)
 SOURCE = '금융투자협회 FreeSIS(신용공여 잔고 · 위탁매매 미수금 대비 실제 반대매매)'
@@ -88,6 +89,26 @@ def fetch_range(start, end, fetch=post, deadline=None):
     return rows, failed
 
 
+def merge_ranges(ranges):
+    """겹치거나 맞닿은 구간을 하나로 합친다. 실패가 이어지면 날마다 45일 구간이 하나씩 늘어 같은 날을 열몇 번씩 다시 받았다."""
+    out = []
+    for a, b in sorted(ranges):
+        if out and a <= out[-1][1] + timedelta(days=1):
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def stale_note(as_of, today):
+    """마지막 자료가 일주일 넘게 묵었으면 그 사실을 적는다(협회 자료는 보통 하루 늦다)."""
+    days = (today - date.fromisoformat(as_of)).days
+    if days <= STALE_DAYS:
+        return ''
+    return (f'협회 사이트에 연결되지 않아 {int(as_of[5:7])}월 {int(as_of[8:])}일 숫자에서 멈춰 있습니다({days}일 전). '
+            '지금 상황을 볼 때는 쓰지 않는 편이 낫습니다.')
+
+
 def update_history(root, today=None, fetch=post, budget=FETCH_BUDGET):
     """쌓아 둔 자료에 새 관측을 더해 저장한다. 처음이면 4년 치를 받는다."""
     root = Path(root)
@@ -100,6 +121,7 @@ def update_history(root, today=None, fetch=post, budget=FETCH_BUDGET):
     today = today or datetime.now(timezone(timedelta(hours=9))).date()
     ranges = [(today.replace(year=today.year - HISTORY_YEARS), today)] if len(rows) < 500 else [(today - timedelta(days=45), today)]
     ranges += [(date.fromisoformat(a), date.fromisoformat(b)) for a, b in hist.get('pending') or []]
+    ranges = merge_ranges(ranges)
     pending = []
     deadline = time.monotonic() + budget if budget is not None else None
     for a, b in ranges:
@@ -118,11 +140,11 @@ def update_history(root, today=None, fetch=post, budget=FETCH_BUDGET):
     return out
 
 
-def card(hist, kospi=None):
+def card(hist, kospi=None, today=None):
     """화면 카드용 묶음. kospi: {date: 종가} (겹쳐 보기)."""
     rows = [r for r in hist.get('rows') or [] if r.get('credit') is not None or r.get('forced') is not None]
     if len(rows) < AVG_DAYS + 5:
-        return {'status': 'UNAVAILABLE', 'note': '신용잔고·반대매매 자료가 아직 충분히 쌓이지 않았어요.'}
+        return {'status': 'UNAVAILABLE', 'note': '신용잔고·반대매매 자료가 아직 충분히 쌓이지 않았습니다.'}
     series = []
     forced_hist = []
     for r in rows:
@@ -137,6 +159,7 @@ def card(hist, kospi=None):
         if f is not None:
             forced_hist.append(f)
     last = series[-1]
+    stale = stale_note(last['date'], today or datetime.now(timezone(timedelta(hours=9))).date())
     cut = (date.fromisoformat(last['date']) - timedelta(days=WINDOW_DAYS)).isoformat()
     window = [p for p in series if p['date'] > cut]
     year_cut = (date.fromisoformat(last['date']) - timedelta(days=365)).isoformat()
@@ -153,8 +176,8 @@ def card(hist, kospi=None):
         'creditPeak': peak and {'date': peak['date'], 'credit': peak['credit']},
         'yearSpikeDays': sum(p['spike'] for p in year), 'yearDays': len(year),
         'recentSpikeDays': sum(p['spike'] for p in series[-20:]),
-        'series': window,
-        'note': '자료는 금융투자협회가 하루 늦게 올려요. 반대매매 금액은 코스피·코스닥을 합친 숫자예요.',
+        'series': window, 'staleNote': stale or None,
+        'note': '금융투자협회가 하루 늦게 올리는 자료이고, 반대매매 금액은 코스피와 코스닥을 합친 숫자입니다.',
     }
 
 
@@ -197,7 +220,7 @@ def build(root=None, kospi=None, fetch_network=True, fetch=post):
         try:
             hist = json.loads((root / HISTORY).read_text(encoding='utf-8'))
         except (OSError, ValueError):
-            return {'status': 'UNAVAILABLE', 'note': '신용잔고·반대매매 자료를 받지 못했어요. 다음 갱신 때 다시 받아요.'}
+            return {'status': 'UNAVAILABLE', 'note': '신용잔고·반대매매 자료를 받지 못했습니다. 다음 갱신 때 다시 받습니다.'}
     return card(hist, kospi)
 
 

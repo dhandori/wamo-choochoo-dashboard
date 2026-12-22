@@ -99,9 +99,11 @@ def _is_excluded_security(symbol, name):
     name = str(name or "").upper().strip()
     if not symbol or len(symbol) > 8 or any(c in symbol for c in "^=+"):
         return True
+    # 낱말 단위로 본다: 'SPAC' 만 찾으면 'AeroSPACe'(GE·하우멧·하니웰 에어로스페이스)와 'SPACe'(스페이스X·엑스트라 스페이스),
+    # 'RIGHTS' 는 'BRIGHTSpring' 까지 걸려 큰 회사가 빠진다(2026-12-22 확인).
     excluded_words = (
-        " ETF", " ETN", "EXCHANGE TRADED", "INDEX FUND", "WARRANT", "RIGHTS",
-        " ACQUISITION", "ACQUISITION CORP", "SPAC", "UNITS", " UNIT ",
+        " ETF", " ETN", "EXCHANGE TRADED", "INDEX FUND", "WARRANT", " RIGHTS", " RIGHT ",
+        " ACQUISITION", "ACQUISITION CORP", " SPAC ", "UNITS", " UNIT ",
         "PREFERRED", "DEPOSITARY SHARES EACH", "TEST STOCK",
     )
     if any(word in f" {name} " for word in excluded_words):

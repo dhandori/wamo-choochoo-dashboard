@@ -824,6 +824,7 @@ function creditCard(b) {
   const c = b.credit, card = el('article', null, 'tr-card lq-card cr-card');
   card.append(el('h3', '신용잔고와 반대매매 (빚투가 얼마나 쌓였고, 얼마나 강제로 팔렸나)'));
   if (!c || c.status !== 'OK') { card.append(el('p', c?.note || '신용잔고·반대매매 자료는 다음 자동 갱신 때 채워집니다.', 'tr-help')); return card; }
+  if (c.staleNote) card.append(el('p', `⚠ ${c.staleNote}`, 'tr-help cr-stale'));
   const L = c.latest || {}, peak = c.creditPeak;
   const chips = el('div', null, 'cr-chips');
   const chip = (title, value, sub, cls = '') => { const d = el('div', null, `cr-chip ${cls}`); d.append(el('span', title), el('strong', value), el('small', sub)); chips.append(d); };
