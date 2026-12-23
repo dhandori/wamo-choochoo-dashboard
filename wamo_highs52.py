@@ -49,6 +49,8 @@ TOUCH = 0.9999         # 노션 기록과 같은 허용치(소수점 반올림 �
 # 센다(2026-11-03·04·06·09 노션에만 MSGR). 5거래일보다 짧으면 판단하지 않는다.
 MIN_PRIOR_BARS = 5
 INDEX = {'KR': '^KS11', 'US': '^GSPC'}
+# 야후가 지수의 마지막 일봉만 잠깐 빼고 줄 때가 있어(2026-12-23 09:12 KST) 대표 종목으로도 거래일을 확인한다.
+DAY_CHECK = {'KR': '005930.KS', 'US': 'AAPL'}
 LABEL = {'KR': '한국', 'US': '미국'}
 US_EXCLUDE = {'BRK.A', 'BRK-A'}
 WORKERS = 8
@@ -303,14 +305,22 @@ def yahoo_bars(symbol, day, fetch=get_json):
         r = res[0]
         quote = (r.get('indicators') or {}).get('quote') or [{}]
         q0 = quote[0]
-        off = (r.get('meta') or {}).get('gmtoffset') or 0
+        meta = r.get('meta') or {}
+        off = meta.get('gmtoffset') or 0
+        # 야후는 마감 몇 시간 뒤 한동안 마지막 일봉의 종가만 비워 준다(고가·저가·거래량은 있음). 그날을 버리면 기준일이
+        # 하루 밀리거나 '일봉 없음'이 되므로, 같은 날의 정규장 마지막 가격으로 채운다(2026-12-23 확인).
+        last_t, last_px = meta.get('regularMarketTime'), meta.get('regularMarketPrice')
+        last_day = datetime.fromtimestamp(last_t + off, timezone.utc).date() if last_t else None
         bars = {}
         vols = q0.get('volume') or []
         for i, (t, h, l, c) in enumerate(zip(r.get('timestamp') or [], q0.get('high') or [], q0.get('low') or [], q0.get('close') or [])):
             v = vols[i] if i < len(vols) else None
+            d = datetime.fromtimestamp(t + off, timezone.utc).date()
+            if c is None and d == last_day:
+                c = last_px
             if h is None or c is None or v == 0:
                 continue
-            bars[datetime.fromtimestamp(t + off, timezone.utc).date()] = (h, l, c)
+            bars[d] = (h, l, c)
         return bars
     raise RuntimeError(f'야후 일봉 실패: {symbol} ({type(last).__name__})')
 
@@ -358,11 +368,15 @@ def wait_until_ready(market, now=None, sleep=time.sleep, max_wait=25 * 60):
 
 
 def target_day(market, now=None, fetch=get_json):
-    """그 시장의 가장 최근 '끝난' 거래일. 지수 일봉에서 READY_AT 이 지난 날 중 마지막."""
+    """그 시장의 가장 최근 '끝난' 거래일. 지수와 대표 종목 일봉에서 READY_AT 이 지난 날 중 마지막."""
     local, close_at = local_now(market, now), READY_AT[market]
     finished = local.date() if (local.hour, local.minute) >= close_at else local.date() - timedelta(days=1)
-    bars = yahoo_bars(INDEX[market], finished, fetch)
-    days = [d for d in bars if d <= finished]
+    days = []
+    for symbol in (INDEX[market], DAY_CHECK[market]):
+        try:
+            days += [d for d in yahoo_bars(symbol, finished, fetch) if d <= finished]
+        except (RuntimeError, urllib.error.HTTPError) as exc:
+            print(f'{market} 거래일 확인 실패: {symbol} ({exc})', flush=True)
     if not days:
         raise RuntimeError(f'{market} 지수 일봉을 받지 못했습니다')
     return max(days)
@@ -515,6 +529,14 @@ def needs_recheck(market, day, out=OUT, now=None):
     return cur.get('asOf') == day.isoformat() and cur.get('final') is False and settled(market, day, now)
 
 
+def stored_day(market, out=OUT):
+    """저장된 결과의 기준일. 없으면 None."""
+    try:
+        return date.fromisoformat(json.loads(Path(out).read_text(encoding='utf-8'))['markets'][market]['asOf'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def already_done(market, day, out=OUT):
     try:
         cur = json.loads(Path(out).read_text(encoding='utf-8'))['markets'][market]
@@ -553,6 +575,12 @@ def main(argv=None):
         if not a.day:
             wait_until_ready(market)
         day = date.fromisoformat(a.day) if a.day else target_day(market)
+        stored = stored_day(market, a.out)
+        if not a.day and stored and stored > day:
+            # 야후가 마지막 일봉을 빼고 주면 기준일이 하루 전으로 잡힌다. 새 결과를 옛 날짜로 덮어쓰지 않는다
+            # (2026-12-23 09:12 KST 미국 12/22 결과가 12/21 로 덮였다). 일부러 되돌릴 때는 --day 를 쓴다.
+            print(f'{market} 기준일이 {day}로 잡혔지만 저장된 {stored} 결과가 더 새것이라 그대로 씀', flush=True)
+            day = stored
         if not a.force and already_done(market, day, a.out) and not needs_recheck(market, day, a.out):
             # 노션 기록(한국 16:05·미국 08:05 KST)이 우리보다 늦게 끝나므로, 비교 칸만 나중에 채운다.
             if refresh_shadow(market, day, a.out):

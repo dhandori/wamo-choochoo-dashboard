@@ -225,6 +225,43 @@ class TimingTests(unittest.TestCase):
         self.assertEqual(h.target_day('KR', friday_1553, fetch), DAY)
         self.assertLess(h.target_day('KR', friday_1550, fetch), DAY)
 
+    def test_index_missing_its_last_bar_does_not_move_the_day_back(self):
+        """2026-12-23 09:12 KST: 야후가 지수의 마지막 일봉만 빼고 줘 기준일이 하루 전으로 잡혔다."""
+        rows = bars()
+        fetch = lambda url, **k: chart(rows[:-1] if 'GSPC' in url else rows)
+        self.assertEqual(h.target_day('US', datetime(2026, 10, 30, 23, 30, tzinfo=timezone.utc), fetch), DAY)
+
+    def test_blank_close_on_the_last_bar_uses_the_regular_session_price(self):
+        """2026-12-23 10:00 KST: 야후가 1,381종목 중 1,379종목의 마지막 일봉 종가만 비워 줬다."""
+        doc = chart(bars())
+        r = doc['chart']['result'][0]
+        r['indicators']['quote'][0]['close'][-1] = None
+        r['meta'] = {**(r.get('meta') or {}), 'regularMarketTime': r['timestamp'][-1], 'regularMarketPrice': 123.5}
+        self.assertEqual(h.yahoo_bars('AAPL', DAY, lambda url, **k: doc)[DAY][2], 123.5)
+        r['meta']['regularMarketTime'] += 86400 * 3      # 다른 날 가격으로는 채우지 않는다
+        self.assertNotIn(DAY, h.yahoo_bars('AAPL', DAY, lambda url, **k: doc))
+
+    def test_an_older_target_never_overwrites_a_newer_result(self):
+        orig = h.target_day, h.run, h.wait_until_ready, h.refresh_shadow
+        ran = []
+        try:
+            h.target_day = lambda market: date(2026, 12, 21)
+            h.run = lambda market, day, out: ran.append(day) or {'asOf': str(day), 'highCount': 0, 'lowCount': 0,
+                                                                'universe': 0, 'failed': 0}
+            h.wait_until_ready = lambda market: 0
+            h.refresh_shadow = lambda *a: False
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / 'h.json'
+                text = json.dumps({'markets': {'US': {'asOf': '2026-12-22', 'final': True}}})
+                out.write_text(text, encoding='utf-8')
+                h.main(['--market', 'US', '--out', str(out)])
+                self.assertEqual(ran, [])
+                self.assertEqual(out.read_text(encoding='utf-8'), text)
+                h.main(['--market', 'US', '--day', '2026-12-21', '--force', '--out', str(out)])   # 일부러 지정하면 계산
+                self.assertEqual(ran, [date(2026, 12, 21)])
+        finally:
+            h.target_day, h.run, h.wait_until_ready, h.refresh_shadow = orig
+
 
 class TaxonomyTests(unittest.TestCase):
     """업종은 공통 분류 하나(wamo_taxonomy)로 붙인다. 큰 업종은 노션 선택지 21개, 세부 산업은 WAMO 분류표가 먼저.
