@@ -875,9 +875,9 @@ def weather(idx, dist, br, hl, synthetic, secondary=None, liq=None, scope='전�
             score_ = 0
         add('distribution', '분산일', score_,
             f'최근 25거래일 분산일(기관이 판 흔적)은 {detail}입니다. '
-            + (f"{worst['action']}." if worst['level']
-               else '지금은 조정 중이라 분산일이 적어도 안심할 수 없고, 새 매수는 FTD가 나온 뒤에 하는 편이 낫습니다.' if in_corr
-               else '평소대로 매매해도 됩니다.'))
+            + ({1: '기관이 판 날이 조금씩 쌓이고 있습니다.', 2: '기관이 판 날이 잦아졌습니다.'}.get(worst['level'], '기관이 자주 팔고 있습니다.') if worst['level']
+               else '다만 지수가 크게 내린 뒤라 이것만 보고 안심하기는 이릅니다.' if in_corr
+               else '기관이 크게 판 날이 거의 없었습니다.'))
     if br.get('status') == 'OK':
         p = br['above50Pct']
         add('breadth', '시장 체력', 1 if p >= 60 else -1 if p < 40 else 0,

@@ -1,0 +1,62 @@
+/* '오늘' 화면과 종목 팝업의 결론 칸(2026-12-23). 색은 모두 style.css·light.css 의 변수만 써서 밝은 테마에서도 그대로 맞는다. */
+body[data-view="today"] .bento, body[data-view="today"] .section-head, body[data-view="today"] .list-meta, body[data-view="today"] #controls, body[data-view="today"] #pagination { display: none; }
+body[data-view="today"] .scanner-layout { display: block; }
+body[data-view="today"] #sp-movers { display: none; }
+.td { max-width: 980px; font-size: 16px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+.td p { margin: 0; font-size: 16px; line-height: 1.7; }
+.td h3 { font-size: 20px; margin: 0 0 4px; letter-spacing: -.3px; }
+.td .td-title { font-size: clamp(23px, 3.6vw, 31px); line-height: 1.35; margin: 6px 0 8px; letter-spacing: -.6px; }
+.td-verdict.tone-good .td-title { color: var(--green); } .td-verdict.tone-mid .td-title { color: #f2c474; } .td-verdict.tone-bad .td-title { color: var(--bad); }
+:root[data-theme="light"] .td-verdict.tone-mid .td-title { color: var(--amber); }
+.td .td-why, .td .td-text { color: var(--text); }
+.td .td-late { margin-top: 6px; color: var(--bad); font-size: 15px; }
+.td-index { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 14px 0 0; }
+.td-index span { display: inline-flex; align-items: baseline; gap: 7px; font-variant-numeric: tabular-nums; }
+.td-index small { font-size: 14px; color: var(--muted); } .td-index b { font-size: 16px; font-weight: 650; } .td-index em { font-style: normal; font-size: 15px; } .td-index i { font-style: normal; font-size: 13px; color: var(--bad); }
+.td-turns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.td-turns > div { background: var(--panel); border-radius: 12px; padding: 12px 16px 14px; }
+.td-turns b { font-size: 15px; } .td-turns .good b { color: var(--green); } .td-turns .bad b { color: var(--bad); }
+.td-turns p { color: var(--text); }
+.td-sec { margin-top: 34px; }
+.td .td-sub { color: var(--text); margin-bottom: 10px; }
+.td .td-note { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.td .td-more { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; }
+.td .td-link { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--blue); text-decoration: underline; text-underline-offset: 4px; font-size: inherit; line-height: inherit; }
+.td .td-more .td-link { min-height: 40px; font-size: 15px; }
+.td .td-row { display: grid; grid-template-columns: minmax(0, 1fr) 130px 150px 78px; gap: 14px; align-items: center; width: 100%; min-height: 66px; padding: 11px 6px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; text-align: left; }
+.td .td-hold { grid-template-columns: minmax(0, 1fr) 120px 90px; }
+.td .td-row:hover:not(:disabled) { background: var(--panel); } .td .td-row:disabled { opacity: 1; cursor: default; }
+.td-who { min-width: 0; } .td-who strong { display: inline-block; max-width: calc(100% - 92px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; font-size: 17px; font-weight: 650; } .td-who small { display: block; font-size: 14px; color: var(--muted); }
+.td-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 6px; font-style: normal; font-size: 13px; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+.td-tag.good { color: var(--green); } .td-tag.bad { color: var(--bad); } .td-tag.mid { color: #f2c474; } :root[data-theme="light"] .td-tag.mid { color: var(--amber); }
+.td-num { text-align: right; font-variant-numeric: tabular-nums; } .td-num b { display: block; font-size: 17px; font-weight: 650; } .td-num small { font-size: 13px; color: var(--muted); }
+.td-spark svg { width: 100%; height: 38px; display: block; }
+.td-inds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.td .td-ind { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--panel); text-align: left; }
+.td-ind strong { font-size: 16px; line-height: 1.4; min-height: 2.8em; } .td-ind b { font-size: 21px; } .td-ind small { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.td-ind:hover { outline: 1px solid var(--line); }
+/* 탭 줄: '오늘' 칸이 하나 늘어 네 칸이 된다. */
+@media (max-width: 1100px) { nav.tabs.steps { grid-template-columns: minmax(0, .8fr) repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 760px) {
+  .td .td-turns { grid-template-columns: 1fr; } .td-inds { grid-template-columns: 1fr 1fr; }
+  .td .td-row { grid-template-columns: minmax(0, 1fr) 132px; gap: 10px; padding: 11px 0; } .td-row .td-spark { display: none; }
+  .td .td-row:not(.td-hold) .td-end { display: flex; gap: 5px; justify-content: flex-end; align-items: baseline; grid-column: 2; margin-top: -8px; } .td .td-row:not(.td-hold) .td-who { grid-row: 1 / span 2; }
+  .td .td-row:not(.td-hold) .td-end b { font-size: 14px; order: 2; }
+  .td .td-hold { grid-template-columns: minmax(0, 1fr) 84px 70px; }
+}
+/* 종목 팝업 */
+.judge { margin: 12px 0 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; word-break: keep-all; }
+.judge h3 { margin: 0; font-size: 20px; line-height: 1.4; } .judge.tone-good h3 { color: var(--green); } .judge.tone-mid h3 { color: #f2c474; } .judge.tone-bad h3 { color: var(--bad); }
+:root[data-theme="light"] .judge.tone-mid h3 { color: var(--amber); }
+.judge-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 14px; margin: 12px 0 2px; }
+.judge-nums div { display: flex; flex-direction: column; } .judge-nums span, .judge-nums small { font-size: 13px; color: var(--muted); } .judge-nums strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.judge-nums .good { color: var(--green); } .judge-nums .bad { color: var(--bad); }
+.judge-two { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; margin-top: 10px; }
+.judge-two h4 { margin: 4px 0 2px; font-size: 14px; } .judge-two .good h4 { color: var(--green); } .judge-two .bad h4 { color: var(--bad); }
+.judge-two ul { margin: 0; padding-left: 18px; } .judge-two li { font-size: 15px; line-height: 1.6; margin: 2px 0; }
+.detail-step { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; } .detail-step button { min-width: 40px; min-height: 40px; padding: 0; font-size: 22px; line-height: 1; }
+.flat-badge { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 5px; color: var(--bad); font-size: 12px; font-weight: 600; vertical-align: middle; white-space: nowrap; }
+.hold-form { margin: 14px 0; padding: 4px 16px; border: 1px solid var(--line); border-radius: 12px; } .hold-form summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: 15px; font-weight: 650; }
+.hold-form form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; } .hold-form label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
+.hold-form input { width: 130px; min-height: 40px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 16px; }
+@media (max-width: 760px) { .judge-nums, .judge-two { grid-template-columns: 1fr 1fr; } .judge-two { grid-template-columns: 1fr; } }

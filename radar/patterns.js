@@ -6,6 +6,7 @@ import { PATTERN_TERMS, SETUPBOOK_TERMS, setupbookKey, glossary } from './terms.
 import { PHASES as FTD_PHASES, freshIndex } from './ftd-model.mjs';
 import { CAP_FLOORS } from './model.mjs';
 import { loadChartData, stockSeries, priceChart } from './chart.js';
+import { readMarket } from './verdict.mjs';
 addTerms(PATTERN_TERMS);
 addTerms(SETUPBOOK_TERMS);
 
@@ -281,18 +282,20 @@ function filters(block, meta, redraw, market, counted) {
 /** 시장 판단 띠. 셋업북 ①-1은 시장 방향을 셋업보다 먼저 보라고 적었다. */
 const GATE = {
   GREEN: ['공격 가능', 'green',
-    '돌파를 따라 사도 됩니다. 그래도 셋업북 ②-3대로 피벗 위 5% 안에서만 삽니다.'],
+    '셋업북 ②-3대로 피벗 위 5% 안에서만 삽니다.'],
   YELLOW: ['조심', 'yellow',
-    '돌파가 나와도 실패할 때가 많습니다. 비중을 줄이고 손절선을 더 엄격하게 지킵니다.'],
+    '돌파가 나와도 실패할 때가 많아서 손절선을 더 엄격하게 지킵니다.'],
   RED: ['현금 비중 확대', 'red',
-    '셋업북 ①-1: 지수가 하락 추세이면 좋은 패턴도 대부분 실패합니다. 지금은 새로 사지 않고 관찰 목록만 만듭니다.'],
+    '셋업북 ①-1에 적은 대로, 지수가 하락 추세이면 좋은 패턴도 대부분 실패합니다.'],
   UNKNOWN: ['판단 보류', 'unknown',
     '시장 판단 자료가 아직 들어오지 않았습니다. 셋업만 보고 판단하지 않습니다.'],
 };
 
 function marketGate(block, trend, expected, failed, openTrend) {
   const level = (!failed && trend?.weather?.level) || 'UNKNOWN';
-  const [label, cls, advice] = GATE[level] || GATE.UNKNOWN;
+  // 등급 이름은 시장 날씨 그대로 두고, 살지 말지는 '오늘의 결론'과 같은 문장을 쓴다(2026-12-23).
+  const [label, cls, rule] = GATE[level] || GATE.UNKNOWN;
+  const advice = level === 'UNKNOWN' ? rule : `${readMarket(trend).short} ${rule}`;
   const box = n('section', null, `pt-gate level-${cls}`);
   const head = n('div', null, 'pt-gate-head');
   const title = n('span', null, 'pt-gate-title');

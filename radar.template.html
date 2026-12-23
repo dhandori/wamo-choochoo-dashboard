@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./radar/light.css">
   <link rel="stylesheet" href="./radar/layout.css">
   <link rel="stylesheet" href="./radar/rs.css">
+  <link rel="stylesheet" href="./radar/today.css">
   <script>
 (function(){
   var root=document.documentElement,store=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;};
@@ -73,6 +74,10 @@
       <details id="schedule-wrap" class="schedule-wrap"><summary>갱신 일정·진행 상황</summary><section id="schedule" class="schedule" aria-label="갱신 일정과 진행 상황" hidden></section></details>
     </div>
     <nav class="tabs steps" aria-label="분석 화면 · 시장 → 업종 → 종목 순서로 봅니다">
+      <div class="tab-group" data-step="today" aria-label="오늘의 결론">
+        <button type="button" class="step-head" data-tab="today" title="오늘 살지 말지와 지켜볼 종목을 한 화면에서 봅니다"><span class="tab-group-label">오늘</span><small class="step-hint"><span class="hint-long">살까, 기다릴까</span><span class="hint-short">결론</span></small></button>
+      </div>
+      <span class="step-arrow" aria-hidden="true">›</span>
       <div class="tab-group" data-step="market" aria-label="1단계 시장 판단">
         <button type="button" class="step-head" data-step-go="market" title="1단계 · 지금 사도 되는 장인지 먼저 봅니다"><span class="tab-group-label">① 시장</span><small class="step-hint"><span class="hint-long">지금 사도 되는 장인가</span><span class="hint-short">장 상태</span></small></button>
         <div class="step-tabs"><button data-tab="trend">추세 신호</button><button data-tab="ftd">시장 전환·FTD</button></div>

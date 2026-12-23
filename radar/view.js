@@ -11,6 +11,10 @@ import { renderSpMovers } from './spmovers.js';
 import { loadChartData, stockSeries, priceChart, benchChart, rsChart, MA } from './chart.js';
 import { stockRsSlot, industryRsSlot } from './rs.js';
 import { openSectorPopup } from './popup.js';
+import { renderToday } from './today.js';
+import { readMarket } from './verdict.mjs';
+import { judge, isFlat } from './picks.mjs';
+import { holdingOf, putHolding, dropHolding, parsePrice } from './holdings.js';
 const CARD_MA = MA.filter(m => m.n === 50 || m.n === 200);
 const phone = () => window.matchMedia('(max-width: 760px)').matches;
 let cardObserver = null;
@@ -42,7 +46,7 @@ function fillCardCharts(root) {
 }
 
 const $ = id => document.getElementById(id);
-const defaults = { smallGroups: false, tab: 'trend', distance: 10, high: 'either', mode: 'all', query: '', rs: false, stage: false, sort: 'default', confirmed: false, industry: null, page: 1, aiSector:'all', aiSignal:'all', aiPeriod:'5d',aiView:'cards',newOnly:false, sort2:'none', minCap:0 };
+const defaults = { smallGroups: false, tab: 'today', distance: 10, high: 'either', mode: 'all', query: '', rs: false, stage: false, sort: 'default', confirmed: false, industry: null, page: 1, aiSector:'all', aiSignal:'all', aiPeriod:'5d',aiView:'cards',newOnly:false, sort2:'none', minCap:0 };
 const PERIODS={'1d':['당일','medianChangePct','changeCount'],'5d':['5일','medianReturn5d','return5dCount'],'20d':['20일','medianReturn20d','return20dCount'],'60d':['60일','medianReturn60d','return60dCount'],'120d':['120일','medianReturn120d','return120dCount'],'200d':['200일','medianReturn200d','return200dCount']};
 const CHANGE_LABELS={near:'신고가권 진입',rs:'RS 80 돌파',stage:'Stage 2 진입'};
 const EXIT_LABELS={near:'신고가권 이탈',rs:'RS 80 아래로',stage:'Stage 2 이탈'};
@@ -52,11 +56,11 @@ const MARKET_NAMES = { KR: '한국', US: '미국', JP: '일본', TW: '대만' };
 const LITE = new Set(['JP', 'TW']);
 const LITE_OFF = new Set();   // every tab now works for Japan/Taiwan too
 // 읽는 순서: ① 시장(지금 사도 되는 장인가) → ② 업종(어느 업종이 앞서가나) → ③ 종목. 탭은 이 세 묶음으로 보여 준다.
-const STEP_OF = { trend: 'market', ftd: 'market', leaders: 'sector', industries: 'sector', ai: 'sector', near: 'stock', high: 'stock', high60: 'stock', movers: 'stock', patterns: 'stock' };
-const STEP_LABEL = { market: '① 시장 판단', sector: '② 주도 업종', stock: '③ 종목 찾기' };
+const STEP_OF = { today: 'today', trend: 'market', ftd: 'market', leaders: 'sector', industries: 'sector', ai: 'sector', near: 'stock', high: 'stock', high60: 'stock', movers: 'stock', patterns: 'stock' };
+const STEP_LABEL = { today: '', market: '① 시장 판단', sector: '② 주도 업종', stock: '③ 종목 찾기' };
 const lastTabOfStep = { market: 'trend', sector: 'leaders', stock: 'near' };   // 단계 칸을 누르면 그 단계에서 마지막으로 보던 탭으로
 const CURRENCY = { KR: ['₩', '원', 0], US: ['$', '달러', 2], JP: ['¥', '엔', 0], TW: ['NT$', '대만달러', 2] };
-const state = { ...defaults, market: MARKET_NAMES[params.get('market')] ? params.get('market') : 'KR', tab: ['near','high','high60','industries','movers','patterns','ai','trend','ftd','leaders'].includes(params.get('tab'))?params.get('tab'):'trend' };
+const state = { ...defaults, market: MARKET_NAMES[params.get('market')] ? params.get('market') : 'KR', tab: ['today','near','high','high60','industries','movers','patterns','ai','trend','ftd','leaders'].includes(params.get('tab'))?params.get('tab'):'today' };
 // 옛 '상승률 TOP 30' 화면 주소에서 넘어오면 특징주 탭의 '재무안정' 보기로 바로 연다.
 if (state.tab === 'movers' && params.get('mode') === 'stable') state.mode = 'stable';
 let snapshot = null, refreshFailed = false, refreshing = false;
@@ -85,6 +89,7 @@ const highBar = s => numeric(s.highDistancePct) ? bar(1 - s.highDistancePct / 15
 const rsBar = s => numeric(s.rs) ? bar(s.rs / 99, s.rs >= 80 ? 'bar-good' : 'bar-plain') : null;
 const volBar = s => numeric(s.volumeRatio) ? bar(s.volumeRatio / 3, s.volumeRatio >= 1.5 ? 'bar-hot' : 'bar-plain') : null;
 function numCell(text, cls, barNode, tag = 'td') { const c = el(tag, null, `num-cell ${cls || ''}`.trim()); c.append(el('span', text)); if (barNode) c.append(barNode); return c; }
+const fmtPrice = (v, market) => { const [sym, , d] = CURRENCY[market] || CURRENCY.US; return `${sym}${fmt(v, market === 'JP' && !Number.isInteger(v) ? 1 : d)}`; };
 const price = s => { const [sym, , d] = CURRENCY[s.market] || CURRENCY.US; return `${sym}${fmt(s.close, s.market === 'JP' && !Number.isInteger(s.close) ? 1 : d)}`; };
 const capCurrency = () => (CURRENCY[state.market] || CURRENCY.US)[1];
 function marketCap(s, withCurrency = false) {
@@ -216,6 +221,11 @@ function boardBadge(s) {
   if (!s.board) return null;
   const b = el('span', s.board, `board-badge board-${s.board.toLowerCase().replace(/[^a-z]/g, '')}`); b.title = `${s.board} 상장`; return b;
 }
+// 주식교환·공개매수처럼 가격이 정해져 거의 움직이지 않는 종목. 목록에서 빼지 않고 표시만 붙인다(2026-12-23 사용자 결정).
+function flatBadge(s) {
+  if (!isFlat(s)) return null;
+  const b = el('span', '주가 묶임', 'flat-badge'); b.title = '최근 20거래일 동안 종가가 2% 안에서만 움직였습니다. 주식교환이나 공개매수로 가격이 정해진 종목일 수 있습니다.'; return b;
+}
 // 종목이 속한 시장의 지수 FTD 단계: KOSDAQ 종목은 KOSDAQ, 나스닥 종목은 나스닥, 그 밖은 주 지수.
 const BOARD_INDEX = { KOSPI: '^KS11', KOSDAQ: '^KQ11', NASDAQ: '^IXIC' };
 function boardMarketLine(s) {
@@ -229,10 +239,11 @@ function boardMarketLine(s) {
   line.title = PHASE_MEANING[ix.phase] || '';
   return line;
 }
+let listRows = [];   // 지금 목록 탭에 걸러진 종목 전체. 팝업의 이전·다음이 이 순서를 따른다.
 function stockButton(s) {
-  const b = button('', false, () => detail(s)); b.className = 'stock-link'; b.title = s.name;
+  const b = button('', false, () => detail(s, listRows)); b.className = 'stock-link'; b.title = s.name;
   const member=state.tab==='ai'?aiMembership(s):null;
-  const name = el('strong', shortName(s)); const mb = boardBadge(s); if (mb) name.append(mb);
+  const name = el('strong', shortName(s)); const mb = boardBadge(s); if (mb) name.append(mb); const fb = flatBadge(s); if (fb) name.append(fb);
   b.append(name, el('small', `${s.symbol} · ${member?member.role:stockIndustry(s)}`));
   if(member)b.append(el('span',AI_SECTORS.filter(g=>member.sectors.includes(g.id)).map(g=>g.name).join(' · '),'ai-tags'));
   b.append(changeBadges(s));
@@ -280,11 +291,11 @@ function flowSection(s) {
   return sec;
 }
 // Wait briefly for the chart data so the drawer does not jump after opening.
-function detail(s) {
+function detail(s, list = []) {
   closeHelp();
   const market = s.market || state.market;
   const timeout = new Promise(resolve => setTimeout(() => resolve(undefined), 1500));
-  Promise.race([loadChartData(market), timeout]).then(data => renderDetail(s, data));
+  Promise.race([loadChartData(market), timeout]).then(data => renderDetail(s, data, list));
 }
 // 상세창 닫기 버튼은 제목줄(화면 위 고정) 안으로 옮겨 쓴다. 같은 요소를 매번 다시 붙이므로 id와 핸들러가 유지된다.
 const closeButton = $('close-drawer');
@@ -298,18 +309,58 @@ function detailChips(s) {
     [`8조건 ${stage}`, s.stage2 === true ? 'good' : s.stage2 === false ? 'weak' : 'weak']].forEach(([t, c]) => chips.append(el('span', t, `chip ${c}`.trim())));
   return chips;
 }
-function renderDetail(s, data) {
+// 팝업 맨 위 결론: 지금 살 자리인지 → 돌파가·손절선 → 좋은 점과 걸리는 점(picks.mjs). 그 아래 내용은 예전 그대로다.
+function judgeOf(s) {
+  const b = trendBlock(s.market || state.market);
+  return judge(s, { key: readMarket(b).key, warning: (b?.sellWarnings?.items || []).find(x => x.id === s.id && x.severity === 'HIGH'), earnings: (b?.earnings?.upcoming || []).find(x => x.id === s.id) });
+}
+function judgeSection(s, j) {
+  const box = el('section', null, `judge tone-${j.tone}`); box.setAttribute('aria-label', '지금 사도 되는지'); box.append(el('h3', j.title));
+  const p = j.plan, market = s.market || state.market;
+  if (p && !j.flat) {
+    const k = el('div', null, 'judge-nums'), cell = (label, value, sub, cls = '') => { const c = el('div'); c.append(el('span', label), el('strong', value, cls), el('small', sub)); k.append(c); };
+    cell('돌파가', fmtPrice(p.entry, market), p.gap >= 0.05 ? `${fmt(p.gap)}% 더 올라야 합니다` : p.gap > -0.05 ? '지금 가격과 같습니다' : `${fmt(-p.gap)}% 넘어섰습니다`);
+    cell('셋업 손절선', fmtPrice(p.stop, market), '셋업이 무너지는 가격');
+    cell('손절폭', `${fmt(p.width)}%`, p.width <= 8 ? '원칙인 8% 안' : '원칙인 8% 초과', p.width <= 8 ? 'good' : 'bad');
+    cell('셋업', snapshot.patternMeta?.[p.key]?.name || p.key, { READY: '돌파 직전', BREAKOUT: '돌파함', WATCH: '만드는 중' }[p.status] || ''); box.append(k);
+  }
+  const two = el('div', null, 'judge-two');
+  [['좋은 점', j.good, 'good'], ['걸리는 점', j.bad, 'bad']].forEach(([title, list, cls]) => { const c = el('div', null, cls), ul = el('ul'); (list.length ? list : [cls === 'good' ? '아직 뚜렷한 장점이 보이지 않습니다.' : '숫자에서는 걸리는 점이 보이지 않습니다.']).forEach(t => ul.append(el('li', t))); c.append(el('h4', title), ul); two.append(c); });
+  box.append(two); return box;
+}
+// 내 종목에 담기: 매수가와 손절가를 이 기기에만 저장한다(holdings.js).
+function holdingForm(s, j) {
+  const market = s.market || state.market, saved = holdingOf(s.id), box = el('details', null, 'hold-form'); box.open = !!saved;
+  const form = el('form'), msg = el('p', saved ? '내 종목에 담겨 있습니다.' : '적은 값은 이 기기에만 저장되고 밖으로 나가지 않습니다.', 'hold-msg'); msg.setAttribute('role', 'status');
+  const field = (label, value) => { const l = el('label', label), i = el('input'); i.inputMode = 'decimal'; i.autocomplete = 'off'; i.value = value ?? ''; l.append(i); form.append(l); return i; };
+  const digits = v => numeric(v) ? String(+v.toFixed(market === 'KR' || market === 'JP' ? 0 : 2)) : '';
+  const buy = field('매수가', saved ? digits(saved.buy) : ''), stop = field('손절가', digits(saved ? saved.stop : j.plan?.live ? j.plan.stop : null));
+  const ok = el('button', saved ? '고치기' : '담기'); ok.type = 'submit'; form.append(ok);
+  const redraw = () => { if (state.tab === 'today') render(); };
+  if (saved) form.append(button('빼기', false, () => { dropHolding(s.id); box.replaceWith(holdingForm(s, j)); redraw(); }));
+  form.onsubmit = e => { e.preventDefault(); const b = parsePrice(buy.value), t = parsePrice(stop.value);
+    if (!b || !t) { msg.textContent = '매수가와 손절가를 숫자로 적어 주세요.'; return; }
+    if (!putHolding({ id: s.id, market, name: shortName(s), buy: b, stop: t })) { msg.textContent = '이 브라우저가 저장을 막고 있어 담지 못했습니다.'; return; }
+    const next = holdingForm(s, j); box.replaceWith(next); next.querySelector('.hold-msg').textContent = '저장했습니다. ‘오늘’ 화면의 내 종목에서 볼 수 있습니다.'; redraw(); };
+  box.append(el('summary', saved ? '내 종목 · 매수가와 손절가' : '내 종목에 담기'), form, msg); return box;
+}
+function renderDetail(s, data, list = []) {
   const d = $('detail');
   // 제목줄: 종목명·분류·닫기. 스크롤해도 창 위에 남는다.
   const head = el('header', null, 'detail-head'), titles = el('div', null, 'detail-titles');
   const heading = el('h2', s.name); heading.id = 'stock-detail-title';
   // 시장 배지는 제목 옆에 두되 제목(창 이름) 글자에는 섞지 않는다.
-  const titleRow = el('div', null, 'detail-title-row'), mb = boardBadge(s), sb = stageBadge(s); titleRow.append(heading); if (mb) titleRow.append(mb); if (sb) titleRow.append(sb);
+  const titleRow = el('div', null, 'detail-title-row'), mb = boardBadge(s), sb = stageBadge(s), fb = flatBadge(s); titleRow.append(heading); if (mb) titleRow.append(mb); if (sb) titleRow.append(sb); if (fb) titleRow.append(fb);
   titles.append(el('div', `${s.symbol} · ${s.market}${s.exchange ? ' / ' + s.exchange : ''}`, 'eyebrow'), titleRow, el('p', `${stockIndustry(s)} · ${s.asOf} 거래일 종가`));
   const ml = boardMarketLine(s); if (ml) titles.append(ml);
   const membership=aiMembership(s);
   if(membership)titles.append(el('p',`AI 연관 분류: ${AI_SECTORS.filter(g=>membership.sectors.includes(g.id)).map(g=>g.name).join(' · ')} / ${membership.role}`,'ai-detail'));
-  head.append(titles, closeButton);
+  const at = list.findIndex(x => x.id === s.id);
+  if (at >= 0 && list.length > 1) {
+    const step = el('div', null, 'detail-step'), move = d => detail(list[(at + d + list.length) % list.length], list);
+    const prev = button('‹', false, () => move(-1)), next = button('›', false, () => move(1)); prev.setAttribute('aria-label', '이전 종목'); next.setAttribute('aria-label', '다음 종목');
+    step.append(prev, el('span', `${at + 1} / ${list.length}`), next); head.append(titles, step, closeButton);
+  } else head.append(titles, closeButton);
   d.replaceChildren(head);
   // 가격 줄: 종가·등락 → 핵심 조건 네 칩 → 바로가기.
   const quote = el('div', null, 'detail-quote');
@@ -317,6 +368,7 @@ function renderDetail(s, data) {
   const links = el('div', null, 'detail-links'); links.append(naverLink(s, true));
   const tvDetail = tvLink(s, true); if (tvDetail) links.append(tvDetail);
   quote.append(links); d.append(quote);
+  const j = judgeOf(s); d.append(judgeSection(s, j));
   // RS 한눈에: 1년 RS 점수 vs 시장 기준선, RS선 흐름, 왜 중요한가(rs.js). 차트 자료가 늦으면 자리만 잡고 나중에 채운다.
   d.append(stockRsSlot(s, s.market || state.market, data || null));
   // 본문: 왼쪽 차트, 오른쪽 수치·수급·신호·전일 변화. 좁은 화면에서는 수치가 차트보다 먼저 온다.
@@ -336,7 +388,8 @@ function renderDetail(s, data) {
   changeNote.append(el('p',transition.comparable.length?`${comparison.asOf} → ${s.asOf} · ${eventLabels.join(' · ')||'조건에 새로 들거나 빠진 것 없음'}`:'직전 거래일 자료가 없어 비교할 수 없습니다.'));
   extra.append(changeNote);
   body.append(chart, side, extra); d.append(body);
-  if (data !== null) fillDetailChart(chart, s, data);   // 패널이 문서에 붙은 뒤에 그려야 한다(isConnected 검사)
+  d.append(holdingForm(s, j));
+  if (data !== null) fillDetailChart(chart, s, data, j.flat ? null : j.plan);   // 패널이 문서에 붙은 뒤에 그려야 한다(isConnected 검사)
   const evidence = el('section', null, 'evidence detail-evidence'); evidence.append(el('h3', '공시·공식 자료'));
   const cats = Array.isArray(s.catalysts) ? s.catalysts : [];
   if (!cats.length) evidence.append(el('p', '등록된 공식 자료가 없습니다.'));
@@ -351,7 +404,8 @@ function renderDetail(s, data) {
   }
   evidence.append(el('p', '공시와 뉴스가 이 주가 움직임의 원인인지는 확인하지 않았습니다.', 'evidence-note')); d.append(evidence);
   d.append(el('p', `가격 출처: ${s.source} · 산업 분류: ${s.industrySource}`, 'source-note'));
-  $('drawer').showModal(); d.scrollTop = 0;
+  if (!$('drawer').open) $('drawer').showModal();
+  d.scrollTop = 0; $('drawer').scrollTop = 0;
 }
 // 상세창 수치 묶음. 한 줄 = 이름 | 값 | (보조 막대·설명). 줄마다 class 'stat'이라 용어 도움말이 그대로 붙는다.
 function kvSection(title, rows, cls = '') {
@@ -427,7 +481,7 @@ function riskSection(series, s) {
   return kvSection('변동성·손절 (종가 = 매수가 가정)', rows, 'risk-sec');
 }
 let chartDays = 60;
-function fillDetailChart(panel, s, ready) {
+function fillDetailChart(panel, s, ready, plan = null) {
   const market = s.market || state.market;
   const apply = data => {
     const series = data && stockSeries(data, s.symbol);
@@ -440,7 +494,7 @@ function fillDetailChart(panel, s, ready) {
       const toggle = el('div', null, 'chart-toggle');
       [[60, '3개월'], [120, '6개월']].forEach(([n, label]) => toggle.append(button(label, chartDays === n, () => { chartDays = n; draw(); })));
       head.append(toggle);
-      const body = [head, priceChart(series, { market, days: chartDays })];
+      const body = [head, priceChart(series, { market, days: chartDays, levels: plan ? [{ value: plan.entry, label: '돌파가', cls: 'pivot' }, { value: plan.stop, label: '셋업 손절선', cls: 'stop' }] : [] })];
       if (chartDays > series.closes.length - 199) body.push(el('p', `저장된 가격 기록이 ${series.closes.length}거래일뿐이라 200일선은 최근 ${series.closes.length - 199}거래일만 그립니다.`, 'chart-note'));
       // 같은 기간의 소속 시장 지수: 종목 차트와 위아래로 비교해 RS를 눈으로 확인한다.
       const bench = benchChart(series, { days: chartDays });
@@ -515,6 +569,26 @@ const stockIndustry = s => s.industryLabel || s.industry;
 function openIndustry(g) {
   Object.assign(state, { tab: 'industries', industry: g, query: '', rs: false, stage: false, newOnly:false, page: 1 }); $('search').value = ''; render();
 }
+// 팝업 안 종목 표(업종 구성 종목, '오늘' 화면의 명단이 같이 쓴다).
+function popTable(rows) {
+  const wrap = el('div', null, 'pop-table-wrap'), t = el('table', null, 'pop-table'), head = el('tr');
+  [['종목', 'c-name'], ['당일', 'p-1d'], ['5일', 'p-5d'], ['20일', 'p-20d'], ['고점까지', ''], ['RS', ''], ['바로가기', 'c-links']].forEach(([text, cls]) => {
+    const th = el('th', text, `${cls}${cls === `p-${railPeriod}` ? ' sel' : ''}`.trim() || null); th.scope = 'col'; head.append(th);
+  });
+  const thead = el('thead'); thead.append(head); t.append(thead);
+  const tbody = el('tbody');
+  rows.forEach(s => {
+    const tr = el('tr'), name = el('td', null, 'c-name');
+    const b = button('', false, () => detail(s, rows)); b.className = 'stock-link'; b.title = s.name;
+    const nm = el('strong', shortName(s)); const mb = boardBadge(s); if (mb) nm.append(mb); const fb = flatBadge(s); if (fb) nm.append(fb);
+    b.append(nm, el('small', s.symbol)); name.append(b);
+    const ret = (key, period) => el('td', pct(s[key]), `num ${tone(s[key])}${period === railPeriod ? ' sel' : ''}`);
+    const links = el('td', null, 'c-links'); const box = el('span', null, 'row-links'); box.append(naverLink(s)); const tv = tvLink(s); if (tv) box.append(tv); links.append(box);
+    tr.append(name, ret('changePct', '1d'), ret('return5d', '5d'), ret('return20d', '20d'), el('td', distance(s), 'num'), el('td', fmt(s.rs, 0), `num${s.rs >= 80 ? ' good' : ''}`), links);
+    tbody.append(tr);
+  });
+  t.append(tbody); wrap.append(t); return wrap;
+}
 // 산업을 누르면 구성 종목을 팝업으로 띄운다(2026-12-14 사용자 요청). 순서는 지금 고른 기간(당일·5일·20일) 수익률 높은 순.
 function openIndustryPopup(m, g) {
   const [periodLabel, , stockKey] = RAIL_PERIODS[railPeriod];
@@ -526,23 +600,7 @@ function openIndustryPopup(m, g) {
   body.push(el('p', `${periodLabel} 수익률 높은 순 · 종목 이름을 누르면 상세, 네이버·TV는 새 탭`, 'sector-dialog-note'));
   if (!rows.length) body.push(el('div', '오늘 레이더 목록에 이 산업 종목이 없습니다.', 'empty'));
   else {
-    const wrap = el('div', null, 'pop-table-wrap'), t = el('table', null, 'pop-table'), head = el('tr');
-    [['종목', 'c-name'], ['당일', 'p-1d'], ['5일', 'p-5d'], ['20일', 'p-20d'], ['고점까지', ''], ['RS', ''], ['바로가기', 'c-links']].forEach(([text, cls]) => {
-      const th = el('th', text, `${cls}${cls === `p-${railPeriod}` ? ' sel' : ''}`.trim() || null); th.scope = 'col'; head.append(th);
-    });
-    const thead = el('thead'); thead.append(head); t.append(thead);
-    const tbody = el('tbody');
-    rows.forEach(s => {
-      const tr = el('tr'), name = el('td', null, 'c-name');
-      const b = button('', false, () => detail(s)); b.className = 'stock-link'; b.title = s.name;
-      const nm = el('strong', shortName(s)); const mb = boardBadge(s); if (mb) nm.append(mb);
-      b.append(nm, el('small', s.symbol)); name.append(b);
-      const ret = (key, period) => el('td', pct(s[key]), `num ${tone(s[key])}${period === railPeriod ? ' sel' : ''}`);
-      const links = el('td', null, 'c-links'); const box = el('span', null, 'row-links'); box.append(naverLink(s)); const tv = tvLink(s); if (tv) box.append(tv); links.append(box);
-      tr.append(name, ret('changePct', '1d'), ret('return5d', '5d'), ret('return20d', '20d'), el('td', distance(s), 'num'), el('td', fmt(s.rs, 0), `num${s.rs >= 80 ? ' good' : ''}`), links);
-      tbody.append(tr);
-    });
-    t.append(tbody); wrap.append(t); body.push(wrap);
+    body.push(popTable(rows));
   }
   body.push(industryRsSlot(g, state.market));
   const full = button('이 산업 종목을 큰 목록으로 보기 →', false, () => { $('sector-dialog')?.close(); openIndustry(g); }); full.classList.add('sector-dialog-full');
@@ -819,6 +877,7 @@ function renderMeta(m) {
   const counts = { near: near.length, high: highs.length, high60: highs60.length, industries: groups.length, movers: moves.length,ai:ai.count,trend:trendTabLabel(state.market),ftd:ftdSummary(trendBlock(state.market),m.expectedSession,trendLoadFailed()||marketStatus(m)==='STALE'),leaders:leadersSummary(trendBlock(state.market)),patterns:patternsSummary(m) };
   const countCriteria = { near: '전체 스크리닝 대상 중 고점 대비 10% 이내', high: '전체 스크리닝 대상 중 장중 또는 종가 52주 신고가', high60: '전체 스크리닝 대상 중 장중 또는 종가 60일 신고가', industries: '전체 스크리닝 대상 중 동반 강세 확인 그룹', movers: '전체 스크리닝 대상 중 변동 또는 거래량 특징주',ai:'가격이 확인된 AI 관련 종목 · 중복 제외',trend:'시장 날씨 · RS선 · 팔 때 경고 · 천장 신호 · 실적발표 · 신호 성적표',ftd:'지수별 하락 국면 → 반등 → FTD → 유지·실패',leaders:'선도주 출현 · 업종 RS 순위 · 선도주 목록',patterns:'추세추종 셋업북 패턴 10개 · 돌파·임박·형성중' };
   document.querySelectorAll('[data-tab]').forEach(b => {
+    if (!(b.dataset.tab in counts)) return;   // '오늘'은 세는 숫자가 없다
     let n = b.querySelector('.tab-count');
     if (!n) { n = el('span', null, 'tab-count'); b.append(n); }
     const count = counts[b.dataset.tab].toLocaleString();
@@ -930,7 +989,8 @@ function render() {
   revealActiveTab();
   document.body.dataset.view = state.tab;
   renderMeta(m); renderStrip($('index-strip'), state.market); renderWeather($('weather'), state.market, openTrend); paintSchedule();
-  const search=$('search').closest('.search'); if(search) search.hidden=['trend','ftd','leaders'].includes(state.tab);
+  const search=$('search').closest('.search'); if(search) search.hidden=['today','trend','ftd','leaders'].includes(state.tab);
+  if (state.tab === 'today') { renderTodayTab(m); return; }
   if (['trend','ftd','leaders'].includes(state.tab)) { if ($('sp-movers')) $('sp-movers').hidden = true; renderTrendTab(); return; }
   if (state.tab === 'patterns') { if ($('sp-movers')) $('sp-movers').hidden = true; renderPatternsTab(m); return; }
   renderControls(); renderRail(m);renderAI(m);renderChanges(m);
@@ -942,7 +1002,7 @@ function render() {
     content.append(industryList(m));
   } else {
     const rows = selectStocks(m, { ...state, tab: state.industry ? 'industry' : state.tab }), pages = Math.max(1, Math.ceil(rows.length / 30));
-    state.page = Math.min(state.page, pages);
+    state.page = Math.min(state.page, pages); listRows = rows;
     if (state.industry && state.tab !== 'ai') content.append(industryRsSlot(state.industry, state.market));
     content.append(table(rows));
     $('result-summary').textContent = `${rows.length}종목 · ${state.newOnly?'새로 들어온 종목 · 현재 조건 기준':'현재 조건 기준'}${state.industry ? ' · 선택한 산업 종목' : ''}${state.tab==='ai'?` · ${AI_SECTORS.find(g=>g.id===state.aiSector)?.name||'AI 전체'} · 중복 제외`:''}`;
@@ -1014,14 +1074,29 @@ function openStockById(id) {
   if (s) detail(s);
   else { $('notice').hidden = false; $('notice').textContent = '이 종목은 오늘 레이더 목록에 없어 상세 화면을 열 수 없습니다.'; }
 }
-// 패턴 셋업 탭. 표가 아니라 카드 목록이라 공통 컨트롤·산업 레일을 비우고 직접 그린다.
-function renderPatternsTab(m) {
+// 목록 탭의 필터·쪽 넘김·산업 띠를 비운다(직접 그리는 탭이 함께 쓴다).
+function clearListParts() {
   $('controls').replaceChildren(); $('pagination').replaceChildren();
   const rail = $('industry-rail'); rail.replaceChildren(); rail.hidden = true;
   const ai = $('ai-overview'); if (ai) { ai.replaceChildren(); ai.hidden = true; }
   const changes = $('session-changes'); if (changes) { changes.replaceChildren(); changes.hidden = true; }
   $('signal-filter')?.replaceChildren();
   $('result-summary').textContent = '';
+}
+// '오늘' 탭: 결론과 지켜볼 종목만 모은 첫 화면(today.js). 자세한 자료는 기존 탭에 그대로 있다.
+function renderTodayTab(m) {
+  clearListParts(); if ($('sp-movers')) $('sp-movers').hidden = true;
+  $('section-title').textContent = '오늘의 결론'; $('section-description').textContent = '';
+  renderToday($('content'), m, state.market, snapshot.patternMeta, { el, button, pct, tone, shortName, detail, spark, fmtPrice,
+    industry: s => industryLabels(m).get(s.industry) || stockIndustry(s),
+    stockPopup: (title, sub, rows) => openSectorPopup({ title, sub, body: rows.length ? popTable(rows) : el('div', '해당하는 종목이 없습니다.', 'empty'), closeLabel: `${title} 창 닫기` }),
+    industryPopup: g => openIndustryPopup(m, g),
+    go: (tab, sub) => { if (tab === 'trend') setSubtab(sub || 'weather'); switchTab(tab); } });
+}
+const industryLabels = m => new Map((m.industries || []).filter(g => g.label).map(g => [g.name, g.label]));
+// 패턴 셋업 탭. 표가 아니라 카드 목록이라 공통 컨트롤·산업 레일을 비우고 직접 그린다.
+function renderPatternsTab(m) {
+  clearListParts();
   $('section-title').textContent = '패턴 셋업';
   $('section-description').textContent = '추세추종 셋업북의 패턴 9개와 2단계 상승 추세 가운데 지금 만들어지고 있거나 돌파한 종목입니다. 패턴 이름을 누르면 설명이 나옵니다.';
   renderPatterns($('content'), state.market, m, snapshot.patternMeta, {
@@ -1031,12 +1106,7 @@ function renderPatternsTab(m) {
     trendFailed: trendLoadFailed() || (!!m && marketStatus(m) === 'STALE'), openTrend });
 }
 function renderTrendTab() {
-  $('controls').replaceChildren(); $('pagination').replaceChildren();
-  const rail = $('industry-rail'); rail.replaceChildren(); rail.hidden = true;
-  const ai = $('ai-overview'); if (ai) { ai.replaceChildren(); ai.hidden = true; }
-  const changes = $('session-changes'); if (changes) { changes.replaceChildren(); changes.hidden = true; }
-  $('signal-filter')?.replaceChildren();
-  $('result-summary').textContent = '';
+  clearListParts();
   if (state.tab === 'ftd') {
     $('section-title').textContent = '시장 전환·FTD';
     $('section-description').textContent = '하락 뒤에 나온 반등이 진짜인지 FTD(Follow-Through Day)로 확인합니다.';
@@ -1057,7 +1127,7 @@ function renderTrendTab() {
   renderTrend($('content'), state.market, { openStock: openStockById, onSubtab: syncUrl });
 }
 document.querySelectorAll('[data-market]').forEach(b => b.onclick = () => {
-  const tab=['ai','trend','ftd','leaders','patterns'].includes(state.tab)&&!LITE_OFF.has(state.tab)?state.tab:'near',aiPeriod=state.aiPeriod,aiView=state.aiView;
+  const tab=['today','ai','trend','ftd','leaders','patterns'].includes(state.tab)&&!LITE_OFF.has(state.tab)?state.tab:'near',aiPeriod=state.aiPeriod,aiView=state.aiView;
   Object.assign(state, { ...defaults, market: b.dataset.market,tab,aiPeriod,aiView }); loadSort(state.market); $('search').value = '';
   syncUrl(); render();
 });

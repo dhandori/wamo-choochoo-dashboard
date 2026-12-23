@@ -1,6 +1,7 @@
 import { loadChartData, stockSeries, priceChart, lineChart, mirrorBars, MA } from './chart.js';
 import { climaxSection, climaxCount } from './climax.js';
 import { helpButton, addTerms } from './help.js';
+import { readMarket } from './verdict.mjs';
 // Trend-following view: market weather, RS-line leaders, sell warnings, climax/reversal tops,
 // earnings dates and the signal scorecard. Reads wamo_trend.json only.
 const LIGHT = { GREEN: '공격 가능', YELLOW: '조심', RED: '현금 비중 확대', UNKNOWN: '판단 보류' };
@@ -123,7 +124,7 @@ export function renderWeather(container, market, onOpen) {
     byIdx.forEach(x => { const p = el('span', null, `tr-idx-pill level-${(x.level || 'UNKNOWN').toLowerCase()}`); p.append(el('b', x.indexLabel), el('span', `${x.label} ${x.score > 0 ? '+' : ''}${x.score}`)); p.title = `${x.indexLabel}만 따로 매긴 날씨 · ${x.universe}종목`; pills.append(p); });
     head.append(pills);
   }
-  const text = el('div', w.advice || '', 'tr-weather-text');
+  const text = el('div', readMarket(b).short, 'tr-weather-text');
   // A late index bar never turns into a fake-index verdict; the last real one stays and says so.
   if (b.kept) text.append(el('span', ` ⏳ 지수 자료가 늦게 들어와서 ${md(b.asOf)} 종가로 낸 판정을 그대로 보여 줍니다. 다음 확인 때 다시 계산합니다.`, 'tr-weather-kept'));
   const chips = el('div', null, 'tr-chips');
@@ -616,10 +617,12 @@ function volumeChart(series) {
 // Yahoo의 최신일 지수 거래량은 장 마감 직후 '확정 전' 값이라 다음 날 더 크게 고쳐져요.
 // 전날도 확정 전 값 기준으로 맞춰 비교했다는 걸 알려 줌.
 // 책의 표: 25거래일 안 분산일 누적 횟수에 따른 시장 상태와 대응
+// 여기서는 분산일이 말해 주는 사실만 적는다. 살지 말지는 '오늘의 결론'(verdict.mjs) 하나만 말한다(2026-12-23). 횟수별 대응은 아래 표에 그대로 있다.
+const STAGE_FACT = { HEALTHY: '기관이 크게 판 날이 거의 없었습니다', CAUTION: '기관이 판 날이 조금씩 쌓이고 있습니다', WARNING: '기관이 판 날이 잦아졌습니다', DANGER: '기관이 자주 팔고 있습니다' };
 const STAGE_TONE = { HEALTHY: 'good', CAUTION: 'mid', WARNING: 'warn', DANGER: 'bad' };
 function stageHead(st, count, corrHealthy = false) {
   const head = el('p', null, `tr-stage-now ${corrHealthy ? 'mid' : STAGE_TONE[st.key]}`);
-  head.append(el('b', `지금 ${count}번 · ${corrHealthy ? '조정 중' : st.label}`), el('span', corrHealthy ? '분산일은 적지만 조정 중이라 새 매수는 FTD가 나온 뒤에 합니다' : st.action));
+  head.append(el('b', `지금 ${count}번 · ${corrHealthy ? '조정 중' : st.label}`), el('span', corrHealthy ? '분산일은 적지만, 지수가 크게 내린 뒤라 이것만 보고 안심하기는 이릅니다' : STAGE_FACT[st.key] || st.action));
   return head;
 }
 function stageLadder(st, count, corrHealthy = false, withHead = true) {

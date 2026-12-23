@@ -25,12 +25,13 @@ jobs:
           node-version: '24'
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
-      - run: node --test --test-isolation=none tests/status.test.mjs tests/insights.test.mjs tests/ai.test.mjs tests/ftd.test.mjs
+      - run: node --test --test-isolation=none tests/status.test.mjs tests/insights.test.mjs tests/ai.test.mjs tests/ftd.test.mjs tests/today.test.mjs
       - run: node --check wamo_status.js
       - run: python -m pip install playwright==1.62.0
       - run: python -m playwright install --with-deps chromium
       - run: python wamo_publish_insights.py
       - run: python tests/radar_browser.py
+      - run: python tests/radar_today_browser.py
       # 같은 검사를 그날 실제 자료로 한 번 더 돌린다. 시장 상황·수집 실패로 깨질 수 있어 결과를 막지 않는다.
       - run: python tests/radar_browser.py
         env:
