@@ -400,7 +400,7 @@ with sync_playwright() as p:
                 if mb.get('status')=='OK':
                     expect(page.locator('.tr-mb .tr-mb-tag')).to_have_text(mb['verdict']['label'])
                     expect(page.locator('.tr-mb .tr-mb-row')).to_have_count(3)
-                    expect(page.locator('.tr-mb')).to_contain_text('지수가 올라도 시장이 건강하지 않을 수 있습니다')
+                    expect(page.locator('.tr-mb')).to_contain_text('지수가 오른다고 해서 시장이 늘 건강한 것은 아닙니다')
                     page.locator('.tr-mb').screenshot(path=str(OUT/f'radar-breadth-{market}-{width}.png'))
                     # 지표 이름을 누르면 공통 용어 팝업으로 뜻이 나온다(휴대폰에서도)
                     page.locator('.tr-mb .term-help',has_text='ADL').click()

@@ -476,7 +476,7 @@ class MarketBreadthTests(unittest.TestCase):
         self.assertEqual(mb['adl']['dir'], -1)
         self.assertEqual(mb['above200Dir'], -1)
         self.assertEqual(mb['adl']['declines'], 8)
-        self.assertIn('지수가 올라도 시장이 건강하지 않을 수 있습니다', mb['note'])
+        self.assertIn('지수가 오른다고 해서 시장이 늘 건강한 것은 아닙니다', mb['note'])
 
     def test_healthy_when_everything_rises(self):
         uni = self.universe(10, 0)
@@ -484,6 +484,22 @@ class MarketBreadthTests(unittest.TestCase):
         self.assertEqual(mb['adl']['dir'], 1)
         self.assertNotEqual(mb['verdict']['key'], 'DIVERGENCE')
         self.assertEqual(mb['newHighPct'], 100.0)
+
+    def test_verdict_sentences_read_well_for_every_combination(self):
+        import itertools
+        for idx in (3.2, 0.02, 0, -2.3):
+            for dirs in itertools.product((1, 0, -1), repeat=3):
+                dirs = dict(zip(('adl', 'nh', 'a200'), dirs))
+                key, label, text = trend.breadth_verdict(idx, dirs, 20)
+                self.assertTrue(text.endswith('습니다.'), text)
+                self.assertNotRegex(text, r'[+]|  |, ,|\.\.|, \.|지표 가운데|-\d')
+                # 움직인 지표는 방향과 상관없이 모두 문장에 나온다
+                for k, word in (('nh', '52주 신고가를 쓴 종목'), ('a200', '200일선 위에 있는 종목')):
+                    self.assertEqual(word in text, dirs[k] != 0, text)
+        self.assertEqual(trend.breadth_verdict(3.2, {'adl': -1, 'nh': 0, 'a200': -1}, 20), (
+            'DIVERGENCE', '속이 빈 상승', '지수는 최근 20거래일 동안 3.2% 올랐지만, 날마다 세어 보면 내린 종목이 더 많았고, 200일선 위에 있는 종목도 줄었습니다. '
+            '일부 종목이 지수를 끌어올리고 있어서, 새로 매수한다면 주도주로 좁히는 편이 낫습니다.'))
+        self.assertEqual(trend.breadth_verdict(None, {'adl': 1, 'nh': 1, 'a200': 1}, 20)[0], 'UNKNOWN')
 
     def test_unavailable_without_history(self):
         self.assertEqual(trend.market_breadth([], [], {})['status'], 'UNAVAILABLE')

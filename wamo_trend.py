@@ -40,7 +40,7 @@ EARNINGS_NOTE = {
     'JP': '일본은 실적발표 예정일을 무료로 한곳에 모아 주는 공식 자료가 없어 아직 표시하지 않습니다.',
     'TW': '대만은 실적발표 예정일을 무료로 한곳에 모아 주는 공식 자료가 없어 아직 표시하지 않습니다.',
 }
-TREND_VERSION = 30  # 2026-11-28 마켓 브레스(weather.marketBreadth) 칸 추가
+TREND_VERSION = 31  # 2026-12-23 마켓 브레스 문장을 다시 씀(칸 이름과 key 는 그대로)
 UA = 'Mozilla/5.0 (WAMO daily market dashboard)'
 HORIZONS = (5, 20, 60)
 SIGNALS = {
@@ -575,9 +575,68 @@ def highs_lows(universe, sessions=10):
 # 시장 날씨 점수에는 넣지 않는다(신고가·시장 체력과 겹친다). 판정 문구와 짧은 칸에만 쓴다.
 BREADTH_LOOKBACK = 20
 BREADTH_ADL_SESSIONS = 60
-BREADTH_NOTE = ('지수가 올라도 시장이 건강하지 않을 수 있습니다. 소수 대형주가 지수를 끌어올리는 동안 나머지 종목은 빠질 수 있어서, '
-                '52주 신고가 비율, ADL(오른 종목 수에서 내린 종목 수를 뺀 값의 누적), 200일선 위 종목 비율을 같이 봐야 합니다. '
-                '지수는 오르는데 이 셋 가운데 둘 이상이 나빠지면 속이 빈 상승(다이버전스)으로 봅니다.')
+BREADTH_NOTE = ('지수가 오른다고 해서 시장이 늘 건강한 것은 아닙니다. 대형주 몇 개가 지수를 끌어올리는 동안 나머지 종목은 빠질 수 있어서, '
+                '52주 신고가 비율과 ADL(상승 종목 수에서 하락 종목 수를 뺀 값의 누적), 200일선 위 종목 비율을 같이 봐야 합니다. '
+                '지수는 오르는데 셋 가운데 둘 이상이 나빠지면 속이 빈 상승(다이버전스)으로 판정합니다.')
+# 판정 문장의 재료(2026-12-23 사용자 요청): '세 지표 가운데 2개가 나빠졌습니다'처럼 개수를 세지 않고 종목이 어떻게 움직였는지 쓴다.
+# 순서는 ADL, 52주 신고가, 200일선이고, 뒤의 둘은 서술어가 같아서 함께 움직이면 한 구절로 묶는다.
+BREADTH_ADL = {1: '날마다 세어 보면 오른 종목이 더 많았', -1: '날마다 세어 보면 내린 종목이 더 많았'}
+BREADTH_COUNT = {'nh': '52주 신고가를 쓴 종목', 'a200': '200일선 위에 있는 종목'}
+
+
+def breadth_phrase(dirs, sign, end='습니다', only='이'):
+    """sign 방향으로 움직인 지표를 한 문장으로 잇는다. only 는 종목 수를 말하는 구절만 있을 때 쓸 조사다."""
+    adl = BREADTH_ADL[sign] if dirs.get('adl') == sign else ''
+    nouns = [BREADTH_COUNT[k] for k in ('nh', 'a200') if dirs.get(k) == sign]
+    if not nouns:
+        return adl + end
+    count = '과 '.join(nouns) + ('도 ' if adl else f'{only} ') + ('모두 ' if len(nouns) == 2 else '') + ('늘었' if sign > 0 else '줄었')
+    return (adl + '고, ' if adl else '') + count + end
+
+
+def breadth_verdict(idx_chg, dirs, lookback):
+    """마켓 브레스 판정: (key, label, text). key 는 화면 코드가 색을 고를 때 비교하니 바꾸지 않는다."""
+    dirs = {k: v for k, v in dirs.items() if v is not None}
+    if idx_chg is None or len(dirs) < 2:
+        return 'UNKNOWN', '판단 보류', '지수나 종목 자료를 다 받지 못해 이번에는 판정하지 않았습니다.'
+    weak, strong = sum(x < 0 for x in dirs.values()), sum(x > 0 for x in dirs.values())
+    size = f'{abs(idx_chg):.1f}%'
+    flat = size == '0.0%'
+    moved = '거의 움직이지 않았' if flat else f"{size} {'올랐' if idx_chg > 0 else '내렸'}"
+    moving = '거의 움직이지 않는' if flat else f"{size} {'오르는' if idx_chg > 0 else '내리는'}"
+    span = f'최근 {lookback}거래일 동안'
+    # 판정과 반대로 움직인 지표가 하나 있으면 빼놓지 않고 덧붙인다
+    but = lambda sign: f' 다만 {breadth_phrase(dirs, sign, only="은")}.' if sign in dirs.values() else ''
+    if idx_chg > 0 and weak >= 2:
+        return 'DIVERGENCE', '속이 빈 상승', (
+            f'지수는 {span} {moved}지만, {breadth_phrase(dirs, -1)}. '
+            f"일부 종목이 지수를 {'떠받치고' if flat else '끌어올리고'} 있어서, 새로 매수한다면 주도주로 좁히는 편이 낫습니다.{but(1)}")
+    if idx_chg > 0 and weak == 0 and strong >= 2:
+        return 'HEALTHY', '고르게 상승', (
+            f'지수가 {span} {moving} 사이, {breadth_phrase(dirs, 1)}. 대형주 몇 개가 아니라 여러 종목이 함께 오르고 있습니다.')
+    if idx_chg <= 0 and strong >= 2:
+        return 'POSITIVE', '종목은 버티는 중', (
+            f'지수는 {span} {moved}지만, {breadth_phrase(dirs, 1)}. '
+            f"{'지수는 제자리인데 강해지는 종목이 늘고' if flat else '지수가 내렸는데도 버티는 종목이 많아지고'} 있어서, "
+            f'시장이 바닥을 다지는 중일 수 있습니다.{but(-1)}')
+    if idx_chg <= 0 and weak >= 2:
+        if flat:
+            return 'WEAK', '종목이 먼저 약세', (
+                f'지수는 {span} {moved}지만, {breadth_phrase(dirs, -1)}. 지수보다 종목들이 먼저 약해지고 있습니다.{but(1)}')
+        return 'WEAK', '함께 하락', (
+            f'지수가 {span} {moving} 사이, {breadth_phrase(dirs, -1)}. 지수와 종목이 함께 약해지고 있습니다.{but(1)}')
+    head = f'지수는 {span} {moved}는데, '
+    if strong and weak:
+        text = (head + breadth_phrase(dirs, 1, '지만') + ' ' + breadth_phrase(dirs, -1, only='은')
+                + '. 종목마다 방향이 엇갈리고 있어서, 한쪽으로 기울 때까지 지켜보는 편이 낫습니다.')
+    elif strong or weak:
+        same = (idx_chg > 0) == bool(strong) and not flat      # 지수와 같은 방향이면 '올랐고', 다르면 '올랐는데'로 잇는다
+        text = (f"지수는 {span} {moved}{'고' if same else '는데'}, {breadth_phrase(dirs, 1 if strong else -1)}. "
+                '나머지 지표는 크게 달라지지 않아서, 방향이 더 뚜렷해질 때까지 지켜보는 편이 낫습니다.')
+    else:
+        text = head + ('오른 종목 수와 내린 종목 수가 비슷했고, 나머지 지표도 크게 달라지지 않았습니다. '
+                       '방향이 뚜렷해질 때까지 지켜보는 편이 낫습니다.')
+    return 'MIXED', '엇갈림', text
 
 
 def market_breadth(universe, bench, br, sessions=BREADTH_ADL_SESSIONS, lookback=BREADTH_LOOKBACK):
@@ -641,27 +700,7 @@ def market_breadth(universe, bench, br, sessions=BREADTH_ADL_SESSIONS, lookback=
     if len(bdates) > lookback and bdates[-1] == asof:
         idx_chg = (closes[bdates[-1]] / closes[bdates[-1 - lookback]] - 1) * 100
 
-    dirs = [x for x in (nh_dir, adl_dir, a200_dir) if x is not None]
-    weak, strong = sum(x < 0 for x in dirs), sum(x > 0 for x in dirs)
-    if idx_chg is None or len(dirs) < 2:
-        key, label, text = 'UNKNOWN', '판단 보류', '지수나 종목 자료가 모자라 비교하지 않았습니다.'
-    elif idx_chg > 0 and weak >= 2:
-        key, label = 'DIVERGENCE', '속이 빈 상승'
-        text = (f'지수는 {lookback}거래일 동안 {idx_chg:.1f}% 올랐는데 세 지표 가운데 {weak}개가 나빠졌습니다. '
-                '소수 종목만 지수를 끌어올리고 있어서, 새로 살 때는 주도주로 좁히는 편이 낫습니다.')
-    elif idx_chg > 0 and weak == 0 and strong >= 2:
-        key, label = 'HEALTHY', '고르게 오름'
-        text = f'지수가 {lookback}거래일 동안 {idx_chg:.1f}% 오르면서 세 지표도 같이 좋아졌습니다. 많은 종목이 함께 오르고 있어 상승이 건강합니다.'
-    elif idx_chg <= 0 and strong >= 2:
-        key, label = 'POSITIVE', '속은 버팀'
-        text = (f'지수는 {lookback}거래일 동안 {idx_chg:+.1f}%로 약한데 세 지표 가운데 {strong}개가 좋아졌습니다. '
-                '지수보다 종목들이 먼저 버티고 있어, 바닥을 다지는 신호일 수 있습니다.')
-    elif idx_chg <= 0 and weak >= 2:
-        key, label = 'WEAK', '같이 약함'
-        text = f'지수가 {lookback}거래일 동안 {abs(idx_chg):.1f}% 빠지면서 세 지표도 같이 나빠져, 시장 전체가 약합니다.'
-    else:
-        key, label = 'MIXED', '엇갈림'
-        text = f'지수는 {lookback}거래일 동안 {idx_chg:+.1f}%이고, 세 지표는 방향이 엇갈립니다. 한쪽으로 기울 때까지 지켜보는 편이 낫습니다.'
+    key, label, text = breadth_verdict(idx_chg, {'adl': adl_dir, 'nh': nh_dir, 'a200': a200_dir}, lookback)
     today = days[-1][1]
     return {'status': 'OK', 'date': asof, 'lookback': lookback, 'verdict': {'key': key, 'label': label, 'text': text},
             'indexChangePct': rnd(idx_chg),
