@@ -231,6 +231,16 @@ class TimingTests(unittest.TestCase):
         fetch = lambda url, **k: chart(rows[:-1] if 'GSPC' in url else rows)
         self.assertEqual(h.target_day('US', datetime(2026, 10, 30, 23, 30, tzinfo=timezone.utc), fetch), DAY)
 
+    def test_blank_close_on_the_last_bar_uses_the_regular_session_price(self):
+        """2026-12-23 10:00 KST: 야후가 1,381종목 중 1,379종목의 마지막 일봉 종가만 비워 줬다."""
+        doc = chart(bars())
+        r = doc['chart']['result'][0]
+        r['indicators']['quote'][0]['close'][-1] = None
+        r['meta'] = {**(r.get('meta') or {}), 'regularMarketTime': r['timestamp'][-1], 'regularMarketPrice': 123.5}
+        self.assertEqual(h.yahoo_bars('AAPL', DAY, lambda url, **k: doc)[DAY][2], 123.5)
+        r['meta']['regularMarketTime'] += 86400 * 3      # 다른 날 가격으로는 채우지 않는다
+        self.assertNotIn(DAY, h.yahoo_bars('AAPL', DAY, lambda url, **k: doc))
+
     def test_an_older_target_never_overwrites_a_newer_result(self):
         orig = h.target_day, h.run, h.wait_until_ready, h.refresh_shadow
         ran = []

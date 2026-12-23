@@ -305,14 +305,22 @@ def yahoo_bars(symbol, day, fetch=get_json):
         r = res[0]
         quote = (r.get('indicators') or {}).get('quote') or [{}]
         q0 = quote[0]
-        off = (r.get('meta') or {}).get('gmtoffset') or 0
+        meta = r.get('meta') or {}
+        off = meta.get('gmtoffset') or 0
+        # 야후는 마감 몇 시간 뒤 한동안 마지막 일봉의 종가만 비워 준다(고가·저가·거래량은 있음). 그날을 버리면 기준일이
+        # 하루 밀리거나 '일봉 없음'이 되므로, 같은 날의 정규장 마지막 가격으로 채운다(2026-12-23 확인).
+        last_t, last_px = meta.get('regularMarketTime'), meta.get('regularMarketPrice')
+        last_day = datetime.fromtimestamp(last_t + off, timezone.utc).date() if last_t else None
         bars = {}
         vols = q0.get('volume') or []
         for i, (t, h, l, c) in enumerate(zip(r.get('timestamp') or [], q0.get('high') or [], q0.get('low') or [], q0.get('close') or [])):
             v = vols[i] if i < len(vols) else None
+            d = datetime.fromtimestamp(t + off, timezone.utc).date()
+            if c is None and d == last_day:
+                c = last_px
             if h is None or c is None or v == 0:
                 continue
-            bars[datetime.fromtimestamp(t + off, timezone.utc).date()] = (h, l, c)
+            bars[d] = (h, l, c)
         return bars
     raise RuntimeError(f'야후 일봉 실패: {symbol} ({type(last).__name__})')
 
