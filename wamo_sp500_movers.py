@@ -131,7 +131,10 @@ def yahoo_symbol(t):
 
 def fetch_spark(symbols):
     """{원래 티커: (마지막 거래일, 종가, 전일 종가)}"""
+    from wamo_ftd import market_sessions
     out, ny = {}, ZoneInfo('America/New_York')
+    today = datetime.now(ny).date()
+    sessions = market_sessions('US', (today - timedelta(days=20)).isoformat(), today.isoformat())
     for k in range(0, len(symbols), 20):
         chunk = symbols[k:k + 20]
         q = urllib.parse.urlencode({'symbols': ','.join(yahoo_symbol(s) for s in chunk), 'range': '5d', 'interval': '1d'})
@@ -153,8 +156,10 @@ def fetch_spark(symbols):
                 pairs = [(t, c) for t, c in zip(ts, closes) if isinstance(c, (int, float)) and c > 0]
                 if len(pairs) < 2:
                     continue
-                (t1, c1), (_, c0) = pairs[-1], pairs[-2]
-                day = datetime.fromtimestamp(t1, tz=timezone.utc).astimezone(ny).date().isoformat()
+                (t1, c1), (t0, c0) = pairs[-1], pairs[-2]
+                day, prev_day = (datetime.fromtimestamp(t, tz=timezone.utc).astimezone(ny).date().isoformat() for t in (t1, t0))
+                if day in sessions[1:] and prev_day != sessions[sessions.index(day) - 1]:
+                    continue   # 전 거래일 종가가 비었다. 이틀 치 등락률로 순위를 매기지 않는다.
                 out[back.get(res.get('symbol'), res.get('symbol'))] = (day, c1, c0)
             except (KeyError, IndexError, TypeError):
                 continue

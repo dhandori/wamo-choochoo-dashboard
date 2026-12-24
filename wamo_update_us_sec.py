@@ -1326,7 +1326,8 @@ def main():
     fetched = liquidity_rejected = 0
     from wamo_runtime import expected_session
     expected_date = expected_session('US')
-    prices = us_router(core.fetch_yahoo_history)
+    prices = us_router(core.fetch_yahoo_history,
+                       {t: s.get('history') for t, s in old_by_ticker.items()} if old_live else None)
 
     def task(meta):
         try:
