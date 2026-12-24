@@ -22,6 +22,7 @@ import urllib.request
 from wamo_update import extract_old_payload
 import wamo_climax as climax_mod
 from wamo_industry_names import name_of as industry_name
+from wamo_session_gaps import complete_index, traded_days
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = 'wamo_trend.json'
@@ -757,9 +758,13 @@ def fetch_naver_kospi200():
     return rows
 
 
-def index_strip(market, asof, known, fetch_network, index_fetcher):
-    """known: {symbol: (label, rows)} — 이미 받은 지수. 띠에 필요한 나머지 지수는 실패해도 그냥 빠진다."""
+def index_strip(market, asof, known, fetch_network, index_fetcher, sessions=()):
+    """known: {symbol: (label, rows)} — 이미 받은 지수. 띠에 필요한 나머지 지수는 실패해도 그냥 빠진다.
+
+    sessions: 화면 종목이 실제로 거래된 날. 전 거래일이 빈 지수는 이틀 치 등락률이 되므로 싣지 않는다.
+    """
     out = []
+    days = [d for d in sessions if d <= asof]
     for sym, label in STRIP.get(market, [(INDEX[market][0], None)]):
         name, rows = known.get(sym, (label, None))
         if rows is None and fetch_network and not os.getenv('WAMO_INDEX_FIXTURE'):
@@ -768,6 +773,9 @@ def index_strip(market, asof, known, fetch_network, index_fetcher):
             except Exception as exc:  # noqa: BLE001 - 띠 한 칸이 빠질 뿐 나머지는 계속
                 print(f'{market} 지수 띠 {label or sym} 실패: {exc}', flush=True)
         item = strip_item(rows, sym, label or name or STRIP_NAMES.get(sym, sym), asof)
+        if item and len(days) > 1 and item['date'] == days[-1] and not any(r.get('date') == days[-2] and num(r.get('close')) for r in rows):
+            print(f'{market} 지수 띠 {item["label"]} 생략: {days[-2]} 일봉 누락', flush=True)
+            continue
         if item:
             out.append(item)
     return out
@@ -1405,6 +1413,9 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
         if not bench or bench[-1]['date'] != asof:
             print(f'{market} 지수 기준일 불일치 ({bench[-1]["date"] if bench else "자료 없음"} ≠ {asof})', flush=True)
             bench = None
+    saved_index = {} if load_fixture(market) else read_json(root / 'wamo_ftd_history.json', {})
+    if bench and not load_fixture(market):
+        bench = complete_index(bench, saved_index.get(symbol), universe, asof, f'{market} {label}')
     if not bench and market == 'KR' and not load_fixture(market):
         base = [r for r in (live or []) if r['date'] <= asof] or (read_json(root / 'wamo_ftd_history.json', {}).get(symbol) or [])
         extended, added = korean_second_source(base, symbol, asof, fetch_network)
@@ -1412,7 +1423,7 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
             bench, source = extended, f'Yahoo Finance {symbol} + 네이버 KRX 지수({added} 보완)'
             print(f'{market} {added} 지수 일봉을 네이버에서 교차검증 후 보완', flush=True)
     if not bench and not load_fixture(market):
-        saved = stored_index(root, symbol, asof)
+        saved = complete_index(stored_index(root, symbol, asof), None, universe, asof, f'{market} 저장')
         if saved:
             bench, source = saved, '저장된 검증 지수 자료 ' + symbol + ' (야후 실시간 지연)'
             print(f'{market} 저장된 검증 지수 자료로 대신 계산 ({asof})', flush=True)
@@ -1441,6 +1452,8 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
             print(f'{market} 보조지수 {label2} 실패 · 주지수만 사용: {exc}', flush=True)
     if bench2:
         bench2 = [r for r in bench2 if r['date'] <= asof]
+        if not os.getenv('WAMO_INDEX_FIXTURE'):
+            bench2 = complete_index(bench2, saved_index.get(sym2), universe, asof, f'{market} {label2}')
     if sym2 and not (bench2 and bench2[-1]['date'] == asof) and not os.getenv('WAMO_INDEX_FIXTURE'):
         if market == 'KR':
             base2 = bench2 or (read_json(root / 'wamo_ftd_history.json', {}).get(sym2) or [])
@@ -1448,7 +1461,7 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
             if added2:
                 bench2 = extended2
         if not (bench2 and bench2[-1]['date'] == asof):
-            bench2 = stored_index(root, sym2, asof) or bench2
+            bench2 = complete_index(stored_index(root, sym2, asof), None, universe, asof, f'{market} 저장') or bench2
     if bench2:
         confirmed[sym2] = confirmed_latest(bench2, first_seen_all.get(sym2, {}))
         bench2, prelim[sym2] = same_basis_latest(bench2, first_seen_all.get(sym2, {}))
@@ -1606,7 +1619,7 @@ def build_block(root, market, asof, universe, log, earnings_cache, fetch_network
     known = {} if synthetic else {symbol: (label, bench)}
     if secondary and bench2:
         known[sym2] = (label2, bench2)
-    strip = index_strip(market, asof, known, fetch_network, index_fetcher)
+    strip = index_strip(market, asof, known, fetch_network, index_fetcher, traded_days(universe))
     credit = None
     if market == 'US':
         # 미국 신용잔고(FINRA)·투매일(S&P 500). 실패해도 다른 신호는 그대로 만든다.

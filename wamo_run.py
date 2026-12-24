@@ -145,6 +145,20 @@ def page_asof(market):
         return None
 
 
+GAP_MAX_ATTEMPTS = 8
+
+
+def page_gapped(market, session):
+    """게시된 종목의 10% 이상에서 최근 거래일 일봉이 비었는가. 읽지 못하면 False."""
+    try:
+        from wamo_update import extract_old_payload
+        from wamo_session_gaps import gapped_share
+        stocks = extract_old_payload((ROOT / MARKETS[market][1]).read_text(encoding='utf-8')).get('stocks') or []
+        return gapped_share(stocks, market, session) >= 0.10
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def heal_stranded_success(state, now):
     """상태는 '성공'인데 가격 페이지가 그 회차 날짜가 아니면 성공 표시를 거둔다.
 
@@ -169,6 +183,15 @@ def heal_stranded_success(state, now):
                 entry.pop(key, None)
             healed.append(market)
             print(f'{market} 상태는 {session} 성공인데 가격 페이지는 {asof} · 다시 수집', flush=True)
+        # 자료를 준 곳이 모두 비운 날(임시 휴장)이면 끝없이 다시 받지 않도록 횟수를 둔다.
+        elif (asof and market == 'US' and int(entry.get('attempts') or 0) < GAP_MAX_ATTEMPTS
+              and page_gapped(market, session)):
+            # 2026-12-23: 야후가 전날 일봉을 비워 보내 이틀 치 등락률이 게시됐다.
+            entry['success'] = False
+            for key in ('lastFullSlot', 'missingCount'):
+                entry.pop(key, None)
+            healed.append(market)
+            print(f'{market} {session} 가격 페이지에 최근 거래일 일봉이 비어 있음 · 다시 수집', flush=True)
     return healed
 
 

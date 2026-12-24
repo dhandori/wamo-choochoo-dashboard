@@ -15,6 +15,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from wamo_session_gaps import SessionGap, fill_from_saved, market_missing
+
 
 @dataclass
 class PriceHistory:
@@ -208,8 +210,10 @@ def fetch_naver_us(meta, expected):
 
 class PriceRouter:
     """Thread-safe per-run circuit breakers; primary recovers after a cooldown."""
-    def __init__(self, fetchers, failure_limit=8, cooldown=60, clock=time.monotonic):
+    def __init__(self, fetchers, failure_limit=8, cooldown=60, clock=time.monotonic, complete=None):
         self.fetchers = fetchers
+        # complete(meta, rows, expected) -> rows: 최근 거래일이 비면 채우거나 SessionGap 을 낸다.
+        self.complete = complete
         self.failure_limit, self.cooldown, self.clock = failure_limit, cooldown, clock
         self.lock = threading.Lock()
         self.health = {name: dict(attempts=0, successes=0, failures=0, skipped=0,
@@ -217,7 +221,7 @@ class PriceRouter:
                        for name in fetchers}
 
     def fetch(self, meta, expected):
-        errors = []
+        errors, gapped = [], []
         for name, fetcher in self.fetchers.items():
             with self.lock:
                 health = self.health[name]
@@ -231,6 +235,12 @@ class PriceRouter:
             try:
                 result = fetcher(meta, expected)
                 result.rows = validate_history(result.rows, expected)
+                if self.complete:
+                    try:
+                        result.rows = self.complete(meta, result.rows, expected)
+                    except SessionGap as gap:
+                        gapped.append((gap.missing, result))
+                        raise
             except Exception as exc:
                 with self.lock:
                     health['failures'] += 1
@@ -246,6 +256,9 @@ class PriceRouter:
                 health['opened'] = None
                 health['probing'] = False
             return result
+        # 서로 다른 두 곳이 똑같은 날을 비워 두었다면 자료 누락이 아니라 달력에 없는 임시 휴장이나 거래정지다.
+        if len(gapped) >= 2 and len({missing for missing, _ in gapped}) == 1:
+            return gapped[0][1]
         raise RuntimeError(' || '.join(errors))
 
     def summary(self):
@@ -255,12 +268,21 @@ class PriceRouter:
                                 for name, health in self.health.items()}}
 
 
-def us_router(yahoo_fetch):
+def us_router(yahoo_fetch, saved=None):
+    """saved: {ticker: 전에 게시한 일봉}. 야후가 최근 하루를 비워 보내면 여기서 채운다."""
+    def complete(meta, rows, expected):
+        missing = market_missing(rows, 'US', expected)
+        if missing:
+            rows, filled = fill_from_saved(rows, (saved or {}).get(meta['ticker']), missing)
+            left = [d for d in missing if d not in filled]
+            if left:
+                raise SessionGap(left)
+        return rows
     def yahoo(meta, expected):
         rows, host = yahoo_fetch(meta['ticker'], years=3, expected_date=expected)
         return PriceHistory(rows, 'Yahoo Finance', host, False, 'SPLIT_AND_DIVIDEND_ADJUSTED')
     return PriceRouter({'Yahoo Finance': yahoo, 'Nasdaq': fetch_nasdaq,
-                        'NAVER Finance': fetch_naver_us})
+                        'NAVER Finance': fetch_naver_us}, complete=complete)
 
 
 def parse_google_close(html, expected):
