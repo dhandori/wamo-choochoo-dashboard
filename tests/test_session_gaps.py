@@ -202,6 +202,15 @@ class HealTests(unittest.TestCase):
         healed, targets = self.heal(99)
         self.assertEqual((healed, [m for m, _ in targets]), (['US'], ['US']))
 
+    def test_korean_page_with_mixed_closes_is_collected_once_more(self):
+        slot = datetime(2026, 12, 24, 6, 50, tzinfo=timezone.utc)
+        for basis, attempts, expect in ((None, 1, ['KR']), (None, 8, []), ('KRX_REGULAR', 1, [])):
+            state = {'KR': {'slot': slot.isoformat(), 'success': True, 'attempts': attempts}}
+            with patch.object(runner, 'page_asof', side_effect=lambda m: '2026-12-24' if m == 'KR' else None), \
+                 patch('wamo_update.extract_old_payload', return_value={'meta': {'asOf': '2026-12-24', 'closeBasis': basis}, 'stocks': []}), \
+                 patch('pathlib.Path.read_text', return_value=''), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(runner.heal_stranded_success(state, slot + timedelta(hours=20)), expect)
+
     def test_good_page_and_exhausted_retries_are_left_alone(self):
         self.assertEqual(self.heal(5), ([], []))
         self.assertEqual(self.heal(99, attempts=8), ([], []))
