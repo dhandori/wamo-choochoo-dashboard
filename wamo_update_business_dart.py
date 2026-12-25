@@ -333,6 +333,40 @@ def fetch_yahoo_history(ticker: str, years=None, expected_date=None):
 
     raise RuntimeError(compact_provider_error(" / ".join(errors[-6:])))
 
+def naver_regular_closes(rows, code):
+    """네이버 일봉의 종가를 거래소 정규장 종가로 바꾼다.
+
+    네이버 일봉의 종가에는 정규장이 끝난 뒤의 거래 가격이 들어간다. 그대로 쓰면 정규장 종가를 전날의
+    장 마감 뒤 가격과 비교하게 된다(2026-12-24: 1.60% 오른 삼성전자가 0.77%로 게시됐다).
+    지난 날은 다음 거래일의 '전일 대비'에서 되돌려 구하고, 마지막 날은 장이 끝난 시각의 체결가를 쓴다.
+    """
+    from wamo_runtime import CLOSE_OVERRIDE
+    num = lambda v: float(str(v).replace(",", ""))
+    page = json.loads(http_bytes(f"https://m.stock.naver.com/api/stock/{code}/price?pageSize=60&page=1"))
+    if not page:
+        raise RuntimeError("네이버 정규장 종가 없음")
+    regular = {older["localTradedAt"][:10]: num(newer["closePrice"]) - num(newer["compareToPreviousClosePrice"])
+               for newer, older in zip(page, page[1:])}
+    last = rows[-1]["date"]
+    if last not in regular:
+        hour, minute = (CLOSE_OVERRIDE.get("KR") or {}).get(last, (15, 30))
+        day, at = last.replace("-", ""), f"{hour:02d}{minute:02d}"
+        # 마감 단일가는 변동성 완화장치가 걸리면 2분 남짓 늦게 정해진다.
+        ticks = json.loads(http_bytes(f"https://api.stock.naver.com/chart/domestic/item/{code}/minute"
+                                      f"?startDateTime={day}{at}&endDateTime={day}{hour:02d}{minute + 3:02d}"))
+        ticks = [t for t in ticks if t["localDateTime"][:8] == day and at <= t["localDateTime"][8:12] <= f"{hour:02d}{minute + 3:02d}"]
+        if ticks:
+            regular[last] = num(ticks[0]["currentPrice"])
+    out = []
+    for row in rows:
+        close = regular.get(row["date"])
+        # 하루 가격제한폭(30%)보다 차이가 크면 액면분할처럼 기준 가격이 바뀐 것이라 건드리지 않는다.
+        if close and close != row["close"] and abs(close / row["close"] - 1) <= 0.30:
+            row = dict(row, close=close, high=max(row["high"], close), low=min(row["low"], close))
+        out.append(row)
+    return out
+
+
 def fetch_naver_history(code: str, count=10000):
     url = f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count={count}&requestType=0"
     raw = http_bytes(url)
@@ -365,8 +399,11 @@ def fetch_naver_history(code: str, count=10000):
     rows.sort(key=lambda r: r["date"])
     if len(rows) < 60:
         raise RuntimeError(f"가격 이력 부족: {len(rows)}일")
-    return rows
+    return naver_regular_closes(rows, code)
 
+
+# 야후 이력에서 오래된 봉이 이 개수까지 어긋나면 그 봉만 고쳐 쓰고 네이버로 넘어가지 않는다.
+KR_REPAIR_BARS = 5
 
 
 def _fill_kr_gap(rows, code, expected, count, saved):
@@ -394,9 +431,9 @@ def _fill_kr_gap(rows, code, expected, count, saved):
 def fetch_current_kr_history(ticker, code, expected, years=3, count=800, saved=None):
     """An HTTP success with an old trading date is a provider failure too.
 
-    A fully valid history from either provider wins. Only when both carry a few
-    inconsistent old bars is a repaired history used, instead of dropping an
-    actively traded stock until the provider fixes its archive.
+    Yahoo wins even when a few old bars need repair: its closes are the exchange's
+    regular-session closes. NAVER is next, and a more heavily repaired history is
+    the last resort, instead of dropping an actively traded stock.
     """
     from wamo_price_sources import validate_history
     errors, fallback = [], None
@@ -422,6 +459,8 @@ def fetch_current_kr_history(ticker, code, expected, years=3, count=800, saved=N
                         fallback = (validate_history(rows, expected, repairs, repair=True), source, host, repairs)
                     except ValueError:
                         pass
+                    if fallback and source == 'Yahoo Finance' and sum(repairs.values()) <= KR_REPAIR_BARS:
+                        return _fill_kr_gap(fallback[0], code, expected, count, saved), source, host
                 raise
         except Exception as exc:
             errors.append(f'{source}: {exc}')
@@ -5464,6 +5503,7 @@ def main():
             "title": "WAMO MARKET RADAR · AUTO",
             "mode": "LIVE",
             "asOf": asof,
+            "closeBasis": "KRX_REGULAR",   # 등락률을 정규장 종가끼리 비교한 자료라는 표시(wamo_run 이 확인)
             "updatedAt": datetime.now(KST).isoformat(timespec="minutes"),
             "source": "Yahoo Finance price + NAVER market-cap/fallback + KRX KIND + OpenDART official fundamentals/disclosures + DART business narrative + FnGuide auxiliary consensus for selected candidates",
             "universeCount": len(listed),

@@ -159,6 +159,16 @@ def page_gapped(market, session):
         return False
 
 
+def page_mixes_closes(market, session):
+    """그 회차의 한국 자료가 정규장 종가 기준으로 고치기 전(2026-12-25)에 만든 것인가. 읽지 못하면 False."""
+    try:
+        from wamo_update import extract_old_payload
+        meta = extract_old_payload((ROOT / MARKETS[market][1]).read_text(encoding='utf-8')).get('meta') or {}
+        return market == 'KR' and meta.get('asOf') == session and meta.get('closeBasis') != 'KRX_REGULAR'
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def heal_stranded_success(state, now):
     """상태는 '성공'인데 가격 페이지가 그 회차 날짜가 아니면 성공 표시를 거둔다.
 
@@ -192,6 +202,12 @@ def heal_stranded_success(state, now):
                 entry.pop(key, None)
             healed.append(market)
             print(f'{market} {session} 가격 페이지에 최근 거래일 일봉이 비어 있음 · 다시 수집', flush=True)
+        elif asof and int(entry.get('attempts') or 0) < GAP_MAX_ATTEMPTS and page_mixes_closes(market, session):
+            entry['success'] = False
+            for key in ('lastFullSlot', 'missingCount'):
+                entry.pop(key, None)
+            healed.append(market)
+            print(f'{market} {session} 등락률에 정규장 뒤 가격이 섞여 있음 · 다시 수집', flush=True)
     return healed
 
 
