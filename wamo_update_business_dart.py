@@ -369,7 +369,29 @@ def fetch_naver_history(code: str, count=10000):
 
 
 
-def fetch_current_kr_history(ticker, code, expected, years=3, count=800):
+def _fill_kr_gap(rows, code, expected, count, saved):
+    """야후가 최근 거래일을 비워 보냈으면 저장된 일봉, 그다음 네이버(KRX) 일봉으로 채운다.
+
+    네이버에도 그날 거래가 없으면 거래정지나 임시 휴장이라 그대로 둔다. 거래가 있었는데 채우지 못하면
+    SessionGap 을 내서 네이버 이력 전체로 넘어간다.
+    """
+    from wamo_session_gaps import SessionGap, fill_from_saved, market_missing
+    missing = market_missing(rows, 'KR', expected)
+    if not missing:
+        return rows
+    rows, filled = fill_from_saved(rows, saved, missing)
+    left = [d for d in missing if d not in filled]
+    if not left:
+        return rows
+    naver = fetch_naver_history(code, count=count)
+    traded = [r['date'] for r in naver if r['date'] in left and (r.get('volume') or 0) > 0]
+    rows, filled = fill_from_saved(rows, naver, traded)
+    if len(filled) < len(traded):
+        raise SessionGap([d for d in traded if d not in filled])
+    return rows
+
+
+def fetch_current_kr_history(ticker, code, expected, years=3, count=800, saved=None):
     """An HTTP success with an old trading date is a provider failure too.
 
     A fully valid history from either provider wins. Only when both carry a few
@@ -389,7 +411,10 @@ def fetch_current_kr_history(ticker, code, expected, years=3, count=800):
                 last = rows[-1]['date'] if rows else 'EMPTY'
                 raise RuntimeError(f'가격 날짜 지연: {last}, 기대 {expected}')
             try:
-                return validate_history(rows, expected), source, host
+                checked = validate_history(rows, expected)
+                if source == 'Yahoo Finance':
+                    checked = _fill_kr_gap(checked, code, expected, count, saved)
+                return checked, source, host
             except ValueError as strict_error:
                 if fallback is None and 'OHLCV bounds' in str(strict_error):
                     repairs = {}
@@ -5170,7 +5195,8 @@ def main():
     def task(meta):
         errors_local = []
         try:
-            rows, source, host = fetch_current_kr_history(meta['ticker'], meta['stock_code'], expected_price_date)
+            saved = (old_by_ticker.get(meta['ticker']) or {}).get('history') if old_mode == 'LIVE' else None
+            rows, source, host = fetch_current_kr_history(meta['ticker'], meta['stock_code'], expected_price_date, saved=saved)
             x = calc_raw(meta, rows)
             x['dataSource'] = source
             x['priceProvider'] = host

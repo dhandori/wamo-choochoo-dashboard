@@ -132,8 +132,10 @@ def yahoo_symbol(t):
 def fetch_spark(symbols):
     """{원래 티커: (마지막 거래일, 종가, 전일 종가)}"""
     from wamo_ftd import market_sessions
+    from wamo_runtime import expected_session
     out, ny = {}, ZoneInfo('America/New_York')
     today = datetime.now(ny).date()
+    final = expected_session('US', datetime.now(timezone.utc))   # 장중에 돌면 오늘 값은 종가가 아니다
     sessions = market_sessions('US', (today - timedelta(days=20)).isoformat(), today.isoformat())
     for k in range(0, len(symbols), 20):
         chunk = symbols[k:k + 20]
@@ -153,7 +155,8 @@ def fetch_spark(symbols):
                 r = res['response'][0]
                 ts = r.get('timestamp') or []
                 closes = (r['indicators']['quote'][0].get('close') or [])
-                pairs = [(t, c) for t, c in zip(ts, closes) if isinstance(c, (int, float)) and c > 0]
+                pairs = [(t, c) for t, c in zip(ts, closes) if isinstance(c, (int, float)) and c > 0
+                         and datetime.fromtimestamp(t, tz=timezone.utc).astimezone(ny).date().isoformat() <= final]
                 if len(pairs) < 2:
                     continue
                 (t1, c1), (t0, c0) = pairs[-1], pairs[-2]
