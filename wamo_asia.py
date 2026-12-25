@@ -24,7 +24,7 @@ import re
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -36,6 +36,7 @@ UNIVERSE_MAX_AGE = 31      # 목록 갱신이 실패하면 이 기간까지는 �
 TW_MIN_CAP = 3e10          # 300억 대만달러
 JP_SIZES = ('TOPIX Core30', 'TOPIX Large70', 'TOPIX Mid400')
 WORKERS = 8
+WIDE_GAP = 0.2   # 같은 날이 빈 종목이 이보다 많으면 종목 사정이 아니라 자료 누락이나 휴장으로 본다
 UA = 'Mozilla/5.0 (WAMO asia lite)'
 
 MARKETS = {
@@ -274,6 +275,62 @@ def fetch_histories(items, expected, fetch=None):
         return list(pool.map(one, items))
 
 
+def saved_bars(chart, code):
+    """전에 게시한 차트 자료(wamo_chart_JP/TW.json)를 일봉 목록으로 되돌린다. 거래가 없던 날은 빠진다."""
+    stock = (chart.get('stocks') or {}).get(code) or {}
+    size = len(stock.get('h') or [])
+    if not size:
+        return []
+    opens = stock.get('o') or [None] * size
+    out = []
+    for d, o, h, l, c, v in zip(chart['dates'][-size:], opens, stock['h'], stock['l'], stock['c'][-size:], stock['v']):
+        if h is not None and l is not None:
+            out.append({'date': d, 'close': c, 'high': h, 'low': l, 'volume': v, **({'open': o} if o is not None else {})})
+    return out
+
+
+def repair_gaps(market, results, expected, chart):
+    """최근 거래일이 빈 종목을 저장된 일봉으로 채운다. (새 results, 화면에 적을 주의 문장들).
+
+    한두 종목만 빈 날은 거래정지로 보고 그대로 둔다. 여러 종목이 함께 빈 날은 저장 자료에 거래 기록이 있으면
+    자료 누락이라, 채우지 못한 종목을 뺀다. 거래 기록이 없으면 태풍 같은 임시 휴장일 수 있어 그대로 두고 알린다.
+    """
+    from wamo_ftd import market_sessions
+    from wamo_session_gaps import fill_from_saved, recent_missing
+    sessions = market_sessions(market, (date.fromisoformat(expected) - timedelta(days=30)).isoformat(), expected)
+    priced = sum(bool(rows) for _, rows, _ in results)
+    gaps = {k: recent_missing(rows, sessions) for k, (_, rows, _) in enumerate(results) if rows}
+    counts = {}
+    for days in gaps.values():
+        for d in days:
+            counts[d] = counts.get(d, 0) + 1
+    wide = {d for d, n in counts.items() if n > priced * WIDE_GAP}
+    saved = {}
+    if counts:
+        saved = {item['code']: saved_bars(chart, item['code']) for item, _, _ in results}
+    recorded = {d for d in wide if sum(any(r['date'] == d and r['volume'] > 0 for r in bars) for bars in saved.values()) > priced * 0.5}
+    out, filled_count = [], 0
+    for k, (item, rows, err) in enumerate(results):
+        missing = gaps.get(k)
+        if missing:
+            bars = saved[item['code']]
+            rows, filled = fill_from_saved(rows, bars, missing)
+            filled_count += bool(filled)
+            known = {r['date'] for r in bars}
+            # 저장 자료가 있는데 그날만 봉이 없으면 그 종목은 그날 거래가 없었던 것이다.
+            lost = [d for d in missing if d not in filled and d in recorded and (d in known or not bars)]
+            if lost:
+                rows, err = None, '최근 거래일 일봉 누락: ' + ', '.join(lost)
+        out.append((item, rows, err))
+    if counts:
+        print(f'{market} 최근 거래일 일봉 누락 {counts} · 저장 자료로 채운 종목 {filled_count}', flush=True)
+    notes = []
+    if len(sessions) > 1 and sessions[-2] in wide - recorded:
+        day = date.fromisoformat(sessions[-2])
+        notes.append(f'{day.month}월 {day.day}일 일봉이 없습니다. 임시 휴장이 아니었다면 등락률에 이틀 치가 들어가 있습니다.')
+    return out, notes
+
+
 def build_payload(market, items, results, expected):
     import wamo_update_business_dart as core
     stocks, errors = [], []
@@ -395,7 +452,9 @@ def run(markets=('JP', 'TW'), root=ROOT, now=None, force=False, fetch=None, inde
             items, info, rebuilt = load_universe(market, root, now.date(), builders)
             t0 = time.time()
             results = fetch_histories(items, expected, fetch)
+            results, gap_notes = repair_gaps(market, results, expected, read_json(root / f'wamo_chart_{market}.json', {}))
             payload, errors = build_payload(market, items, results, expected)
+            payload['meta']['warnings'].extend(gap_notes)
             if info.get('warning'):
                 payload['meta']['warnings'].append(info['warning'])
             ok = len(payload['stocks'])
