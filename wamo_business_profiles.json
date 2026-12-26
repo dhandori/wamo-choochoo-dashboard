@@ -5417,5 +5417,35 @@
     "sectorConfidence": "LOW",
     "updatedAt": "2026-12-18",
     "failed": false
+  },
+  "468530": {
+    "schemaVersion": 9,
+    "businessProfile": {
+      "summary": "PPI Landscape®는 서비스 모델도 제공하고 있으나, 공동개발 및 전임상 단계에서의 기술이전을 주요 사업모델로 하고 있습니다.",
+      "products": "파견 인력은 현지에서 공동개발 및 기술이전 협의를 본격화하는 한편, 진단 서비스 및 제품 중심 조직의 확충도 함께 추진하고 있습니다.",
+      "customers": "또한 국내 병원 및 연구기관과의 네트워크를 확대하고, KOL 및 자문단 운영을 통해 고객 접점을 강화하고 있습니다.",
+      "revenue": "항체 개발 서비스는 제약ㆍ바이오 기업의 연구개발 전략, 투자 환경, 파이프라인 운영 계획 등에 따라 수주 규모와 매출이 변동될 수 있어, 경기 변동 및 산업 투자 환경 변화에 일정 부분 영향을 받는 특성을 가지고 있습니다.",
+      "drivers": "사업보고서 원문에서 확인 필요",
+      "segments": [
+        "건설·플랜트",
+        "소프트웨어·플랫폼",
+        "유통·커머스",
+        "바이오·신약",
+        "전력·에너지"
+      ]
+    },
+    "businessModelSource": "OpenDART 정기보고서 직접추출 · OpenDART 원문 ZIP",
+    "businessModelReportDate": "20260320",
+    "businessModelUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320001240",
+    "detailSector": "증권",
+    "sectorTags": [
+      "증권",
+      "반도체 검사·테스트",
+      "반도체 장비",
+      "반도체 소재·부품"
+    ],
+    "sectorConfidence": "HIGH",
+    "updatedAt": "2026-12-21",
+    "failed": false
   }
 }
