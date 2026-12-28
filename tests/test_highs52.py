@@ -151,6 +151,51 @@ class UsUniverseTests(unittest.TestCase):
             self.assertIn('GOOGL', [x['code'] for x in got])
             self.assertEqual(json.loads(cache.read_text())['version'], h.US_CACHE_VERSION)
 
+    def test_bot_page_instead_of_the_symbol_file_is_retried_then_refused(self):
+        """차단 HTML 이 200 으로 오면 한 거래소가 통째로 빠진 채 계산됐다(2026-12-28)."""
+        page, asked = '<html>\n<script src="/_Incapsula_Resource"></script></html>', []
+
+        def once(url):
+            asked.append(url)
+            return page if len(asked) == 1 else fake_text(url)
+        orig, h.time.sleep = h.time.sleep, lambda s: None
+        try:
+            self.assertEqual(h.us_symbols(once), h.us_symbols(fake_text))
+            with self.assertRaises(RuntimeError):
+                h.us_symbols(lambda url: page if 'other' in url else fake_text(url))
+        finally:
+            h.time.sleep = orig
+
+    def test_blank_answers_keep_the_saved_caps(self):
+        """빈 응답이 멀쩡한 시총 사본을 0으로 덮어 미국 대상이 0종목이 됐다(2026-12-24)."""
+        def some_blank(url, **k):
+            if '/spark?' in url or '/timeseries/EXR?' in url:
+                return {}
+            return fake_cap(url)
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d) / 'u.json'
+            first = h.universe_us(fetch=fake_cap, text=fake_text, cache=cache, today=date(2026, 11, 11))
+            again = h.universe_us(fetch=some_blank, text=fake_text, cache=cache, today=date(2026, 11, 20))
+        self.assertIn('EXR', [x['code'] for x in again])
+        self.assertEqual(again, first)
+
+    def test_empty_or_halved_universe_is_an_error_and_an_empty_result_is_redone(self):
+        orig = h.universe_us
+        item = {'code': 'A', 'yahoo': 'A', 'name': 'A', 'cap': 3e9}
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                out = Path(d) / 'h.json'
+                for before, now in ((0, 0), (1381, 0), (1381, 600)):
+                    text = json.dumps({'markets': {'US': {'asOf': DAY.isoformat(), 'universe': before}}})
+                    out.write_text(text, encoding='utf-8')
+                    h.universe_us = lambda fetch=None: [item] * now
+                    with self.assertRaisesRegex(RuntimeError, '비정상적으로 적습니다'):
+                        h.run('US', DAY, out, fetch=lambda *a, **k: {})
+                    self.assertEqual(out.read_text(encoding='utf-8'), text)
+                    self.assertEqual(h.already_done('US', DAY, out), before != 0)
+        finally:
+            h.universe_us = orig
+
 
 class DayCapTests(unittest.TestCase):
     def test_cap_is_rescaled_to_the_day_close(self):

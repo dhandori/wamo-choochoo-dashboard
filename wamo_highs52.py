@@ -167,12 +167,24 @@ def get_text(url, retries=3, timeout=30):
     raise RuntimeError(f'{type(last).__name__}: {url}')
 
 
+def symdir_lines(url, text=get_text, retries=3):
+    """상장 종목 파일의 줄. 나스닥이 가끔 정상 코드(200)로 봇 차단 HTML 을 보낸다(2026-12-28). 그러면 NYSE 나 나스닥 한쪽이
+    통째로 빠지므로, 머리줄과 끝줄(File Creation Time)이 있는지 보고 아니면 다시 받는다."""
+    for attempt in range(retries):
+        body = text(url)
+        if 'Security Name|' in body.split('\n', 1)[0] and 'File Creation Time' in body:
+            return body.splitlines()
+        if attempt < retries - 1:
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f'상장 종목 파일이 아닙니다: {url}')
+
+
 def us_symbols(text=get_text):
     """나스닥·NYSE·NYSE American 보통주 [(티커, 이름)]. ETF·시험 종목·우선주($)·워런트·유닛은 뺀다."""
     out = []
     for url in SYMDIR:
-        lines = text(url).splitlines()
-        head = lines[0].split('|') if lines else []
+        lines = symdir_lines(url, text)
+        head = lines[0].split('|')
         for line in lines[1:]:
             if line.startswith('File Creation Time'):
                 continue
@@ -308,7 +320,8 @@ def universe_us(fetch=get_json, text=get_text, cache=None, today=None):
         if len(todo) > 500 and got_cap < len(todo) * MIN_CAP_OK:
             # 12/16·12/17 처럼 빈 시총을 0으로 저장하고 '대상 0'을 올리지 않도록, 사본도 쓰지 않고 멈춘다
             raise RuntimeError(f'야후 시총이 거의 비어 있습니다: {got_cap}/{len(todo)}')
-    caps.update(fresh)
+    # 빈 응답으로 전에 받은 시총을 지우지 않는다. 확인한 날짜를 그대로 두어 다음 회차에 다시 받는다.
+    caps.update({k: v for k, v in fresh.items() if v[0] or not (caps.get(k) or [0])[0]})
     if cache:
         try:
             keep = {sym for sym, _ in symbols}
@@ -530,6 +543,11 @@ def notion_shadow(market, day, ours, fetch=None):
 def run(market, day=None, out=OUT, fetch=get_json, now=None, classifier=None):
     day = day or target_day(market, now, fetch)
     universe = universe_kr(fetch) if market == 'KR' else universe_us(fetch)
+    # 대상이 비었거나 지난 결과의 절반도 안 되면 목록·시총 자료가 잘못된 것이다. '신고가 0'으로 올리지 않고 실패로 끝낸다
+    # (2026-12-14~17·12-24·12-28 미국이 대상 0종목인데 성공으로 올라갔다).
+    before = stored_universe(market, out)
+    if not universe or len(universe) < before * 0.5:
+        raise RuntimeError(f'{market} 대상 종목이 비정상적으로 적습니다: {len(universe)} (지난 결과 {before})')
     result = scan(market, day, universe, fetch)
     if result['failed'] > len(universe) * 0.05:
         raise RuntimeError(f"{market} 가격 조회 실패가 너무 많습니다: {result['failed']}/{len(universe)}")
@@ -592,10 +610,19 @@ def stored_day(market, out=OUT):
         return None
 
 
+def stored_universe(market, out=OUT):
+    """저장된 결과의 대상 종목 수. 없으면 0."""
+    try:
+        return int(json.loads(Path(out).read_text(encoding='utf-8'))['markets'][market]['universe'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
+
+
 def already_done(market, day, out=OUT):
     try:
         cur = json.loads(Path(out).read_text(encoding='utf-8'))['markets'][market]
-        return cur.get('asOf') == day.isoformat()
+        # 대상이 0종목인 결과는 계산한 것으로 치지 않고 다시 계산한다.
+        return cur.get('asOf') == day.isoformat() and cur.get('universe') != 0
     except (OSError, ValueError, KeyError, TypeError):
         return False
 
