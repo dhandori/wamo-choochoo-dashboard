@@ -141,6 +141,13 @@ US_EXCHANGES = {'N', 'A'}      # otherlisted 의 거래소: N=NYSE, A=NYSE Ameri
 CAP_FRESH_DAYS = 7             # 시총(야후)은 이 기간마다 다시 받는다
 CAP_NEAR = (0.5, 2.0)          # 기준의 이 배수 사이(10억~40억 달러)는 매일 다시 받는다
 CAP_WORKERS = 12
+# 야후 시총 시계열(trailingMarketCap)이 2026-12-16 무렵부터 모든 종목에 빈 값을 돌려줘, 시총이 전부 0으로 저장되고
+# 미국 대상이 0종목이 됐다(12/16·12/17 신고가 0건). 같은 주소에서 받히는 발행주식수(분기 보통주 수) × 최근 종가로
+# 시총을 대신 잰다(2026-12-18 사용자: 알아서 조치). 사본 형식 번호를 올려 0으로 오염된 옛 사본은 한 번 버린다.
+US_CACHE_VERSION = 2
+SHARE_TYPES = ('quarterlyOrdinarySharesNumber', 'annualOrdinarySharesNumber')
+SPARK_BATCH = 20               # 야후 spark 는 한 번에 20종목까지 받는다(50 이상은 400)
+MIN_CAP_OK = 0.2               # 새로 받은 종목 가운데 시총을 얻은 비율이 이보다 낮으면 멈춘다(빈 결과를 올리지 않음)
 
 
 def get_text(url, retries=3, timeout=30):
@@ -160,12 +167,24 @@ def get_text(url, retries=3, timeout=30):
     raise RuntimeError(f'{type(last).__name__}: {url}')
 
 
+def symdir_lines(url, text=get_text, retries=3):
+    """상장 종목 파일의 줄. 나스닥이 가끔 정상 코드(200)로 봇 차단 HTML 을 보낸다(2026-12-28). 그러면 NYSE 나 나스닥 한쪽이
+    통째로 빠지므로, 머리줄과 끝줄(File Creation Time)이 있는지 보고 아니면 다시 받는다."""
+    for attempt in range(retries):
+        body = text(url)
+        if 'Security Name|' in body.split('\n', 1)[0] and 'File Creation Time' in body:
+            return body.splitlines()
+        if attempt < retries - 1:
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f'상장 종목 파일이 아닙니다: {url}')
+
+
 def us_symbols(text=get_text):
     """나스닥·NYSE·NYSE American 보통주 [(티커, 이름)]. ETF·시험 종목·우선주($)·워런트·유닛은 뺀다."""
     out = []
     for url in SYMDIR:
-        lines = text(url).splitlines()
-        head = lines[0].split('|') if lines else []
+        lines = symdir_lines(url, text)
+        head = lines[0].split('|')
         for line in lines[1:]:
             if line.startswith('File Creation Time'):
                 continue
@@ -185,21 +204,50 @@ def us_symbols(text=get_text):
 
 
 def yahoo_cap(symbol, fetch=get_json, now=None):
-    """야후의 최근 시가총액(trailingMarketCap)과 그 날짜. 없으면 (None, None)."""
+    """야후의 최근 시가총액(trailingMarketCap)과 그 날짜, 그리고 발행주식수. 없으면 None.
+    시총이 비어 있으면 발행주식수만 돌려주고, 시총은 universe_us 가 최근 종가를 곱해 만든다."""
     now = int((now or datetime.now(timezone.utc)).timestamp())
+    types = ','.join(('trailingMarketCap',) + SHARE_TYPES)
     url = ('https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/'
-           f'{urllib.parse.quote(symbol)}?type=trailingMarketCap&period1={now - 40 * 86400}&period2={now}')
+           f'{urllib.parse.quote(symbol)}?type={types}&period1={now - 800 * 86400}&period2={now}')
     try:
         res = ((fetch(url).get('timeseries') or {}).get('result')) or []
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
-            return None, None
+            return None, None, None
         raise
-    vals = [v for r in res for v in (r.get('trailingMarketCap') or []) if v and v.get('reportedValue')]
-    if not vals:
-        return None, None
-    v = max(vals, key=lambda x: x.get('asOfDate') or '')
-    return float(v['reportedValue']['raw']), v.get('asOfDate')
+
+    def latest(key):
+        vals = [v for r in res for v in (r.get(key) or []) if v and v.get('reportedValue')]
+        return max(vals, key=lambda x: x.get('asOfDate') or '') if vals else None
+    cap = latest('trailingMarketCap')
+    shares = next((s for s in (latest(k) for k in SHARE_TYPES) if s), None)
+    shares = float(shares['reportedValue']['raw']) if shares else None
+    if cap:
+        return float(cap['reportedValue']['raw']), cap.get('asOfDate'), shares
+    return None, None, shares
+
+
+def yahoo_last_closes(symbols, fetch=get_json):
+    """{야후 티커: (최근 종가, 그 날짜)}. 야후 spark 로 20종목씩 받는다. 못 받은 종목은 빠진다."""
+    out = {}
+
+    def work(batch):
+        q = urllib.parse.urlencode({'symbols': ','.join(batch), 'range': '5d', 'interval': '1d'})
+        try:
+            return fetch(f'https://query1.finance.yahoo.com/v8/finance/spark?{q}') or {}
+        except (RuntimeError, urllib.error.HTTPError, OSError, ValueError):
+            return {}
+    batches = [symbols[i:i + SPARK_BATCH] for i in range(0, len(symbols), SPARK_BATCH)]
+    with ThreadPoolExecutor(CAP_WORKERS) as pool:
+        for got in pool.map(work, batches):
+            for sym, r in got.items():
+                pts = [(t, c) for t, c in zip((r or {}).get('timestamp') or [], (r or {}).get('close') or [])
+                       if t and c]
+                if pts:
+                    t, c = pts[-1]
+                    out[sym] = (float(c), datetime.fromtimestamp(t, timezone.utc).date().isoformat())
+    return out
 
 
 def universe_us(fetch=get_json, text=get_text, cache=None, today=None):
@@ -212,7 +260,8 @@ def universe_us(fetch=get_json, text=get_text, cache=None, today=None):
         saved = json.loads(cache.read_text(encoding='utf-8')) if cache else {}
     except (OSError, ValueError):
         saved = {}
-    caps = saved.get('caps') or {}
+    # 옛 형식 사본의 시총은 12/16·12/17 에 0으로 덮였으므로 버리고 다시 받는다(종목 목록은 그대로 쓸 수 있다)
+    caps = (saved.get('caps') or {}) if saved.get('version') == US_CACHE_VERSION else {}
     try:
         symbols = us_symbols(text)
     except (urllib.error.HTTPError, RuntimeError, OSError, ValueError) as exc:
@@ -245,20 +294,39 @@ def universe_us(fetch=get_json, text=get_text, cache=None, today=None):
             return sym, yahoo_cap(sym.replace('.', '-'), fetch)
         except (RuntimeError, urllib.error.HTTPError, OSError, ValueError):
             return sym, None
+    fresh, by_shares = {}, {}
     with ThreadPoolExecutor(CAP_WORKERS) as pool:
         for sym, got in pool.map(work, todo):
             if got is None:
                 failed += 1
                 continue
-            caps[sym] = [got[0] or 0, got[1], today.isoformat()]
+            cap, cap_date, shares = got
+            if not cap and shares:
+                by_shares[sym] = shares
+            fresh[sym] = [cap or 0, cap_date, today.isoformat()]
+    if by_shares:
+        # 야후 시총이 비면 발행주식수 × 최근 종가. 그 종가 날짜를 시총 날짜로 두어 scan 이 그날 종가로 다시 환산한다.
+        closes = yahoo_last_closes([s.replace('.', '-') for s in by_shares], fetch)
+        for sym, shares in by_shares.items():
+            px = closes.get(sym.replace('.', '-'))
+            if px:
+                fresh[sym] = [round(shares * px[0]), px[1], today.isoformat()]
     if todo:
-        print(f'미국 시총 새로 받음 {len(todo) - failed}/{len(todo)} (사본 {len(caps)}종목)', flush=True)
-    if len(todo) > 500 and failed > len(todo) * 0.3:
-        raise RuntimeError(f'야후 시총 조회 실패가 너무 많습니다: {failed}/{len(todo)}')
+        got_cap = sum(1 for v in fresh.values() if v[0])
+        print(f'미국 시총 새로 받음 {len(todo) - failed}/{len(todo)} · 시총 있음 {got_cap} '
+              f'(발행주식수×종가 {sum(1 for s in by_shares if fresh[s][0])}) · 사본 {len(caps)}종목', flush=True)
+        if len(todo) > 500 and failed > len(todo) * 0.3:
+            raise RuntimeError(f'야후 시총 조회 실패가 너무 많습니다: {failed}/{len(todo)}')
+        if len(todo) > 500 and got_cap < len(todo) * MIN_CAP_OK:
+            # 12/16·12/17 처럼 빈 시총을 0으로 저장하고 '대상 0'을 올리지 않도록, 사본도 쓰지 않고 멈춘다
+            raise RuntimeError(f'야후 시총이 거의 비어 있습니다: {got_cap}/{len(todo)}')
+    # 빈 응답으로 전에 받은 시총을 지우지 않는다. 확인한 날짜를 그대로 두어 다음 회차에 다시 받는다.
+    caps.update({k: v for k, v in fresh.items() if v[0] or not (caps.get(k) or [0])[0]})
     if cache:
         try:
             keep = {sym for sym, _ in symbols}
-            cache.write_text(json.dumps({'savedAt': datetime.now(timezone.utc).isoformat(), 'symbols': symbols,
+            cache.write_text(json.dumps({'version': US_CACHE_VERSION,
+                                         'savedAt': datetime.now(timezone.utc).isoformat(), 'symbols': symbols,
                                          'caps': {k: v for k, v in caps.items() if k in keep}},
                                         ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
         except OSError:
@@ -475,6 +543,11 @@ def notion_shadow(market, day, ours, fetch=None):
 def run(market, day=None, out=OUT, fetch=get_json, now=None, classifier=None):
     day = day or target_day(market, now, fetch)
     universe = universe_kr(fetch) if market == 'KR' else universe_us(fetch)
+    # 대상이 비었거나 지난 결과의 절반도 안 되면 목록·시총 자료가 잘못된 것이다. '신고가 0'으로 올리지 않고 실패로 끝낸다
+    # (2026-12-14~17·12-24·12-28 미국이 대상 0종목인데 성공으로 올라갔다).
+    before = stored_universe(market, out)
+    if not universe or len(universe) < before * 0.5:
+        raise RuntimeError(f'{market} 대상 종목이 비정상적으로 적습니다: {len(universe)} (지난 결과 {before})')
     result = scan(market, day, universe, fetch)
     if result['failed'] > len(universe) * 0.05:
         raise RuntimeError(f"{market} 가격 조회 실패가 너무 많습니다: {result['failed']}/{len(universe)}")
@@ -537,10 +610,19 @@ def stored_day(market, out=OUT):
         return None
 
 
+def stored_universe(market, out=OUT):
+    """저장된 결과의 대상 종목 수. 없으면 0."""
+    try:
+        return int(json.loads(Path(out).read_text(encoding='utf-8'))['markets'][market]['universe'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
+
+
 def already_done(market, day, out=OUT):
     try:
         cur = json.loads(Path(out).read_text(encoding='utf-8'))['markets'][market]
-        return cur.get('asOf') == day.isoformat()
+        # 대상이 0종목인 결과는 계산한 것으로 치지 않고 다시 계산한다.
+        return cur.get('asOf') == day.isoformat() and cur.get('universe') != 0
     except (OSError, ValueError, KeyError, TypeError):
         return False
 
