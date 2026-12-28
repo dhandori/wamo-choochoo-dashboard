@@ -141,6 +141,9 @@ US_EXCHANGES = {'N', 'A'}      # otherlisted 의 거래소: N=NYSE, A=NYSE Ameri
 CAP_FRESH_DAYS = 7             # 시총(야후)은 이 기간마다 다시 받는다
 CAP_NEAR = (0.5, 2.0)          # 기준의 이 배수 사이(10억~40억 달러)는 매일 다시 받는다
 CAP_WORKERS = 12
+CAP_PROBE = 50                 # 받을 종목이 이보다 많으면 앞의 이만큼을 먼저 받아 야후가 시총을 주는지 본다
+NAVER_CAP_FLOOR = 1e9          # 네이버 목록은 시총 순이라 여기까지만 받는다(기준 20억 달러의 절반)
+NAVER_CAP_MIN = 1000           # 네이버에서 기준을 넘긴 종목이 이보다 적으면 목록이 잘못 온 것으로 본다
 
 
 def get_text(url, retries=3, timeout=30):
@@ -202,6 +205,32 @@ def yahoo_cap(symbol, fetch=get_json, now=None):
     return float(v['reportedValue']['raw']), v.get('asOfDate')
 
 
+def naver_caps(fetch=get_json):
+    """네이버 해외주식 시가총액 순 목록 {티커: (시총 달러, 시총을 잰 날)}. 주식 종류는 'BRK B' → 'BRK.B' 로 맞춘다."""
+    out = {}
+    for exchange in ('NASDAQ', 'NYSE', 'AMEX'):
+        for page in range(1, 101):
+            payload = fetch(f'https://api.stock.naver.com/stock/exchange/{exchange}/marketValue?page={page}&pageSize=60')
+            stocks = payload.get('stocks') if isinstance(payload, dict) else None
+            if not stocks:
+                break
+            below = False
+            for s in stocks:
+                try:
+                    cap = float(s.get('marketValueRaw'))
+                except (TypeError, ValueError):
+                    continue
+                if cap < NAVER_CAP_FLOOR:
+                    below = True
+                    continue
+                sym = str(s.get('symbolCode') or '').strip().upper().replace(' ', '.')
+                if sym and (s.get('currencyType') or {}).get('code', 'USD') == 'USD':
+                    out[sym] = (cap, str(s.get('localTradedAt') or '')[:10] or None)
+            if below:
+                break
+    return out
+
+
 def universe_us(fetch=get_json, text=get_text, cache=None, today=None):
     """미국 대상 종목: 상장 종목 파일 + 야후 시총. 시총은 사본(data 브랜치)에 두고 7일마다, 기준 근처는 매일 다시 받는다.
     시총은 그날 종가로 다시 계산되므로(day_cap) 며칠 지난 시총이어도 기준 판정은 맞다."""
@@ -213,6 +242,8 @@ def universe_us(fetch=get_json, text=get_text, cache=None, today=None):
     except (OSError, ValueError):
         saved = {}
     caps = saved.get('caps') or {}
+    if len(caps) > 500 and sum(1 for c in caps.values() if c and c[0]) < len(caps) * 0.1:
+        caps = {}       # 야후가 시총을 비워 보낸 날 0으로 저장된 사본(2026-12-24)은 버리고 다시 받는다
     try:
         symbols = us_symbols(text)
     except (urllib.error.HTTPError, RuntimeError, OSError, ValueError) as exc:
@@ -246,11 +277,24 @@ def universe_us(fetch=get_json, text=get_text, cache=None, today=None):
         except (RuntimeError, urllib.error.HTTPError, OSError, ValueError):
             return sym, None
     with ThreadPoolExecutor(CAP_WORKERS) as pool:
-        for sym, got in pool.map(work, todo):
-            if got is None:
-                failed += 1
-                continue
-            caps[sym] = [got[0] or 0, got[1], today.isoformat()]
+        first = list(pool.map(work, todo[:CAP_PROBE]))
+        # 2026-12-24 야후가 오류 없이 모든 종목의 시총을 빈칸으로 보내, 대상 0종목이 정상 결과처럼 저장됐다.
+        # 앞의 50종목에서 시총이 하나도 안 오면 네이버 시총 목록으로 바꿔 받는다.
+        blank = len(todo) > CAP_PROBE and not any(got and got[0] for _, got in first)
+        if not blank:
+            for sym, got in first + list(pool.map(work, todo[CAP_PROBE:])):
+                if got is None:
+                    failed += 1
+                    continue
+                caps[sym] = [got[0] or 0, got[1], today.isoformat()]
+    if blank:
+        naver = naver_caps(fetch)
+        found = sum(1 for sym, _ in symbols if naver.get(sym, (0,))[0] >= US_MIN_CAP)
+        if found < NAVER_CAP_MIN:
+            raise RuntimeError(f'야후 시총이 비었고 네이버 시총도 모자랍니다: 기준 이상 {found}종목')
+        caps = {sym: [*naver.get(sym, (0, None)), today.isoformat()] for sym, _ in symbols}
+        print(f'야후 시총이 비어 네이버 시총을 씁니다: 기준 이상 {found}종목', flush=True)
+        todo = []
     if todo:
         print(f'미국 시총 새로 받음 {len(todo) - failed}/{len(todo)} (사본 {len(caps)}종목)', flush=True)
     if len(todo) > 500 and failed > len(todo) * 0.3:
@@ -274,7 +318,10 @@ def universe_us(fetch=get_json, text=get_text, cache=None, today=None):
     out = []
     for sym, name in symbols:
         c = caps.get(sym) or [0, None, None]
-        cap, cap_date = (c[0], c[1]) if c[0] else company.get(company_key(name) or sym, (0, None))
+        cap, cap_date = c[0], c[1]
+        if not cap or cap < US_MIN_CAP * US_CAP_SLACK:
+            # 네이버는 주식 종류마다 시총을 나눠 준다(BATRA 6.6억·BATRK 31.6억 달러). 큰 쪽으로 기준을 본다.
+            cap, cap_date = company.get(company_key(name) or sym, (0, None))
         if cap and cap >= US_MIN_CAP * US_CAP_SLACK:
             out.append({'code': sym, 'yahoo': sym.replace('.', '-'), 'name': name, 'cap': cap,
                         'capDate': cap_date, 'minCap': US_MIN_CAP})
@@ -475,6 +522,8 @@ def notion_shadow(market, day, ours, fetch=None):
 def run(market, day=None, out=OUT, fetch=get_json, now=None, classifier=None):
     day = day or target_day(market, now, fetch)
     universe = universe_kr(fetch) if market == 'KR' else universe_us(fetch)
+    if not universe:
+        raise RuntimeError(f'{market} 대상 종목이 0개입니다. 시총이나 종목 목록을 받지 못한 것이라 저장하지 않습니다')
     result = scan(market, day, universe, fetch)
     if result['failed'] > len(universe) * 0.05:
         raise RuntimeError(f"{market} 가격 조회 실패가 너무 많습니다: {result['failed']}/{len(universe)}")

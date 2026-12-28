@@ -4,7 +4,7 @@ name: Pages 배포
 # 설정을 바꾸는 순간부터 따로 손대지 않아도 저절로 켜진다.
 #
 # 언제 걸리나
-#  - 자료 갱신 작업 5개가 끝날 때(workflow_run). 그 작업들은 기본 토큰(GITHUB_TOKEN)으로 올리는데,
+#  - 자료 갱신 작업 6개가 끝날 때(workflow_run). 그 작업들은 기본 토큰(GITHUB_TOKEN)으로 올리는데,
 #    그렇게 올린 변경은 push 이벤트를 만들지 못하기 때문이다.
 #  - 사람이 main에 합칠 때(push).
 #  - 한 시간에 한 번(schedule). 누가 작업 이름을 바꿔 위 연결이 끊겨도 사이트가 한 시간 넘게 묵지 않게 하는 안전망이다.
@@ -19,6 +19,7 @@ on:
       - 일본·대만 자동갱신
       - WAMO 매크로 지수
       - WAMO 재개 1회 검증·갱신
+      - 52주 신고가 공통 계산
     types: [completed]
     branches: [main]
   schedule:

@@ -108,6 +108,57 @@ class UniverseTests(unittest.TestCase):
                 h.universe_us(fetch=fake_cap, text=blocked, cache=cache)
 
 
+class BlankYahooCapTests(unittest.TestCase):
+    """2026-12-24 야후가 모든 종목의 시총을 오류 없이 빈칸으로 보냈다."""
+
+    @staticmethod
+    def fetch(caps):
+        def go(url, **k):
+            if '/timeseries/' in url:
+                return {'timeseries': {'result': [{'meta': {}}]}}
+            if '/NYSE/' not in url or 'page=1&' not in url:
+                return {'stocks': []}
+            return {'stocks': [{'symbolCode': s, 'marketValueRaw': str(c), 'currencyType': {'code': 'USD'},
+                                'localTradedAt': '2026-12-24T16:00:00-05:00'} for s, c in caps]}
+        return go
+
+    def test_naver_caps_are_used_and_zero_copy_is_dropped(self):
+        import json, tempfile
+        from datetime import date
+        caps = [('BRK B', 1e12), ('BF B', 1.4e10)] + [(f'F{i}', 3e9) for i in range(1200)] + [('TINY', 5e8)]
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d) / 'u.json'
+            cache.write_text(json.dumps({'caps': {f'F{i}': [0, None, '2026-12-24'] for i in range(3000)}}))
+            got = {x['code']: x for x in h.universe_us(fetch=self.fetch(caps), text=fake_text, cache=cache,
+                                                       today=date(2026, 12, 24))}
+        self.assertEqual(got['BRK.B']['cap'], 1e12)
+        self.assertEqual(got['BRK.B']['capDate'], '2026-12-24')
+        self.assertIn('BF.A', got)          # 같은 회사 다른 종류의 시총으로 본다
+        self.assertIn('F0', got)
+        self.assertNotIn('TINY', got)
+
+    def test_both_sources_empty_stops_without_saving(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d) / 'u.json'
+            with self.assertRaises(RuntimeError):
+                h.universe_us(fetch=self.fetch([]), text=fake_text, cache=cache)
+            self.assertFalse(cache.exists())
+
+    def test_empty_universe_never_replaces_the_result(self):
+        import tempfile
+        orig = h.universe_us
+        h.universe_us = lambda fetch=None: []
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                out = Path(d) / 'o.json'
+                with self.assertRaises(RuntimeError):
+                    h.run('US', DAY, out, fetch=lambda *a, **k: {})
+                self.assertFalse(out.exists())
+        finally:
+            h.universe_us = orig
+
+
 class DayCapTests(unittest.TestCase):
     def test_cap_is_rescaled_to_the_day_close(self):
         # 목록 가격 10 → 그날 종가 11: 시총 19억 → 20.9억, 기준(20억)을 넘는다(11/6 ARHS 같은 경계 종목)
