@@ -6,6 +6,7 @@
 import json
 import tempfile
 import unittest
+import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -69,12 +70,25 @@ def fake_text(url):
 
 def fake_cap(url, **k):
     sym = url.split('/timeseries/')[1].split('?')[0]
-    cap = CAPS.get(sym)
+    # 채움 종목(F0~)은 기준(20억 달러)보다 작은 시총을 준다. 시총이 아예 비면 '시총이 거의 비어 있음'으로 멈춘다.
+    cap = CAPS.get(sym) or (5e8 if sym.startswith('F') else None)
     return {'timeseries': {'result': [{'trailingMarketCap': [
         {'asOfDate': '2026-11-09', 'reportedValue': {'raw': cap}}] if cap else []}]}}
 
 
-class UniverseTests(unittest.TestCase):
+def fake_shares_only(url, **k):
+    """2026-12-16 부터의 야후처럼 시총은 비고 발행주식수만 주는 응답 + spark 종가."""
+    if '/spark?' in url:
+        syms = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)['symbols'][0].split(',')
+        return {s: {'timestamp': [1797431400, 1797517800], 'close': [9.0, 10.0]} for s in syms}
+    sym = url.split('/timeseries/')[1].split('?')[0]
+    shares = {'GOOGL': 3e11, 'GOOG': 3e11, 'BRK-B': 1e11, 'BF-B': 1.4e9, 'EXR': 3e9, 'TINY': 1e8}.get(sym)
+    shares = shares or (5e7 if sym.startswith('F') else None)
+    return {'timeseries': {'result': [{'trailingMarketCap': []}, {'quarterlyOrdinarySharesNumber': [
+        {'asOfDate': '2026-09-30', 'reportedValue': {'raw': shares}}] if shares else []}]}}
+
+
+class UsUniverseTests(unittest.TestCase):
     def test_symbol_files_keep_common_stocks_and_share_classes(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:
@@ -106,6 +120,36 @@ class UniverseTests(unittest.TestCase):
             cache.unlink()
             with self.assertRaises(urllib.error.HTTPError):
                 h.universe_us(fetch=fake_cap, text=blocked, cache=cache)
+
+    def test_empty_yahoo_cap_falls_back_to_shares_times_close(self):
+        # 2026-12-16·17: 야후 시총이 비어 모든 종목이 시총 0 → 미국 대상 0종목, 신고가 0건이 올라갔다
+        with tempfile.TemporaryDirectory() as d:
+            got = h.universe_us(fetch=fake_shares_only, text=fake_text, cache=Path(d) / 'u.json')
+        self.assertEqual(sorted(x['code'] for x in got), ['BF.A', 'BF.B', 'BRK.B', 'EXR', 'GOOG', 'GOOGL'])
+        exr = next(x for x in got if x['code'] == 'EXR')
+        self.assertEqual(exr['cap'], 3e10)                       # 30억 주 × 10달러
+        self.assertEqual(exr['capDate'], '2026-12-17')           # 마지막 종가의 날짜 → scan 이 그날 종가로 환산
+
+    def test_empty_caps_stop_instead_of_saving_zeros(self):
+        def empty(url, **k):
+            if '/spark?' in url:
+                return {}
+            return {'timeseries': {'result': [{'meta': {}}]}}
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d) / 'u.json'
+            with self.assertRaises(RuntimeError):
+                h.universe_us(fetch=empty, text=fake_text, cache=cache)
+            self.assertFalse(cache.exists())
+
+    def test_old_cache_with_zeroed_caps_is_discarded(self):
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d) / 'u.json'
+            syms = [l.split('|')[:2] for l in fake_text('nasdaqlisted').splitlines()[1:]]
+            cache.write_text(json.dumps({'savedAt': datetime.now(timezone.utc).isoformat(), 'symbols': syms,
+                                         'caps': {s: [0, None, date.today().isoformat()] for s, _ in syms}}))
+            got = h.universe_us(fetch=fake_cap, text=fake_text, cache=cache)
+            self.assertIn('GOOGL', [x['code'] for x in got])
+            self.assertEqual(json.loads(cache.read_text())['version'], h.US_CACHE_VERSION)
 
 
 class DayCapTests(unittest.TestCase):
