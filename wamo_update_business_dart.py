@@ -37,6 +37,8 @@ MAX_WORKERS = 10
 DART_KEY = os.getenv("OPENDART_API_KEY", "").strip()
 DART_TARGET_MAX = 48
 PROFILE_CACHE = ROOT / "wamo_business_profiles.json"
+REVIEWED_PROFILES = ROOT / "taxonomy" / "kr_company_profiles.json"
+INDUSTRY_MAP = ROOT / "wamo_industry_map_KR.json"
 PROFILE_TARGET_MAX = 18
 PROFILE_WORKERS = 4
 DART_WORKERS = 5
@@ -2782,7 +2784,9 @@ def _load_profile_cache():
         return {}
     try:
         d = json.loads(PROFILE_CACHE.read_text(encoding="utf-8"))
-        return d if isinstance(d, dict) else {}
+        # 옛 판(9 이하)은 틀린 설명이 섞여 있어 통째로 버린다. 저장할 때 파일에서도 사라진다.
+        return {k: v for k, v in d.items()
+                if isinstance(v, dict) and v.get("schemaVersion") == PROFILE_SCHEMA_VERSION}
     except Exception:
         return {}
 
@@ -3039,7 +3043,9 @@ def _make_business_profile(section, sector):
 
 
 
-PROFILE_SCHEMA_VERSION = 9
+# 9 이하는 사업보고서에 'dram'·'nand'·'보험료' 같은 낱말이 한 번만 나와도 그 업종의 설명을 통째로 붙였다
+# (삼양식품·기아가 메모리 반도체 회사로 적혔다. 2026-12-29 사용자 요청으로 고침).
+PROFILE_SCHEMA_VERSION = 10
 
 def _fetch_naver_company_overview(code):
     """Company-specific overview from NAVER Finance.
@@ -3090,9 +3096,12 @@ def _fetch_naver_company_overview(code):
     return overview[:4], industry, url
 
 
-def _contains_any(t, words):
-    tl = str(t or "").lower()
-    return any(str(w).lower() in tl for w in words)
+def _word_count(text, word):
+    """영문 낱말은 앞뒤가 영문자가 아닐 때만 센다('dram' 이 'drama' 에 걸리지 않게)."""
+    word = word.lower()
+    if re.fullmatch(r"[a-z0-9&]+", word):
+        return len(re.findall(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", text))
+    return text.count(word)
 
 def _detected_segments(t):
     specs = [
@@ -3123,88 +3132,11 @@ def _detected_segments(t):
         ("통신", ["이동통신","통신서비스","5g"]),
         ("전력·에너지", ["발전","전력","에너지","도시가스"]),
     ]
-    out = []
-    for label, words in specs:
-        if _contains_any(t, words):
-            out.append(label)
-    return out[:7]
-
-def _profile_from_business_summary(name, sector, bullets):
-    t = " ".join(bullets or [])
-    tpl = _sector_profile_template(sector)
-    segs = _detected_segments(t)
-
-    # Cosmetics ODM: highly specific model.
-    if "화장품" in t and _contains_any(t, ["odm","oem"]):
-        extras = []
-        if _contains_any(t, ["전문의약품","제약"]):
-            extras.append("전문의약품")
-        if _contains_any(t, ["h&b","헬스앤뷰티"]):
-            extras.append("H&B")
-        if _contains_any(t, ["화장품 용기","용기 제조","연우"]):
-            extras.append("화장품 용기")
-        extra = f" 자회사·계열사를 통해 {'·'.join(extras)} 사업도 함께 영위합니다." if extras else ""
-        return {
-            "summary": f"{name}는 화장품 ODM/OEM이 핵심입니다. 고객 브랜드 대신 제품을 개발·제형화·생산해 납품합니다.{extra}",
-            "products": "스킨케어·선케어·메이크업 등 화장품의 처방·제형 개발과 생산" + (f", 그리고 {'·'.join(extras)}" if extras else ""),
-            "customers": "국내외 화장품 브랜드사가 핵심 고객입니다. 브랜드사는 기획·마케팅·판매를 맡고, 회사는 연구개발과 생산을 담당합니다.",
-            "revenue": "화장품 부문은 고객사의 주문량 × 납품단가가 기본 매출 구조입니다. 수주가 늘고 공장 가동률이 높아질수록 고정비가 분산돼 수익성이 개선될 수 있습니다." + (" 제약·H&B·용기 사업의 제품 판매매출도 연결 실적에 더해집니다." if extras else ""),
-            "drivers": "인디·글로벌 브랜드 수주, 해외 고객 확대, 선케어 등 고부가 제품 믹스, 공장 가동률, 원재료비와 신규 생산능력이 핵심입니다.",
-            "segments": segs or ["화장품 ODM/OEM"],
-        }
-
-    if _contains_any(t, ["손해보험","생명보험","보험료"]):
-        return {
-            "summary": f"{name}는 보험료를 받고 위험을 인수하는 보험사업이 핵심입니다.",
-            "products": "개인·기업 대상 보험상품과 보험자산 운용",
-            "customers": "개인·기업 보험계약자가 고객이며 설계사·대리점·온라인 채널 등을 통해 판매합니다.",
-            "revenue": "보험료에서 보험금·사업비를 뺀 보험손익과 채권·주식 등 보험자산의 운용수익으로 돈을 법니다.",
-            "drivers": "손해율, 신계약 판매, 보험계약마진(CSM), 해지율, 금리와 운용수익률이 핵심입니다.",
-            "segments": segs or ["보험"],
-        }
-
-    if _contains_any(t, ["dram","nand","메모리 반도체"]):
-        return {
-            "summary": f"{name}는 DRAM·NAND 등 메모리 반도체를 생산·판매하는 사업이 핵심입니다.",
-            "products": "DRAM·NAND와 HBM 등 고부가 메모리 제품",
-            "customers": "데이터센터·서버, PC, 스마트폰 등 전자기기·클라우드 기업이 주요 수요처입니다.",
-            "revenue": "출하량 × 메모리 평균판매가격(ASP)이 매출을 좌우하고, HBM 등 고부가 제품 비중과 원가가 이익률을 결정합니다.",
-            "drivers": "메모리 가격, HBM 믹스, 고객 재고, 웨이퍼 투입량, 수율과 신규 공정 전환 속도가 중요합니다.",
-            "segments": segs or ["메모리 반도체"],
-        }
-
-    if _contains_any(t, ["반도체 장비","증착장비","식각장비","세정장비"]):
-        return {
-            "summary": f"{name}는 반도체 제조공정에 필요한 장비를 고객사에 공급하는 B2B 장비업체입니다.",
-            "products": "반도체 공정 장비와 부품·유지보수 서비스",
-            "customers": "반도체 제조사의 신규 팹·공정 전환 투자가 주요 수요원입니다.",
-            "revenue": "신규 장비 수주·납품 매출과 설치 후 부품·서비스 매출로 돈을 법니다.",
-            "drivers": "고객 CAPEX, 신규 공정 채택, 수주잔고, 장비 가동률과 서비스 매출이 중요합니다.",
-            "segments": segs or ["반도체 장비"],
-        }
-
-    if _contains_any(t, ["2차전지","배터리","양극재","음극재","전해액"]):
-        return {
-            "summary": f"{name}는 2차전지 또는 배터리 소재·부품을 생산해 배터리·완성차 고객에 공급하는 사업입니다.",
-            "products": "배터리 셀 또는 양극재·음극재·전해액 등 관련 소재·부품",
-            "customers": "배터리 제조사와 완성차 업체가 주요 고객입니다.",
-            "revenue": "출하량 × 판매단가가 핵심이며 원재료 가격 연동과 제품 믹스가 수익성에 영향을 줍니다.",
-            "drivers": "전기차·ESS 수요, 고객 가동률, 원재료 가격, 신규 공장 램프업과 수율이 중요합니다.",
-            "segments": segs or ["2차전지"],
-        }
-
-    seg_txt = " · ".join(segs)
-    sector_name = str(sector or "").strip()
-    return {
-        "summary": (f"{name}의 기업개요에서 확인되는 주요 사업은 {seg_txt}입니다. " if seg_txt else f"{name}는 {sector_name or '해당'} 업종에서 사업을 영위합니다. ") + tpl["summary"],
-        "products": f"기업개요에서 확인되는 주요 사업영역: {seg_txt}" if seg_txt else f"{sector_name or '해당 업종'}의 제품·서비스",
-        "customers": tpl["customers"],
-        "revenue": tpl["revenue"],
-        "drivers": tpl["drivers"],
-        "segments": segs,
-    }
-
-
+    # 고객·전방산업 이야기로 한두 번 나온 낱말은 그 회사의 사업이 아니다. 여러 번 나온 것만 많은 순서로 적는다.
+    text = str(t or "").lower()
+    counts = [(sum(_word_count(text, w) for w in words), label) for label, words in specs]
+    ranked = sorted((c for c in counts if c[0] >= 10), key=lambda c: -c[0])
+    return [label for _, label in ranked[:5]]
 
 def _latest_business_report_plain(corp_code):
     """Find the latest annual business report using the same OpenDART list API
@@ -3354,7 +3286,7 @@ def _best_sentence(section, weighted_words, bad_words=None):
     ranked = []
     for raw in chunks:
         s = re.sub(r"\s+", " ", str(raw or "")).strip(" -·ㆍ|")
-        if len(s) < 28 or len(s) > 320:
+        if len(s) < 28 or len(s) > 320 or re.search(r"[.·…]{4,}", s):  # 목차 줄
             continue
         score = 0
         for word, weight in weighted_words:
@@ -3370,24 +3302,24 @@ def _best_sentence(section, weighted_words, bad_words=None):
     ranked.sort(reverse=True)
     return ranked[0][2] if ranked else ""
 
+def _eun(name):
+    """회사 이름에 '은/는'을 붙인다. 한글로 끝나지 않으면 '은(는)'."""
+    name = str(name or "").strip()
+    code = ord(name[-1]) - 0xAC00 if name else -1
+    return name + ("은(는)" if not 0 <= code < 11172 else "은" if code % 28 else "는")
+
 def _profile_from_dart_report(name, sector, report_text):
     section = _business_section_robust(report_text)
     whole = re.sub(r"\s+", " ", section)
     tpl = _sector_profile_template(sector)
     segs = _detected_segments(whole)
 
-    # High-confidence business-model special cases.
-    head = whole[:25000].lower()
+    # 이름으로 분명한 지주회사만 틀을 쓴다. 본문에 나온 낱말로 업종을 짐작해 설명을 지어내지 않는다.
     nlow = str(name or "").lower()
-    ksec = str(sector or "").lower()
 
-    if (
-        nlow.endswith("금융지주") or nlow.endswith("지주")
-        or "금융지주회사로서" in head
-        or ("금융지주회사" in head and any(w in head for w in ("은행","증권","카드")))
-    ):
+    if nlow.endswith("금융지주"):
         return {
-            "summary": f"{name}는 은행·증권·카드·보험 등 금융계열사를 보유·관리하는 금융지주회사입니다.",
+            "summary": f"{_eun(name)} 은행·증권·카드·보험 등 금융계열사를 보유·관리하는 금융지주회사입니다.",
             "products": "은행·증권·카드·보험·자산관리 등 자회사 금융서비스",
             "customers": "직접 영업보다 자회사들이 개인·기업·기관 고객에게 금융서비스를 제공합니다.",
             "revenue": "자회사 이익이 연결 실적에 반영되고, 지주회사는 배당·브랜드·용역 등에서도 수익을 얻습니다.",
@@ -3395,60 +3327,14 @@ def _profile_from_dart_report(name, sector, report_text):
             "segments": segs or ["금융지주"],
         }
 
-    if (
-        "회사 본부" in ksec or nlow.endswith("홀딩스")
-        or ("지주회사로서" in head and "자회사" in head)
-        or ("순수지주회사" in head and "자회사" in head)
-        or (
-            "지주회사" in head
-            and any(w in head for w in ("자회사", "계열사", "지분", "배당", "보유"))
-        )
-    ):
+    if nlow.endswith(("홀딩스", "지주")):
         return {
-            "summary": f"{name}는 여러 자회사의 지분을 보유·관리하는 지주회사입니다. 투자 판단에서는 지주회사 자체 매출보다 핵심 자회사들의 사업가치와 실적을 봐야 합니다.",
+            "summary": f"{_eun(name)} 여러 자회사의 지분을 보유·관리하는 지주회사입니다. 투자 판단에서는 지주회사 자체 매출보다 핵심 자회사들의 사업가치와 실적을 봐야 합니다.",
             "products": "핵심 자회사 지분 보유·관리, 브랜드·경영지원 등 지주회사 기능",
             "customers": "일반 제조업처럼 최종 고객에게 단일 제품을 파는 구조가 아니라 자회사 사업을 통해 최종 시장에 노출됩니다.",
             "revenue": "자회사 배당, 상표권·용역·임대수익과 연결·지분법 실적이 핵심입니다.",
             "drivers": "핵심 자회사 이익과 배당, 자산가치(NAV), 지주회사 할인율, 자본배분·주주환원이 중요합니다.",
             "segments": segs or ["지주회사"],
-        }
-
-    if "화장품" in whole and _contains_any(whole, ["odm", "oem"]):
-        extras = []
-        if _contains_any(whole, ["전문의약품", "제약"]):
-            extras.append("전문의약품")
-        if _contains_any(whole, ["h&b", "헬스앤뷰티"]):
-            extras.append("H&B")
-        if _contains_any(whole, ["화장품 용기", "용기 제조", "연우"]):
-            extras.append("화장품 용기")
-        extra_txt = f" 자회사·계열사를 통해 {'·'.join(extras)} 사업도 함께 영위합니다." if extras else ""
-        return {
-            "summary": f"{name}는 화장품 ODM/OEM이 핵심입니다. 고객 브랜드 대신 제품을 개발·제형화·생산해 납품합니다.{extra_txt}",
-            "products": "스킨케어·선케어·메이크업 등 화장품의 처방·제형 개발과 생산" + (f", 그리고 {'·'.join(extras)}" if extras else ""),
-            "customers": "국내외 화장품 브랜드사가 핵심 고객입니다. 브랜드사는 기획·마케팅·판매를 맡고 회사는 연구개발과 생산을 담당합니다.",
-            "revenue": "화장품 부문은 고객 주문량 × 납품단가가 기본 매출 구조입니다. 수주와 가동률이 높아질수록 고정비가 분산돼 수익성이 개선될 수 있습니다." + (" 제약·H&B·용기 사업의 제품 매출도 연결 실적에 더해집니다." if extras else ""),
-            "drivers": "신규·글로벌 브랜드 수주, 해외 고객 확대, 고부가 제품 믹스, 공장 가동률, 원재료비와 신규 생산능력이 핵심입니다.",
-            "segments": segs or ["화장품 ODM/OEM"],
-        }
-
-    if _contains_any(whole, ["손해보험", "생명보험", "보험료"]):
-        return {
-            "summary": f"{name}는 보험료를 받고 위험을 인수하는 보험사업이 핵심입니다.",
-            "products": "개인·기업 대상 보험상품과 보험자산 운용",
-            "customers": "개인·기업 보험계약자가 고객이며 설계사·대리점·온라인 채널 등을 통해 판매합니다.",
-            "revenue": "보험료에서 지급보험금과 사업비를 뺀 보험손익과 보험자산 운용수익으로 돈을 법니다.",
-            "drivers": "손해율, 신계약 판매, 보험계약마진(CSM), 해지율, 금리와 운용수익률이 중요합니다.",
-            "segments": segs or ["보험"],
-        }
-
-    if _contains_any(whole, ["dram", "nand", "메모리 반도체"]):
-        return {
-            "summary": f"{name}는 DRAM·NAND 등 메모리 반도체 생산·판매가 핵심입니다.",
-            "products": "DRAM·NAND와 HBM 등 메모리 반도체",
-            "customers": "데이터센터·서버, PC, 스마트폰 등 전자기기·클라우드 기업이 주요 수요처입니다.",
-            "revenue": "출하량 × 평균판매가격(ASP)이 매출을 좌우하고, HBM 등 고부가 제품 비중과 공정 원가가 이익률을 결정합니다.",
-            "drivers": "메모리 가격, HBM 믹스, 고객 재고, 웨이퍼 투입량, 수율과 공정 전환이 핵심입니다.",
-            "segments": segs or ["메모리 반도체"],
         }
 
     # Generic DART-backed structured extraction.
@@ -3510,19 +3396,19 @@ def _load_fixed_business_db_from_index():
         print("  고정 기업설명 DB 읽기 실패:", e)
         return {}
 
-def _fixed_profile_detail_sector(name, krx_sector, profile):
-    """Classify the reviewed fixed profile with the same taxonomy used for DART text."""
-    if not isinstance(profile, dict):
-        return _normalize_krx_sector(krx_sector), [_normalize_krx_sector(krx_sector)], "LOW"
-    text = " ".join([
-        str(profile.get("summary") or ""),
-        str(profile.get("products") or ""),
-        str(profile.get("customers") or ""),
-        str(profile.get("revenue") or ""),
-        str(profile.get("drivers") or ""),
-        " ".join(str(x) for x in (profile.get("segments") or [])),
-    ])
-    return _detail_sector_from_business(name, krx_sector, text)
+def _read_json_dict(path):
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception as e:
+        print(f"  {path.name} 읽기 실패:", e)
+        return {}
+
+def _load_reviewed_profiles():
+    """사람이 확인한 회사 설명(taxonomy/kr_company_profiles.json). 자동 추출보다 먼저 쓴다."""
+    return _read_json_dict(REVIEWED_PROFILES).get("companies") or {}
+
+PROFILE_FIELDS = ("summary", "products", "customers", "revenue", "drivers", "segments")
 
 def _reviewed_profile_override(code):
     """Small, auditable overrides for material business conversions."""
@@ -3823,6 +3709,8 @@ def _normalize_krx_sector(s):
     s = str(s or "")
     # Last-resort categories only. DART business text takes priority.
     rules = [
+        (["통신 및 방송 장비"], "통신장비"),
+        (["항공기"], "항공우주"),
         (["보험"], "보험"),
         (["은행","금융"], "금융"),
         (["증권"], "증권"),
@@ -3845,156 +3733,26 @@ def _normalize_krx_sector(s):
             return label
     return s if s and s != "KRX 업종 미분류" else "기타"
 
-def _detail_sector_from_business(name, krx_sector, report_text):
-    """Primary business-sector taxonomy from DART narrative.
-    Order matters: narrow sectors before broad sectors.
+def _company_sector(code, name, krx_sector, industry_map, reviewed=None):
+    """회사의 업종을 (업종, 태그, 신뢰도)로 돌려준다.
+
+    사업보고서 본문에 나온 낱말로 업종을 짐작하지 않는다. 고객이나 전방산업 이야기에 나온 '반도체'·'플랫폼'
+    때문에 식품회사가 메모리 반도체로, 신약회사가 인터넷 플랫폼으로 잡혔다(2026-12-29 고침).
     """
-    n = str(name or "")
-    t = re.sub(r"\s+", " ", str(report_text or "")).lower()
-    k = str(krx_sector or "").lower()
-
-    if _is_etf_name(n):
+    if _is_etf_name(name):
         return "ETF", ["ETF"], "HIGH"
-
-    # Reviewed overrides for recent mergers/name changes where legacy business
-    # descriptions can remain in filings and caches.
-    reviewed_overrides = {
-        "스피어": ("우주항공 소재·공급망", ["우주항공", "특수합금", "공급망"], "HIGH"),
-        "스피어코퍼레이션": ("우주항공 소재·공급망", ["우주항공", "특수합금", "공급망"], "HIGH"),
-    }
-    if n in reviewed_overrides:
-        return reviewed_overrides[n]
-
-    # Holding companies must not be mistaken for operating subsidiaries.
-    head = t[:25000]
-    if (
-        n.endswith("금융지주") or n.endswith("지주")
-        or "금융지주회사로서" in head
-        or ("금융지주회사" in head and any(w in head for w in ("은행","증권","카드")))
-    ):
-        return "금융지주", ["금융지주"], "HIGH"
-    if (
-        "회사 본부" in k or n.endswith("홀딩스")
-        or ("지주회사로서" in head and "자회사" in head)
-        or ("순수지주회사" in head and "자회사" in head)
-        or (
-            "지주회사" in head
-            and any(w in head for w in ("자회사", "계열사", "지분", "배당", "보유"))
-        )
-    ):
-        return "지주회사", ["지주회사"], "HIGH"
-
-    # Current primary-business signals take precedence over legacy businesses.
-    if (
-        any(w in t for w in ("우주항공", "항공우주", "우주 발사체", "로켓 발사체"))
-        and any(w in t for w in ("특수합금", "니켈합금", "초합금", "발사체", "로켓", "공급망"))
-    ):
+    if str(code) == "347700":  # 스피어: 합병 뒤 주력 사업이 바뀌었다
         return "우주항공 소재·공급망", ["우주항공", "특수합금", "공급망"], "HIGH"
-
-    # 자동차 오분류 방지: DART 본문에 고객/물류/전방산업 문맥으로 '자동차'가
-    # 한두 번 나오는 것만으로 자동차 섹터로 분류하지 않는다. KRX 업종 자체가
-    # 자동차이거나, 본문에서 자동차가 반복되고 자동차 고유 사업어가 함께 있어야 한다.
-    auto_core = (
-        "자동차" in k
-        or (
-            t.count("자동차") >= 4
-            and any(w in t for w in ("자동차부품", "완성차", "차량용", "전장", "모빌리티", "제동", "조향", "현가", "adas"))
-        )
-    )
-
-    # K-뷰티는 같은 산업 안에서도 돈 버는 방식이 크게 다르므로 우선 분리한다.
-    # 단순히 '유통채널'이라는 단어가 있다는 이유로 자체 브랜드사를 유통사로
-    # 오분류하지 않도록 ODM → 자체 브랜드 → 전문 유통 순서로 판정한다.
-    # A single historical/subsidiary mention is not enough for cosmetics.
-    beauty_core = (
-        t.count("화장품") >= 2
-        or "화장품" in k
-        or any(w in t for w in ("k-뷰티", "k뷰티", "코스메틱", "스킨케어", "메이크업"))
-    )
-    if beauty_core:
-        if any(w in t for w in ("odm", "oem", "제조자개발생산", "주문자상표부착생산")):
-            return "화장품 ODM/OEM", ["화장품 ODM/OEM", "K-뷰티"], "HIGH"
-        if any(w in t for w in ("자체 브랜드", "브랜드 회사", "브랜딩", "최종 소비자", "자체 제품")):
-            return "화장품 브랜드", ["화장품 브랜드", "K-뷰티"], "HIGH"
-        if any(w in t for w in ("유통 플랫폼", "수출 유통", "해외 유통", "유통회사", "브랜드 유통")):
-            return "K-뷰티 유통", ["K-뷰티 유통", "K-뷰티"], "HIGH"
-
-    narrow = [
-        ("화장품 ODM/OEM", ["화장품"], ["odm","oem"]),
-        ("K-뷰티 유통", ["화장품"], ["유통","플랫폼","수출"]),
-        ("손해보험", ["손해보험"], []),
-        ("생명보험", ["생명보험"], []),
-        ("증권", ["증권"], ["위탁매매","ib","브로커리지","자산관리"]),
-        ("메모리 반도체", ["반도체"], ["dram","nand","hbm"]),
-        ("반도체 검사·테스트", ["반도체"], ["검사","테스트","프로브","소켓"]),
-        ("반도체 장비", ["반도체"], ["장비","식각","증착","세정"]),
-        ("반도체 소재·부품", ["반도체"], ["소재","부품","sic","쿼츠","세라믹"]),
-        ("타이어", ["타이어"], []),
-        ("자동차 부품", ["자동차"], ["부품","제동","조향","현가","adas"]),
-        ("방산", ["방산"], ["유도무기","감시정찰","군수","방위"]),
-        ("조선", ["선박"], ["건조","조선"]),
-        ("해운", ["해운"], ["선박","운송","벌크"]),
-        ("항공", ["항공"], ["여객","화물"]),
-        ("정유", ["정유"], ["휘발유","경유","항공유","정제"]),
-        ("석유화학", ["석유화학"], ["합성고무","합성수지","화학"]),
-        ("이차전지 소재", ["이차전지"], ["양극재","음극재","전구체","분리막","전해액"]),
-        ("이차전지", ["이차전지"], ["배터리","전지"]),
-        ("전력기기·전선", ["전력"], ["전선","케이블","변압기","차단기"]),
-        ("신재생에너지", ["태양광","풍력","신재생"], ["발전","ess"]),
-        ("플랜트 EPC", ["플랜트"], ["설계","조달","시공","epc"]),
-        ("건설·주택", ["건설"], ["주택","건축","토목","시공"]),
-        ("미용의료·의료기기", ["의료기기"], ["미용","피부","시술","재생"]),
-        ("제약·바이오", ["의약품"], ["제약","바이오","신약","임상"]),
-        ("게임", ["게임"], []),
-        ("인터넷 플랫폼", ["플랫폼"], ["광고","커머스","검색","핀테크"]),
-        ("AI·클라우드·IT서비스", ["클라우드"], ["it","ai","시스템","데이터센터"]),
-        ("통신", ["통신"], ["이동통신","5g","lte","인터넷"]),
-        ("로봇·모션", ["로봇"], ["감속기","모터","자동화"]),
-        ("건설기계", ["건설기계"], ["굴착기","로더"]),
-        ("물류", ["물류"], ["운송","창고","완성차"]),
-        ("편의점·리테일", ["편의점"], ["소매","가맹"]),
-        ("식품", ["식품"], ["제과","음료","스낵"]),
-        ("화장품 브랜드", ["화장품"], ["브랜드","소비자","온라인"]),
-    ]
-
-    tags = []
-    for label, must_any, support_any in narrow:
-        if label in ("화장품 ODM/OEM", "K-뷰티 유통", "화장품 브랜드") and not beauty_core:
-            continue
-        if label == "자동차 부품" and not auto_core:
-            continue
-        if must_any and not any(w in t for w in must_any):
-            continue
-        if support_any and not any(w in t for w in support_any):
-            continue
-        tags.append(label)
-    if tags:
-        return tags[0], tags[:4], "HIGH"
-
-    # Broad fallback uses the same conservative auto_core gate above.
-    broad = [
-        ("반도체", ["반도체"]),
-        ("자동차·부품", ["__AUTO_CORE__"]),
-        ("제약·바이오", ["제약","바이오","의약"]),
-        ("화장품", ["화장품"]),
-        ("금융", ["은행","대출","예금"]),
-        ("보험", ["보험"]),
-        ("IT서비스·소프트웨어", ["소프트웨어","정보기술","it서비스"]),
-        ("유통", ["유통","소매"]),
-        ("화학", ["화학"]),
-        ("에너지", ["에너지","발전","가스"]),
-        ("기계·장비", ["기계","장비"]),
-    ]
-    for label, words in broad:
-        if label == "화장품" and not beauty_core:
-            continue
-        if label == "자동차·부품":
-            if auto_core:
-                return label, [label], "MEDIUM"
-            continue
-        if any(w in t for w in words):
-            return label, [label], "MEDIUM"
-
+    row = industry_map.get(str(code)) or {}
+    if row.get("industry"):
+        return row["industry"], [row["industry"], *(row.get("also") or [])][:4], "HIGH"
+    if (reviewed or {}).get("sector"):
+        return reviewed["sector"], [reviewed["sector"]], "HIGH"
+    n = str(name or "").strip()
+    if n.endswith("금융지주"):
+        return "은행·금융지주", ["은행·금융지주"], "HIGH"
+    if n.endswith(("홀딩스", "지주")):
+        return "지주회사", ["지주회사"], "HIGH"
     fallback = _normalize_krx_sector(krx_sector)
     return fallback, [fallback], "LOW"
 
@@ -4317,7 +4075,9 @@ def profile_enrich(raw, old_by_ticker=None):
                 "fetchedCount": 0, "source": "OpenDART 기존자료",
                 "message": f"장중 가격 갱신 · 기존 사업정보 {covered}개 재사용", "errors": []}
     cache = _load_profile_cache()
+    reviewed_db = _load_reviewed_profiles()
     fixed_db = _load_fixed_business_db_from_index()
+    industry_map = _read_json_dict(INDUSTRY_MAP).get("map") or {}
     today = datetime.now(KST).date()
 
     if not DART_KEY:
@@ -4390,18 +4150,20 @@ def profile_enrich(raw, old_by_ticker=None):
         except Exception:
             fresh = False
 
-        fixed = _reviewed_profile_override(code) or fixed_db.get(str(code))
+        reviewed = reviewed_db.get(str(code)) or {}
+        detail, tags, confidence = _company_sector(
+            code, x.get("name"), original_sector, industry_map, reviewed
+        )
+        x["detailSector"] = x["sector"] = detail
+        x["sectorTags"] = tags
+        x["sectorConfidence"] = confidence
+
+        fixed = _reviewed_profile_override(code) or (reviewed if reviewed.get("summary") else fixed_db.get(str(code)))
         if isinstance(fixed, dict) and fixed.get("summary"):
-            detail, tags, confidence = _fixed_profile_detail_sector(
-                x.get("name"), original_sector, fixed
-            )
+            fixed = {k: fixed.get(k) for k in PROFILE_FIELDS}
             x["businessProfile"] = fixed
             x["businessModelEasy"] = fixed.get("summary") or ""
             x["businessModelSource"] = "WAMO 검수 고정 DB"
-            x["detailSector"] = detail
-            x["sectorTags"] = tags
-            x["sectorConfidence"] = confidence
-            x["sector"] = detail
             covered += 1
             continue
 
@@ -4411,22 +4173,14 @@ def profile_enrich(raw, old_by_ticker=None):
             x["businessModelSource"] = old.get("businessModelSource") or "OpenDART 사업보고서 직접추출"
             x["businessModelReportDate"] = old.get("businessModelReportDate")
             x["businessModelUrl"] = old.get("businessModelUrl")
-            # 저장된 사업설명은 재사용하되, 세부섹터는 최신 분류법으로 매번 다시 계산한다.
-            detail, tags, confidence = _fixed_profile_detail_sector(
-                x.get("name"), original_sector, old["businessProfile"]
-            )
-            x["detailSector"] = detail
-            x["sectorTags"] = tags
-            x["sectorConfidence"] = confidence
-            x["sector"] = x["detailSector"]
             covered += 1
             cached_count += 1
             continue
 
         if corp_map_error:
-            # The profile cache may be older than the normal 180-day refresh window,
-            # or only embedded in yesterday's index. It is still verified DART text
-            # and is safer than deleting it or replacing it with a made-up template.
+            # The profile cache may be older than the normal 180-day refresh window.
+            # It is still verified DART text and is safer than deleting it or replacing
+            # it with a made-up template.
             prior_profile = None
             prior_source = None
             prior_report_date = None
@@ -4436,38 +4190,18 @@ def profile_enrich(raw, old_by_ticker=None):
                 prior_source = old.get("businessModelSource") or "OpenDART 사업보고서 직접추출"
                 prior_report_date = old.get("businessModelReportDate")
                 prior_url = old.get("businessModelUrl")
-            elif (
-                isinstance(old_stock.get("businessProfile"), dict)
-                and str(old_stock.get("businessModelSource", "")).startswith("OpenDART")
-            ):
-                prior_profile = old_stock.get("businessProfile")
-                prior_source = old_stock.get("businessModelSource")
-                prior_report_date = old_stock.get("businessModelReportDate")
-                prior_url = old_stock.get("businessModelUrl")
 
             if prior_profile and prior_profile.get("summary"):
-                detail, tags, confidence = _fixed_profile_detail_sector(
-                    x.get("name"), original_sector, prior_profile
-                )
                 x["businessProfile"] = prior_profile
                 x["businessModelEasy"] = prior_profile.get("summary") or ""
                 x["businessModelSource"] = prior_source
                 x["businessModelReportDate"] = prior_report_date
                 x["businessModelUrl"] = prior_url
                 x["businessModelDataStatus"] = "CACHED_DART_OUTAGE"
-                x["detailSector"] = detail
-                x["sectorTags"] = tags
-                x["sectorConfidence"] = confidence
-                x["sector"] = detail
                 covered += 1
                 cached_count += 1
                 continue
 
-            detail = _normalize_krx_sector(original_sector)
-            x["detailSector"] = detail
-            x["sectorTags"] = [detail]
-            x["sectorConfidence"] = "LOW"
-            x["sector"] = detail
             x["businessProfile"] = {
                 "summary":"DART 고유번호 조회가 일시 실패해 이번 실행에서는 회사별 사업설명을 새로 만들지 않았습니다.",
                 "products":"—","customers":"—","revenue":"—","drivers":"—","segments":[]
@@ -4482,10 +4216,6 @@ def profile_enrich(raw, old_by_ticker=None):
         if old.get("failed") and retry_after:
             try:
                 if today < date.fromisoformat(str(retry_after)):
-                    x["detailSector"] = old.get("detailSector") or _normalize_krx_sector(original_sector)
-                    x["sectorTags"] = old.get("sectorTags") or [x["detailSector"]]
-                    x["sectorConfidence"] = old.get("sectorConfidence") or "LOW"
-                    x["sector"] = x["detailSector"]
                     x["businessProfile"] = {
                         "summary":"DART 원문 재시도 대기 중입니다. 업종명만 보고 사업모델을 임의 생성하지 않습니다.",
                         "products":"—","customers":"—","revenue":"—","drivers":"—","segments":[]
@@ -4500,10 +4230,6 @@ def profile_enrich(raw, old_by_ticker=None):
         if corp:
             missing.append(x)
         else:
-            x["detailSector"] = _normalize_krx_sector(original_sector)
-            x["sectorTags"] = [x["detailSector"]]
-            x["sectorConfidence"] = "LOW"
-            x["sector"] = x["detailSector"]
             x["businessProfile"] = {
                 "summary":"DART 고유번호를 확인할 수 없어 회사별 사업설명을 자동 생성하지 않았습니다.",
                 "products":"—","customers":"—","revenue":"—","drivers":"—","segments":[]
@@ -4526,14 +4252,10 @@ def profile_enrich(raw, old_by_ticker=None):
         if len(selected) >= min(PROFILE_TARGET_MAX, len(priority[:PROFILE_PRIORITY_MAX]) + PROFILE_BACKFILL_PER_RUN):
             break
 
-    # Everything not selected uses a conservative broad sector until its turn.
+    # Everything not selected waits for its turn (the sector is already set above).
     for x in missing:
         if x.get("ticker") in selected_ids:
             continue
-        x["detailSector"] = _normalize_krx_sector(x.get("krxSector"))
-        x["sectorTags"] = [x["detailSector"]]
-        x["sectorConfidence"] = "LOW"
-        x["sector"] = x["detailSector"]
         x["businessProfile"] = {
             "summary":"DART 회사별 사업내용 DB가 순차 구축 중입니다.",
             "products":"—","customers":"—",
@@ -4550,17 +4272,10 @@ def profile_enrich(raw, old_by_ticker=None):
             x.get("businessReportRceptNo"),
             x.get("businessReportDate"),
         )
-        section = _business_section_robust(report_text)
-        if len(section) < 400:
-            section = report_text[:90000]
-
         profile = _profile_from_dart_report(
             x.get("name"), x.get("krxSector") or x.get("sector"), report_text
         )
-        detail, tags, confidence = _detail_sector_from_business(
-            x.get("name"), x.get("krxSector"), section
-        )
-        return x, report, route, profile, detail, tags, confidence
+        return x, report, route, profile
 
     fetched = 0
     with ThreadPoolExecutor(max_workers=PROFILE_WORKERS) as ex:
@@ -4569,16 +4284,12 @@ def profile_enrich(raw, old_by_ticker=None):
             x0 = fut_map[fut]
             code = x0.get("stock_code") or str(x0.get("ticker","")).split(".")[0]
             try:
-                x, report, route, prof, detail, tags, confidence = fut.result()
+                x, report, route, prof = fut.result()
                 x["businessProfile"] = prof
                 x["businessModelEasy"] = prof.get("summary") or ""
                 x["businessModelSource"] = f"OpenDART 정기보고서 직접추출 · {route}"
                 x["businessModelReportDate"] = report.get("date")
                 x["businessModelUrl"] = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + report.get("rcept_no","")
-                x["detailSector"] = detail
-                x["sectorTags"] = tags
-                x["sectorConfidence"] = confidence
-                x["sector"] = detail
 
                 cache[code] = {
                     "schemaVersion": PROFILE_SCHEMA_VERSION,
@@ -4586,20 +4297,15 @@ def profile_enrich(raw, old_by_ticker=None):
                     "businessModelSource": x["businessModelSource"],
                     "businessModelReportDate": report.get("date"),
                     "businessModelUrl": x["businessModelUrl"],
-                    "detailSector": detail,
-                    "sectorTags": tags,
-                    "sectorConfidence": confidence,
+                    "detailSector": x["detailSector"],
+                    "sectorTags": x["sectorTags"],
+                    "sectorConfidence": x["sectorConfidence"],
                     "updatedAt": today.isoformat(),
                     "failed": False,
                 }
                 fetched += 1
                 covered += 1
             except Exception as e:
-                detail = _normalize_krx_sector(x0.get("krxSector"))
-                x0["detailSector"] = detail
-                x0["sectorTags"] = [detail]
-                x0["sectorConfidence"] = "LOW"
-                x0["sector"] = detail
                 x0["businessProfile"] = {
                     "summary":"이번 자동갱신에서 DART 사업내용 추출에 실패했습니다. 업종명만 보고 사업모델을 임의 생성하지 않습니다.",
                     "products":"—","customers":"—","revenue":"—","drivers":"—","segments":[]
@@ -4617,9 +4323,9 @@ def profile_enrich(raw, old_by_ticker=None):
                     "lastError": str(e)[:1000],
                     "retryAfter": (today + timedelta(days=retry_days)).isoformat(),
                     "updatedAt": today.isoformat(),
-                    "detailSector": detail,
-                    "sectorTags": [detail],
-                    "sectorConfidence": "LOW",
+                    "detailSector": x0["detailSector"],
+                    "sectorTags": x0["sectorTags"],
+                    "sectorConfidence": x0["sectorConfidence"],
                 }
                 if len(errors) <= 20:
                     print("  기업설명 실패:", msg)
@@ -4650,7 +4356,7 @@ def profile_enrich(raw, old_by_ticker=None):
 
     profile_status = (
         "DEGRADED" if corp_map_error
-        else ("LIVE" if target_count and actual / target_count >= 0.70 else "PARTIAL")
+        else ("LIVE" if target_count and (actual + fixed_count) / target_count >= 0.70 else "PARTIAL")
     )
     profile_message = (
         f"DART 고유번호 목록 일시 실패 · 기존 DART {actual}개 · 고정DB {fixed_count}개"
@@ -4661,7 +4367,10 @@ def profile_enrich(raw, old_by_ticker=None):
     return {
         "status": profile_status,
         "targetCount": target_count,
-        "coveredCount": actual,
+        "coveredCount": actual + fixed_count,
+        # 검수한 설명이 없는 회사. taxonomy/kr_company_profiles.json 에 더할 목록이다.
+        "unreviewed": [f"{x.get('name')}({x.get('stock_code') or x.get('ticker')})" for x in raw
+                       if x.get("businessModelSource") not in ("WAMO 검수 고정 DB", "ETF 자동분류")][:60],
         "cachedCount": cached_count,
         "selectedCount": len(selected),
         "fetchedCount": fetched,
