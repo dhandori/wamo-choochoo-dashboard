@@ -140,3 +140,13 @@
 - 지켜볼 종목의 조건과 종목 팝업의 결론은 `radar/picks.mjs` 에 있다. 주가가 묶인 종목은 목록에서 빼지 않고 '주가 묶임' 표시를 붙이되, 지켜볼 종목에는 넣지 않는다.
 - 내 종목(매수가·손절가)은 공개 사이트라서 서버나 저장소에 올리지 않고 브라우저(`localStorage`)에만 둔다.
 - 검사: `tests/today.test.mjs`, `tests/radar_today_browser.py`(오래 걸리는 `radar_browser.py` 와 동시에 돌린다).
+
+## 한국 회사 설명과 업종 (2026-12-29 사용자 요청)
+
+사업보고서에 'dram', '플랫폼' 같은 낱말이 나오면 그 업종의 설명을 통째로 붙이던 방식 때문에 삼양식품이 메모리 회사로, 에스원이
+'메모리 반도체' 업종으로 적혔다. 본문 낱말로 업종이나 설명을 짐작하는 코드는 지웠고 다시 넣지 않는다.
+
+- 회사 설명은 `taxonomy/kr_company_profiles.json` 에 손으로 쓴다(네이버 증권 회사 개요를 읽고 새로 쓴 문장). 없으면 `index.html` 의 고정 DB,
+  그것도 없으면 사업보고서에서 뽑은 문장을 쓴다. 새로 들어온 회사는 수집 결과의 `unreviewed` 목록에 나온다.
+- 업종은 `wamo_industry_map_KR.json`(고칠 때는 `wamo_industry_map_build.py` 의 MANUAL 도 함께) → 위 파일의 `sector` → 거래소 업종 순서로 정한다.
+- 검사: `tests/test_business_profiles.py`
