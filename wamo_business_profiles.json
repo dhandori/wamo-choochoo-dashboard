@@ -5497,5 +5497,32 @@
     "sectorConfidence": "HIGH",
     "updatedAt": "2026-12-28",
     "failed": false
+  },
+  "295310": {
+    "schemaVersion": 9,
+    "businessProfile": {
+      "summary": "당사는 창업 이후 이러한 합금제조 과정에서 발생하는 다양한 문제를 해결하고, 합금 소재의 성능과 품질 최적화를 목표로 연구개발에 대한 투자와 기술력 강화에 주력해 왔습니다.",
+      "products": "(1) 주요 제품에 대한 생산설비의 생산능력, 생산실적, 가동률",
+      "customers": "또한, 합금 소재의 특성제어 기술 등을 발전시켜 고객이 원하는 수준의 소재특성 향상 및 품질 향상을 위한 노력을 기울였습니다.",
+      "revenue": "당사는 Fe계, Ni계, Cu계 금속 등 다양한 합금 성분을 기반으로 우주, 항공ㆍ방위, 반도체(전기ㆍ전자), 석유ㆍ화학ㆍ플랜트 등 여러 산업군에 적용되는 제품을 개발, 생산, 판매하고 있습니다.제품별 매출액은 다음과 같습니다.",
+      "drivers": "사업보고서 원문에서 확인 필요",
+      "segments": [
+        "건설·플랜트",
+        "유통·커머스",
+        "전력·에너지"
+      ]
+    },
+    "businessModelSource": "OpenDART 정기보고서 직접추출 · OpenDART 원문 ZIP",
+    "businessModelReportDate": "20260320",
+    "businessModelUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260320001188",
+    "detailSector": "우주항공 소재·공급망",
+    "sectorTags": [
+      "우주항공",
+      "특수합금",
+      "공급망"
+    ],
+    "sectorConfidence": "HIGH",
+    "updatedAt": "2026-12-29",
+    "failed": false
   }
 }
