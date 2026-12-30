@@ -780,3 +780,5 @@ td.num-cell .cell-bar { margin-left: auto; max-width: 84px; }
   .pop-table td.c-links, .pop-table th.c-links { display: none; }
   .pop-table td, .pop-table th { padding: 6px 7px; }
 }
+
+.risk-use{margin-top:12px;font-size:13px;line-height:1.65}.risk-use summary{cursor:pointer;font-weight:700;padding:6px 0}.risk-use p{margin:8px 0;color:var(--muted)}.risk-use b{color:var(--text)}

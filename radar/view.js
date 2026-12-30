@@ -467,6 +467,18 @@ function adrRow(series) {
     : a <= 10 ? ['7~10%', '', '하루에도 꽤 크게 오르내리는 종목입니다.'] : ['10% 초과', 'bad', '하루에도 아주 크게 오르내리는 종목입니다. 같은 비중을 실어도 계좌가 훨씬 크게 흔들립니다.'];
   return kvRow('ADR(20일)', `${a.toFixed(1)}%`, { cls, sub: `${band} 구간`, note });
 }
+// ADR·ATR 사용법: 차트북(GUIDE_ADR)·시장상황판(stock.js useHtml)과 같은 글. 고칠 때 셋을 같이 고친다.
+const RISK_USE = [
+  ['① 두 숫자의 뜻', 'ADR은 하루 고가와 저가의 차이를 최근 20거래일 동안 평균한 값이고, ATR은 여기에 전날 종가에서 갭으로 뜨거나 빠진 폭까지 넣어 최근 14거래일로 계산한 값입니다. 종목을 고르고 비중을 정할 때는 ADR을, 손절가를 잡을 때는 ATR을 보면 됩니다.'],
+  ['② 종목을 고를 때', 'X에서 추세 매매를 하는 Venu는 ADR 3~7%인 종목을 가장 선호합니다. 3%가 안 되면 움직임이 둔해서 피하는 편이고, 10%를 넘으면 피하거나 비중을 줄입니다. ADR이 높으면 빨리 오를 수도 있지만 그만큼 빨리 빠질 수도 있어서, 높을수록 좋은 종목이라는 뜻은 아닙니다.'],
+  ['③ 비중을 정할 때', 'ADR이 두 배인 종목은 비중을 절반으로 줄여야 계좌가 비슷하게 흔들립니다. 예를 들어 ADR 4%인 종목에 10%를 싣는다면 5%인 종목에는 8%, 8%인 종목에는 5%, 10%인 종목에는 4%만 싣습니다. ADR이 아주 낮은 종목은 이 계산대로 하면 비중이 너무 커지니, 한 종목에 실을 최대 비중을 미리 정해 두는 편이 낫습니다.'],
+  ['④ 손절가를 잡을 때', '이 화면은 ATR의 2배와 8% 가운데 좁은 쪽을 손절폭으로 잡고, 손실이 계좌의 2%를 넘지 않는 최대 비중까지 계산해 줍니다. ③에서 구한 비중이 이보다 크면 최대 비중까지만 싣습니다. 손절폭이 ADR이나 ATR보다 좁으면 평소처럼 오르내리기만 해도 손절에 걸리기 쉽습니다.'],
+];
+function riskUse() {
+  const box = el('details', null, 'risk-use'); box.append(el('summary', 'ADR·ATR 사용법'));
+  RISK_USE.forEach(([t, b]) => { const p = el('p'); p.append(el('b', t), el('br'), b); box.append(p); });
+  return box;
+}
 function riskSection(series, s) {
   const [sym, , d] = CURRENCY[s.market || state.market] || CURRENCY.US, money = v => `${sym}${fmt(v, d)}`;
   const close = numeric(s.close) && s.close > 0 ? s.close : null, a = series?.atr, hasAtr = !!(a && numeric(a[0]) && numeric(a[1]));
@@ -486,7 +498,7 @@ function riskSection(series, s) {
         : capAtr >= 2 ? `${STOP_CAP}% 한도가 평소 흔들림보다 넉넉합니다.` : `${STOP_CAP}% 한도가 빠듯한 편입니다.` }));
     rows.push(kvRow(`계좌 위험 ${RISK_PCT}% 기준 비중`, `${fmt(RISK_PCT * 100 / used, 0)}%`, { sub: `손절 폭 ${fmt(used)}% 기준 최대 비중` }));
   }
-  return kvSection('변동성·손절 (종가 = 매수가 가정)', rows, 'risk-sec');
+  const sec = kvSection('변동성·손절 (종가 = 매수가 가정)', rows, 'risk-sec'); sec.append(riskUse()); return sec;
 }
 let chartDays = 60;
 function fillDetailChart(panel, s, ready, plan = null) {
