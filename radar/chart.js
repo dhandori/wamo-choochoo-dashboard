@@ -20,6 +20,14 @@ export function loadChartData(market) {
   return cache.get(market);
 }
 
+// ADR(20일): 최근 20거래일 (고가 ÷ 저가 − 1)의 평균 %. 차트북·시장상황판과 같은 식이다. 10거래일이 안 되면 null.
+export function adr20(highs, lows, n = 20) {
+  if (!highs || !lows) return null;
+  let sum = 0, count = 0;
+  for (let i = Math.max(0, highs.length - n); i < highs.length; i++) if (lows[i] > 0 && highs[i] >= lows[i]) { sum += highs[i] / lows[i] - 1; count++; }
+  return count >= 10 ? sum / count * 100 : null;
+}
+
 export function stockSeries(data, symbol) {
   const s = data?.stocks?.[symbol];
   if (!s || !Array.isArray(s.c) || s.c.length < 30) return null;
@@ -32,7 +40,7 @@ export function stockSeries(data, symbol) {
   const pad = arr => Array.isArray(arr) && arr.length <= s.c.length ? new Array(s.c.length - arr.length).fill(null).concat(arr) : null;
   const highs = pad(s.h), lows = pad(s.l), opens = highs && lows ? pad(s.o) : null;
   // a = [ATR(14일), 종가 대비 %] — 갱신기가 고가·저가로 계산해 둔 평균 변동폭(없으면 null).
-  return { dates, closes: s.c, volumes: vols, volStart: s.c.length - s.v.length, highs: highs && lows ? highs : null, lows: highs && lows ? lows : null, opens, bench, benchLabel: (second ? data.bench2Label : data.benchLabel) || '지수', atr: Array.isArray(s.a) ? s.a : null };
+  return { dates, closes: s.c, volumes: vols, volStart: s.c.length - s.v.length, highs: highs && lows ? highs : null, lows: highs && lows ? lows : null, opens, bench, benchLabel: (second ? data.bench2Label : data.benchLabel) || '지수', atr: Array.isArray(s.a) ? s.a : null, adr: adr20(highs, lows) };
 }
 
 export function sma(values, n) {
