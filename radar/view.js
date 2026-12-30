@@ -459,10 +459,18 @@ function strengthSection(s, series) {
 // 변동성·손절: ATR(14일)와 두 가지 손절 기준. 종가를 매수가로 가정한다.
 // ① −8% 한도(미너비니 최대 손절) ② 2×ATR(그 종목의 보통 흔들림 밖). ATR은 차트 자료(고가·저가)에서 와서 늦으면 나중에 채운다.
 const STOP_CAP = 8, ATR_MULT = 2, RISK_PCT = 2;
+// ADR 구간은 차트북·시장상황판과 같은 기준(3·7·10%). 화면에 보이는 소수 첫째 자리로 나눠 숫자와 구간이 어긋나지 않게 한다.
+function adrRow(series) {
+  if (!numeric(series?.adr)) return kvRow('ADR(20일)', '—', { sub: series ? '고가·저가 기록이 부족합니다' : '차트 자료가 들어오면 채웁니다' });
+  const a = +series.adr.toFixed(1);
+  const [band, cls, note] = a < 3 ? ['3% 미만', '', '움직임이 둔한 종목입니다.'] : a <= 7 ? ['3~7%', 'good', '너무 둔하지도, 너무 크게 흔들리지도 않는 종목입니다.']
+    : a <= 10 ? ['7~10%', '', '하루에도 꽤 크게 오르내리는 종목입니다.'] : ['10% 초과', 'bad', '하루에도 아주 크게 오르내리는 종목입니다. 같은 비중을 실어도 계좌가 훨씬 크게 흔들립니다.'];
+  return kvRow('ADR(20일)', `${a.toFixed(1)}%`, { cls, sub: `${band} 구간`, note });
+}
 function riskSection(series, s) {
   const [sym, , d] = CURRENCY[s.market || state.market] || CURRENCY.US, money = v => `${sym}${fmt(v, d)}`;
   const close = numeric(s.close) && s.close > 0 ? s.close : null, a = series?.atr, hasAtr = !!(a && numeric(a[0]) && numeric(a[1]));
-  const rows = [kvRow('ATR(14일)', hasAtr ? money(a[0]) : '—', { sub: hasAtr ? `하루 평균 ${fmt(a[1])}% 움직임` : '차트 자료가 들어오면 채웁니다' }),
+  const rows = [adrRow(series), kvRow('ATR(14일)', hasAtr ? money(a[0]) : '—', { sub: hasAtr ? `하루 평균 ${fmt(a[1])}% 움직임` : '차트 자료가 들어오면 채웁니다' }),
     kvRow(`기준 손절 −${STOP_CAP}%`, close ? money(close * (1 - STOP_CAP / 100)) : '—', { sub: '어떤 종목이든 넘지 않는 한도' })];
   if (close && hasAtr) {
     const atrPct = a[1] * ATR_MULT, over = atrPct > STOP_CAP, used = Math.min(atrPct, STOP_CAP);

@@ -80,6 +80,9 @@ with sync_playwright() as p:
                 expect(page.locator('#detail')).to_contain_text('가격 출처')
                 expect(page.locator('#detail .stat').filter(has_text='시가총액')).to_contain_text('원' if market=='KR' else '달러')
                 expect(page.locator('.detail-chart')).to_be_visible()
+                # 2026-12-30 ADR(20일): 고가·저가 자료로 화면에서 계산하고 구간을 함께 적는다.
+                adr=page.locator('#detail .risk-sec .kv').filter(has_text='ADR(20일)')
+                expect(adr).to_have_count(1);expect(adr).to_contain_text(_re.compile(r'\d+\.\d%.*(3% 미만|3~7%|7~10%|10% 초과) 구간',_re.S))
                 # 2026-10-31 ATR 손절 보강: 차트 자료의 ATR이 있으면 적용 손절선과 '8% = 몇 ATR'이 함께 나온다.
                 if page.locator('#detail .risk-sec .kv').filter(has_text='ATR 손절').count():
                     expect(page.locator('#detail .risk-sec')).to_contain_text('적용 손절선')
