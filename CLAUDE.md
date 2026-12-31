@@ -150,3 +150,15 @@
   그것도 없으면 사업보고서에서 뽑은 문장을 쓴다. 새로 들어온 회사는 수집 결과의 `unreviewed` 목록에 나온다.
 - 업종은 `wamo_industry_map_KR.json`(고칠 때는 `wamo_industry_map_build.py` 의 MANUAL 도 함께) → 위 파일의 `sector` → 거래소 업종 순서로 정한다.
 - 검사: `tests/test_business_profiles.py`
+
+## 종목 팝업의 회사 설명 (2026-12-31 사용자 요청)
+
+종목을 누르면 '무엇으로 돈을 버는 회사인가'가 결론 바로 아래에 나온다. 글은 `taxonomy/company_biz/{KR,US,JP,TW,ETC}.json` 에 손으로 써 두고,
+레이더(`radar/biz.js`)와 시장상황판(industry-strength `docs/stock.js`)이 이 파일을 함께 읽는다. 그래서 글은 이 저장소에서만 고친다.
+
+- 한국 검수 파일(`taxonomy/kr_company_profiles.json`)을 고치면 `python3 tools/company_biz.py sync` 로 `KR.json` 에 옮긴다. 검사가 어긋남을 막는다.
+- 새로 들어온 종목은 글이 없으면 칸이 뜨지 않는다. 빠진 종목은 자료를 받은 뒤 `python3 tools/company_biz.py missing --board /home/user/industry-strength` 로 찾는다.
+- 글은 두세 문장으로 쓴다. 무엇을 누구에게 팔고 돈이 어디서 들어오는지, 무엇이 달라지면 실적이 움직이는지를 회사 이름 없이 바로 시작한다.
+  매출 비중이나 점유율 같은 숫자는 금방 묵으니 쓰지 않는다. 네이버 증권 회사 개요(대만은 야후 대만)에서 사실만 뽑아 새로 쓰고, 개요 문장을 옮기지 않는다.
+- 확실히 모르는 회사는 지어내지 않고 비워 둔다. 쓴 뒤에는 `python3 tools/company_biz.py check` 를 0건으로 만든다.
+- 검사: `tests/test_company_biz.py`
