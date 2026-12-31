@@ -10,6 +10,7 @@ import { renderSchedule } from './schedule.js';
 import { renderSpMovers } from './spmovers.js';
 import { loadChartData, stockSeries, priceChart, benchChart, rsChart, MA } from './chart.js';
 import { stockRsSlot, industryRsSlot } from './rs.js';
+import { loadBiz, bizSlot } from './biz.js';
 import { openSectorPopup } from './popup.js';
 import { renderToday } from './today.js';
 import { readMarket } from './verdict.mjs';
@@ -295,7 +296,7 @@ function detail(s, list = []) {
   closeHelp();
   const market = s.market || state.market;
   const timeout = new Promise(resolve => setTimeout(() => resolve(undefined), 1500));
-  Promise.race([loadChartData(market), timeout]).then(data => renderDetail(s, data, list));
+  Promise.all([Promise.race([loadChartData(market), timeout]), Promise.race([loadBiz(market), timeout])]).then(([data]) => renderDetail(s, data, list));
 }
 // 상세창 닫기 버튼은 제목줄(화면 위 고정) 안으로 옮겨 쓴다. 같은 요소를 매번 다시 붙이므로 id와 핸들러가 유지된다.
 const closeButton = $('close-drawer');
@@ -368,7 +369,7 @@ function renderDetail(s, data, list = []) {
   const links = el('div', null, 'detail-links'); links.append(naverLink(s, true));
   const tvDetail = tvLink(s, true); if (tvDetail) links.append(tvDetail);
   quote.append(links); d.append(quote);
-  const j = judgeOf(s); d.append(judgeSection(s, j));
+  const j = judgeOf(s); d.append(judgeSection(s, j), bizSlot(s.market || state.market, s.symbol));
   // RS 한눈에: 1년 RS 점수 vs 시장 기준선, RS선 흐름, 왜 중요한가(rs.js). 차트 자료가 늦으면 자리만 잡고 나중에 채운다.
   d.append(stockRsSlot(s, s.market || state.market, data || null));
   // 본문: 왼쪽 차트, 오른쪽 수치·수급·신호·전일 변화. 좁은 화면에서는 수치가 차트보다 먼저 온다.

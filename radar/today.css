@@ -54,6 +54,8 @@ body[data-view="today"] #sp-movers { display: none; }
 .judge-two { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; margin-top: 10px; }
 .judge-two h4 { margin: 4px 0 2px; font-size: 14px; } .judge-two .good h4 { color: var(--green); } .judge-two .bad h4 { color: var(--bad); }
 .judge-two ul { margin: 0; padding-left: 18px; } .judge-two li { font-size: 15px; line-height: 1.6; margin: 2px 0; }
+.biz { margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; word-break: keep-all; } .biz[hidden] { display: none; }
+.biz h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.4; } .biz p { margin: 4px 0 0; font-size: 15px; line-height: 1.65; }
 .detail-step { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; } .detail-step button { min-width: 40px; min-height: 40px; padding: 0; font-size: 22px; line-height: 1; }
 .flat-badge { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 5px; color: var(--bad); font-size: 12px; font-weight: 600; vertical-align: middle; white-space: nowrap; }
 .hold-form { margin: 14px 0; padding: 4px 16px; border: 1px solid var(--line); border-radius: 12px; } .hold-form summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: 15px; font-weight: 650; }

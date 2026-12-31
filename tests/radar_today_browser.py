@@ -37,6 +37,7 @@ with sync_playwright() as p:
             links=page.locator('.stock-link:visible')
             if links.count()>1:
                 links.first.click();expect(page.locator('#detail .judge h3')).to_be_visible()
+                expect(page.locator('#detail .biz p').first).to_contain_text('니다.')   # 무엇으로 돈을 버는 회사인지
                 before=page.locator('#detail h2').first.inner_text()
                 page.get_by_role('button',name='다음 종목').click()
                 expect(page.locator('#detail h2').first).not_to_have_text(before)
